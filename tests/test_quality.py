@@ -8,7 +8,7 @@ import pytest
 from checkwash.quality.engine import analyze
 from checkwash.quality.model import POLICY_PATH, ALLOW_PATH, digest
 from checkwash.quality.policy import load_policy
-from checkwash.quality.report import json_report, sarif, terminal
+from checkwash.quality.report import compress, json_report, sarif, terminal
 from checkwash.quality.snapshot import MappingSnapshot
 
 TODAY = datetime.date(2026, 9, 9)
@@ -486,3 +486,24 @@ def test_target_path_cannot_escape_repository(path):
     raw = policy().decode().replace('["src/"]', json.dumps([path])).encode()
     p, code = analyze(MappingSnapshot({POLICY_PATH: raw}), MappingSnapshot({POLICY_PATH: raw}), today=TODAY)
     assert code == 2 and p["verdict"] == "error"
+
+
+def test_consecutive_ruff_codes_print_as_one_range():
+    finding = strong(scan('[tool.ruff.lint]\nselect=["F401"]', '[tool.ruff.lint]\nselect=[]', "ruff")[0])[0]
+    finding["lost"] = ["B002", "B003", "B004", "B005", "B039", "F401"]
+    payload = {"run": {"mode": "report", "discovery": False}, "verdict": "reported", "analysis_status": "complete",
+               "findings": [finding], "diagnostics": []}
+    assert "  removed 6: B002-B005, B039, F401\n" in terminal(payload)
+    assert compress(["F401", "F821"]) == "F401, F821"
+    assert compress(["E711", "E712", "E713", "E714"]) == "E711-E714"
+
+
+def test_each_file_keeps_its_own_key_in_the_terminal():
+    base = {POLICY_PATH: policy("ruff", "enforce", "auto"), "pyproject.toml": b'[tool.ruff.lint]\nselect=["F401"]',
+            "src/one.py": b"import os", "src/two.py": b"import os"}
+    head = {**base, "pyproject.toml": b"[tool.ruff.lint]\nselect=[]"}
+    p, code = analyze(MappingSnapshot(base), MappingSnapshot(head), today=TODAY, profiles=profile("ruff"))
+    keys = [f["fingerprint"] for f in strong(p)]
+    assert code == 1 and len(set(keys)) == 2
+    text = terminal(p)
+    assert all(key in text for key in keys)
