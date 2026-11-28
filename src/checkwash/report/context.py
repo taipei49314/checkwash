@@ -7,11 +7,63 @@ specialized at a call site. Ambiguous origins deliberately stay file-level.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from functools import cached_property
 
+from checkwash.change import EngineError
 from checkwash.findings import Evidence
 from checkwash.frontends.javascript.coverage import CoverageGap, javascript_coverage_gaps
 from checkwash.frontends.python.frontend import normalize_source
+
+
+@dataclass
+class ImportSnapshot:
+    """Resolve a diagnostic's import candidates using one snapshot's names, without reading source."""
+
+    list_paths: Callable[[], Iterable[str]]
+    # A working tree may resolve a differently cased or Unicode-equivalent path.
+    # Ask its own metadata API for the candidate names without opening their files.
+    file_modes: Callable[[list[str]], dict[str, bytes | None]] | None = None
+    _modes: dict[str, bytes | None] = field(default_factory=dict, init=False, repr=False)
+
+    @cached_property
+    def paths(self) -> frozenset[str] | None:
+        try:
+            return frozenset(self.list_paths())
+        except EngineError:
+            return None
+
+    def unique(self, candidates):
+        paths = self.paths
+        if paths is None:
+            return None
+        present = paths.intersection(candidates)
+        if len(present) != 1:
+            return None
+        # An opaque directory hides its children. A file at a parent path can also
+        # be a committed link. Neither proves that an alternative below it is absent.
+        for candidate in candidates:
+            if candidate + "/" in paths:
+                return None
+            parent = candidate
+            while "/" in parent:
+                parent = parent.rpartition("/")[0]
+                if parent in paths or parent + "/" in paths:
+                    return None
+        target = next(iter(present))
+        if self.file_modes is not None:
+            missing = [p for p in candidates if p not in self._modes]
+            if missing:
+                try:
+                    self._modes.update(self.file_modes(missing))
+                except EngineError:
+                    return None
+            if self._modes.get(target) not in (b"100644", b"100755"):
+                return None
+            if any(p != target and (p not in self._modes or self._modes[p] is not None) for p in candidates):
+                return None
+        return target
 
 
 @dataclass
@@ -30,6 +82,9 @@ class ReportContext:
     )
     # For a proved same-name definition, identify the local and imported callables.
     local_definitions: dict[tuple[str, str, tuple[int, int]], tuple[str, str]] = field(default_factory=dict)
+    # D-218 is collected only for check's ordinary reports. Both inventories stay lazy.
+    analysis_gaps: list[str] = field(default_factory=list)
+    gap_snapshots: tuple[ImportSnapshot, ImportSnapshot] | None = None
 
     def snapshot(self, path: str, side: int, data: bytes | None) -> None:
         if self.collect_locations and data is not None:

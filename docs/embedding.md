@@ -41,7 +41,7 @@ run (the [v0.9.0 notes](#v080-to-v090) list the exceptions).
   v0.9.0 most of those are also listed under `unread`
   ([v0.9.0 notes](#v080-to-v090)). Assertion-coverage gaps
   are there too, and in `--coverage-report FILE` and SARIF. From 0.13, so are
-  two `analysis incomplete` notes that SARIF also carries while the JSON
+  `analysis incomplete` notes that SARIF also carries while the JSON
   document does not: a changed test helper whose unchanged importers the
   expected-value pass did not read
   (`checkwash: analysis incomplete: <reason>, so unchanged tests that import <helpers> were not read; each helper's own functions were checked, not expected values resolved through its callers`;
@@ -50,6 +50,14 @@ run (the [v0.9.0 notes](#v080-to-v090) list the exceptions).
   [D-212](../DECISIONS-archive-6.md)), and changed test-shaped files outside the Python
   and JS/TS test parse gates
   (`checkwash: analysis incomplete: <N> test-shaped file(s) not analysed: <paths>`).
+  From the next release, a D-218 note identifies a module the expected-value
+  pass dropped at a module limit. It names an unchanged test's import of a
+  changed helper only when the snapshot confirms a unique target. It can also
+  report a limit or failure in the search for such imports. The note begins
+  with `checkwash: analysis incomplete: the expected-value pass did not ...`.
+  It appears on stderr except under `--format hook-json`, and in term and
+  SARIF reports. Exit codes and JSON stdout retain their existing behavior.
+  [D-218](../DECISIONS.md)
   An expired exemption is
   dropped without a message; `checkwash doctor` counts it.
 - Configuration and exemptions are read from the base side of the range, so a
