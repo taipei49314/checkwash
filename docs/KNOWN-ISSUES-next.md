@@ -1,3 +1,9 @@
+# 0.14.0 candidate — 2026-11-29
+
+The [0.14.0 known limits](KNOWN-ISSUES-v0.14.0.md) cover unresolved
+comparisons and the opt-in large-repository mode. The dated entries below
+record the behavior of the released CLI and the development revisions.
+
 # After 0.13.2 — 2026-11-27
 
 Found by running the 0.13.2 CLI as `check <sha>~1..<sha>` over sampled commits

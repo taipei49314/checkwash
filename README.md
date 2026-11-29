@@ -42,6 +42,8 @@ These examples use 0.13.2; the guide tracks the latest verified CLI download
 and Action pin.
 The [0.13.2 release guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.13.2-public-launch.md) describes the Python import fixes, CLI changes and measured Django scan times.
 
+The [0.14.0 candidate guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.14.0-public-launch.md) describes the opt-in large-repository mode, analysis-limit diagnostics and supported link handling.
+
 - **Branch review from merge base:** `checkwash check BASE...HEAD` (`BASE..HEAD` compares the two snapshots directly)
 - **Hands-on walkthrough:** follow [`examples/invoice`](https://github.com/taipei49314/checkwash/blob/main/examples/invoice/README.md) in a clone of this repository, with pytest installed, to watch a failing test, a one-line shortcut edit that makes it green without fixing the bug, and checkwash's block.
 
