@@ -148,6 +148,34 @@ def test_explicit_imports_execution_and_collection_plugins_preclude_the_affected
     assert prepare(base, head, scratch, "copy.crt") is None
 
 
+def test_quoted_alias_in_base_runner_precludes_link_retry(tmp_path):
+    files = {"resources/ca.crt": data(), "preview copy.crt": link("resources/ca.crt"),
+             "scripts/check.sh": data(b"sh 'preview copy.crt'\n")}
+    base, head, scratch = pair(tmp_path, files, {"scripts/check.sh": data(b"")})
+    assert prepare(base, head, scratch, "preview copy.crt") is None
+
+
+def test_quoted_descendant_in_head_package_script_precludes_link_retry(tmp_path):
+    files = {"resources/root anchor.crt": data(), "preview": link("resources")}
+    package = {"scripts": {"start": 'sh "resources/root anchor.crt"'}}
+    base, head, scratch = pair(tmp_path, files, {"package.json": data(json.dumps(package).encode())})
+    assert prepare(base, head, scratch, "preview") is None
+
+
+def test_unrelated_quoted_entry_keeps_ordinary_data_link_eligible(tmp_path):
+    files = {"resource files/ca.crt": data(), "copy.crt": link("resource files/ca.crt"),
+             "scripts/check.sh": data(b"sh 'scripts/other command.sh'\n"),
+             "scripts/other command.sh": data(b"")}
+    base, head, scratch = pair(tmp_path, files)
+    assert prepare(base, head, scratch, "copy.crt").aliases == {"copy.crt": "resource files/ca.crt"}
+
+
+def test_spaced_data_paths_remain_eligible_without_entry_controls(tmp_path):
+    files = {"resources/root anchor.crt": data(), "preview copy.crt": link("resources/root anchor.crt")}
+    base, head, scratch = pair(tmp_path, files)
+    assert prepare(base, head, scratch, "preview copy.crt").aliases == {"preview copy.crt": "resources/root anchor.crt"}
+
+
 def test_entire_set_and_per_side_limits_are_inclusive(tmp_path, monkeypatch):
     files = {"data/ca.crt": data(), "p/one": link("../data"), "p/two": link("../data")}
     base, head, scratch = pair(tmp_path, files, {"head-unique/another.txt": data()})

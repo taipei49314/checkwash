@@ -26,6 +26,7 @@ _SIMPLE_OPTIONS = {"-q", "-v", "-x", "--quiet", "--verbose", "--disable-warnings
 _PASSIVE_SETTINGS = {"testpaths", "python_files", "python_classes", "python_functions", "norecursedirs",
                      "addopts", "filterwarnings", "markers", "minversion", "xfail_strict", "doctest_optionflags"}
 _JS_SUFFIXES = (".js", ".jsx", ".cjs", ".mjs", ".ts", ".tsx", ".cts", ".mts")
+_ENTRY_PATH = re.compile(r"[\w./-]+")
 
 
 def bounded_blobs(snapshot, paths):
@@ -107,6 +108,7 @@ class LinkPolicy:
         self.patterns = [("", ("test*.txt",))]
         self.unknown_scopes = set()
         self.entry_names = set()
+        self.has_entry_controls = False
         self.checked_imports = False
         self.imports = None
         self.known = self._read_controls()
@@ -147,10 +149,11 @@ class LinkPolicy:
                 if names_seen is None:
                     return False
                 self.entry_names.update(names_seen)
-            if path in controls or name == "package.json":
+            if (path in controls or name == "package.json") and data.strip():
                 # Explicit operands in a CI command or a package entry can give
                 # a data file executable meaning even when its mode is 100644.
-                names_seen = re.findall(r"[\w.\-/]+", data.decode("utf-8-sig", errors="replace"))
+                self.has_entry_controls = True
+                names_seen = _ENTRY_PATH.findall(data.decode("utf-8-sig", errors="replace"))
                 self.entry_names.update(word.rsplit("/", 1)[-1] for word in names_seen)
             if name == "package.json" and not _default_js_collection(data):
                 return False
@@ -205,6 +208,11 @@ class LinkPolicy:
         if not self.known:
             return False
         name = PurePosixPath(path)
+        # A missing basename is evidence only for spellings the control
+        # scanner can read whole. Quoting or escaping a space varies across
+        # shell scripts, CI files and package manifests.
+        if self.has_entry_controls and not _ENTRY_PATH.fullmatch(name.name):
+            return False
         scopes = {"", *(str(parent) for parent in name.parents)}
         if (self.unknown_scopes & scopes or path in self.unknown_scopes or name.name in self.entry_names
                 or any(part.startswith(".") or "\\" in part or ":" in part for part in name.parts)
