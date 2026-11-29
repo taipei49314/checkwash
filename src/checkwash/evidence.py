@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from checkwash.analysis_limits import collecting_limits, note_limit
 from checkwash.compat import removed_skip_guard
 from checkwash.frontends.python.frontend import ParsedFile, module_constants
 from checkwash.ir.markers import bare_names, mark_condition, marker_call, parse_expr
@@ -130,6 +131,8 @@ def _pull_closure(out: dict[str, str], seeds: set[str], source: dict[str, str]) 
             if ref not in seen and ref in source:
                 seen.add(ref)
                 queue.append(ref)
+    if queue and collecting_limits() and any(name not in out for name in queue):
+        note_limit("skip-guard analysis stopped resolving constants at its entry limit")
 
 
 def _module_candidates(module: str) -> list[str]:
@@ -160,12 +163,15 @@ def _gate_constants(
     module_cache: dict[str, dict[str, str] | None] = {}
     reads = 0
     for name in sorted(needed):
-        if len(consts) >= _MAX_CONST_ENTRIES:
+        if len(consts) >= _MAX_CONST_ENTRIES and not collecting_limits():
             break
         if name in consts or name not in parsed.from_imports:
             continue
         if name in parsed.constants:
             continue  # ambiguous: also assigned at top level in this file
+        if len(consts) >= _MAX_CONST_ENTRIES:
+            note_limit("skip-guard analysis stopped resolving constants at its entry limit")
+            break
         module, orig = parsed.from_imports[name]
         if module not in module_cache:
             found: dict[str, str] | None = None
@@ -180,6 +186,8 @@ def _gate_constants(
                     if data is not None:
                         found = module_constants(data)
                         break
+                elif head_reader is not None:
+                    note_limit("skip-guard analysis skipped a candidate module after reaching its head-read limit")
             module_cache[module] = found
         source = module_cache[module]
         if not source or orig not in source:

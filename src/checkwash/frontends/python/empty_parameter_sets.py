@@ -7,6 +7,8 @@ an unknown previous parameter provider is never assumed to contain a case.
 import ast
 from dataclasses import replace
 
+from checkwash.analysis_limits import note_limit
+
 from .oracle_purity import pure_imported_calls
 from .snapshot_context import inert_test_execution_context
 from .table_oracles import _args, _bounded_tree, _context_snapshots, _pytest_unshadowed, _IMPLICIT_HOOKS, _CONTROL_NAMES
@@ -106,7 +108,10 @@ def _module(source, *, after):
                 or _parameters(function) != [decorator.args[0].value] or not _empty(decorator.args[1], bound)):
             return None
         empty.add(name)
-    return (functions, imported, empty, standard) if len(functions) <= 64 and len(imported) <= 32 else None
+    if len(functions) > 64 or len(imported) > 32:
+        note_limit("empty parameter set analysis skipped a module over its function or import count limit")
+        return None
+    return functions, imported, empty, standard
 
 
 def _inert_import(source, target, _call):

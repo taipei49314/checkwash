@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
+from checkwash.analysis_limits import note_limit
 from checkwash.ir.astutil import dotted_name
 
 
@@ -84,10 +85,12 @@ class _CollectedCases:
 def parse_and_validate_module_ast(source, rt):
     """Parse bounded Python source and reject reserved fixture or hook names."""
     if len(source) > rt.MAX_SOURCE_BYTES:
+        note_limit("table comparison skipped a Python module over its source byte limit")
         return None
     text = rt.normalize_source(source)
     tree = ast.parse(text)
     if sum(1 for _ in ast.walk(tree)) > rt.MAX_AST_NODES:
+        note_limit("table comparison skipped a Python module over its syntax node limit")
         return None
     if any(isinstance(node, ast.FunctionDef) and node.name == "request" and any(
             dotted_name(decorator.func if isinstance(decorator, ast.Call) else decorator) == "pytest.fixture"
@@ -377,6 +380,7 @@ def collect_module_cases(lowered: _LoweredModule, declarations: _ModuleDeclarati
         result.extend(cases)
         table |= is_table
         if len(result) > rt.MAX_CASES:
+            note_limit("table comparison stopped collecting cases at its per-module limit")
             return None
     return _CollectedCases(
         result=result, table=table, forms=forms, auxiliary=auxiliary,

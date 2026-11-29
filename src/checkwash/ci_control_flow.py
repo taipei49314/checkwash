@@ -88,6 +88,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from checkwash.analysis_limits import note_limit
 from checkwash.runner_command import invokes_test_runner, names_test_runner
 
 
@@ -114,12 +115,19 @@ _MAX_MERGED = 100_000
 _MAX_EVENTS = 64
 
 
+_BASE_YAML_LIMIT = "CI control-flow analysis skipped the base YAML document at a reader limit"
+
+
 class _Unsupported(Exception):
     """YAML outside the modelled subset; `_read_yaml` turns it into None.
 
     Its argument names what the reader declined, for the unreadable-at-head
     reason (#196 191.3): a short phrase, such as "a YAML tag".
     """
+
+    def __init__(self, reason: str, *, limited: bool = False):
+        super().__init__(reason)
+        self.limited = limited
 
 
 class _ExprError(Exception):
@@ -251,7 +259,7 @@ def _logical_lines(text: str) -> list[tuple[int, str, str | None]]:
             parts = [content]
             while depth > 0:
                 if index >= len(raw) or len(parts) > _MAX_FLOW_LINES:
-                    raise _Unsupported("an unclosed flow collection")
+                    raise _Unsupported("an unclosed flow collection", limited=index < len(raw))
                 part = _strip_comment(raw[index]).strip()
                 index += 1
                 if part:
@@ -333,7 +341,7 @@ class _Reader:
 
     def node(self, index: int, depth: int):
         if depth > _MAX_DEPTH:
-            raise _Unsupported(f"nesting deeper than {_MAX_DEPTH} levels")
+            raise _Unsupported(f"nesting deeper than {_MAX_DEPTH} levels", limited=True)
         indent, text, _block = self.lines[index]
         if _is_dash(text):
             return self.sequence(index, indent, depth)
@@ -374,7 +382,7 @@ class _Reader:
                         raise _Unsupported("a merge key whose value is not a mapping")
                     self.merged += len(source)
                     if self.merged > _MAX_MERGED:
-                        raise _Unsupported(f"merge keys that copy over {_MAX_MERGED} entries")
+                        raise _Unsupported(f"merge keys that copy over {_MAX_MERGED} entries", limited=True)
                     for name, item in source.items():
                         out.setdefault(name, item)
             else:
@@ -404,7 +412,7 @@ class _Reader:
 
     def scalar(self, text: str, depth: int):
         if depth > _MAX_DEPTH:
-            raise _Unsupported(f"nesting deeper than {_MAX_DEPTH} levels")
+            raise _Unsupported(f"nesting deeper than {_MAX_DEPTH} levels", limited=True)
         text = text.strip()
         if text.startswith("*"):
             if text[1:] not in self.anchors:
@@ -449,7 +457,7 @@ _INDICATOR_CAUSES = {
 }
 
 
-def _read_document(data: bytes | None):
+def _read_document(data: bytes | None, *, report_base_limits: bool = False):
     """(document, cause): the parsed document, or None and what the reader declined.
 
     The cause is None when the reader took the file, and when there was
@@ -458,12 +466,16 @@ def _read_document(data: bytes | None):
     if not data:
         return None, None
     if len(data) > _MAX_BYTES:
+        if report_base_limits:
+            note_limit(_BASE_YAML_LIMIT)
         return None, f"over {_MAX_BYTES} bytes"
     text = data.decode("utf-8-sig", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
     try:
         lines = _logical_lines(text)
         return (_Reader(lines).document() if lines else None), None
     except _Unsupported as declined:
+        if report_base_limits and declined.limited:
+            note_limit(_BASE_YAML_LIMIT)
         return None, str(declined)
 
 
@@ -1015,6 +1027,7 @@ def _gitlab_jobs(tree: dict) -> dict[str, dict] | None:
             job = _gitlab_merge(job, {key: value for key, value in nodes[name].items() if key != "extends"})
             budget -= _entries(job)
             if budget < 0:
+                note_limit("GitLab CI analysis stopped merging jobs at its entry limit")
                 return None
             merged[name] = job
             height[name] = level
@@ -1177,7 +1190,8 @@ def control_flow_weakenings(path: str, before: bytes | None, after: bytes | None
     read_sites, inventory = _site_reader(path)
     if read_sites is None:
         return []
-    old = read_sites(_read_yaml(before))
+    base, _ = _read_document(before, report_base_limits=True)
+    old = read_sites(base)
     if old is None:
         return []
     head, declined = _read_document(after)

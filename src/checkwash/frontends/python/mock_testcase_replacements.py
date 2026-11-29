@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 
+from checkwash.analysis_limits import note_limit
 from checkwash.ir.astutil import stable_dump
 
 
@@ -53,8 +54,12 @@ def restructured_patch_event(path, modules, live, context, deny, budget, search=
            for side in modules for module in side if module.path != path):
         return None
     old_functions = [node for node in before.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    if ({node.name for node in old_functions} != live[0] or not 1 <= len(old_functions) <= 64
-            or any(not _plain(node, 0) or node.decorator_list or len(node.body) != 1 for node in old_functions)):
+    if {node.name for node in old_functions} != live[0]:
+        return None
+    if len(old_functions) > 64:
+        note_limit("TestCase replacement analysis skipped a module over its test function limit")
+        return None
+    if any(not _plain(node, 0) or node.decorator_list or len(node.body) != 1 for node in old_functions):
         return None
     rows = [_row(node.body[0]) for node in old_functions]
     if any(row is None for row in rows):

@@ -11,6 +11,7 @@ from __future__ import annotations
 import ast
 from dataclasses import replace
 
+from checkwash.analysis_limits import note_limit
 from checkwash.change import EngineError
 from checkwash.frontends.python.normalization import (
     _MAX_READS, _Unproved, _docstring, _plain_function, _production, _project,
@@ -182,7 +183,10 @@ def project_truthiness_oracles(path, before_parsed, after_parsed, raw_by_path, r
                 if old != new:
                     raise _Unproved
                 cache[candidate] = new
-            elif root_reader is None or len(cache) >= _MAX_READS:
+            elif root_reader is None:
+                raise _Unproved
+            elif len(cache) >= _MAX_READS:
+                note_limit("truthiness analysis stopped at its snapshot read limit")
                 raise _Unproved
             else:
                 cache[candidate] = root_reader(candidate)

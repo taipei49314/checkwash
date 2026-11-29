@@ -12,6 +12,7 @@ from __future__ import annotations
 import ast
 from collections import ChainMap
 
+from checkwash.analysis_limits import note_limit
 from checkwash.change import EngineError, SourceOverLimit
 from checkwash.conftest_context import ConftestContext
 from checkwash.frontends.python.callable_fixture_expectations import _parameters
@@ -575,6 +576,7 @@ def _definition_owner(target, changed, read):
                 except SourceOverLimit as exc:
                     if exc.unread.path != path:
                         raise
+                    note_limit("subject replacement analysis could not inspect a candidate definition over a source byte limit")
                     return False
             if before is None and after is None:
                 continue
@@ -583,7 +585,10 @@ def _definition_owner(target, changed, read):
             if source is not None or before is None or before != after:
                 return False
             source = before
-    if not source or len(source) > 65_536:
+    if not source:
+        return False
+    if len(source) > 65_536:
+        note_limit("subject replacement analysis could not inspect a candidate definition over a source byte limit")
         return False
     tree = parse_text(normalize_source(source))
     return tree is not None and any(isinstance(node, ast.FunctionDef) and node.name == name for node in tree.body)

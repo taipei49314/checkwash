@@ -15,6 +15,7 @@ from .oracle_blocks import IMPLICIT_ENTRY_NAMES
 from .oracle_purity import primitive_literal_result, pure_imported_calls
 from .snapshot_context import inert_test_execution_context
 from .table_oracles import _args, _bounded_tree, _context_snapshots
+from checkwash.analysis_limits import note_limit
 from checkwash.ir.astutil import stable_dump
 
 _MODULES = {'pytest': 'raises', 'contextlib': 'suppress'}
@@ -112,7 +113,10 @@ def _module(source, *, after):
         if name in occupied or name in _RESERVED or name.startswith(('__', 'pytest_')):
             return None
         occupied.add(name)
-    if imported is None or test is None or len(test.body) > 64:
+    if imported is None or test is None:
+        return None
+    if len(test.body) > 64:
+        note_limit("Python context-manager alias analysis skipped a test over its statement limit")
         return None
     provider = imported.names[0].asname or imported.names[0].name
     assertions, calls, contexts = [], [], []

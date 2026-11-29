@@ -26,6 +26,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass, field
 
+from checkwash.analysis_limits import note_limit
 from checkwash.ir.astutil import dotted_name
 
 
@@ -903,6 +904,7 @@ class ConftestGuard:
         try:
             return self._close(node, frozenset(), budget)
         except _ClosureBudget:
+            note_limit("setup condition analysis left a guard unresolved at its text expansion limit")
             return f'{self._prefix}.<unreadable>'
 
     def _close(self, node, resolving, budget):

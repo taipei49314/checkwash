@@ -8,6 +8,8 @@ untrusted formatting hook cannot run on the returned value. A sole standard
 
 import ast
 
+from checkwash.analysis_limits import note_limit
+
 _STRING_SEQUENCE = object()
 
 
@@ -19,6 +21,7 @@ def primitive_string_result(source, target, call):
     except (SyntaxError, ValueError, TypeError, RecursionError, MemoryError):
         return False
     if len(source) > 65_536 or sum(1 for _ in ast.walk(tree)) > 4096:
+        note_limit("string result analysis skipped a module over its source byte or syntax node limit")
         return False
     body = [node for node in tree.body if not isinstance(node, ast.Pass)
             and not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and type(node.value.value) is str)]

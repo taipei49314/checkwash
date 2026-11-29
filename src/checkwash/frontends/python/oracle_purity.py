@@ -8,6 +8,7 @@ checks. No repository function is evaluated by this proof.
 import ast
 from pathlib import PurePosixPath
 
+from checkwash.analysis_limits import note_limit
 from checkwash.frontends.python.oracle_collections import fresh_fill_none, fresh_interleave, fresh_running_sum, fresh_unique_merge, fresh_unique_sequence
 from checkwash.frontends.python.oracle_regex import closed_regex_body
 from checkwash.frontends.python.oracle_scalar_algorithms import closed_euclidean, closed_ordinal
@@ -148,13 +149,19 @@ def _inert(node):
 
 
 def _tree(source):
-    if not isinstance(source, bytes) or len(source) > 65_536:
+    if not isinstance(source, bytes):
+        return None
+    if len(source) > 65_536:
+        note_limit("Python oracle purity analysis skipped a module over its source byte limit")
         return None
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError, TypeError, MemoryError, RecursionError):
         return None
-    return tree if sum(1 for _ in ast.walk(tree)) <= 4096 else None
+    if sum(1 for _ in ast.walk(tree)) > 4096:
+        note_limit("Python oracle purity analysis skipped a module over its syntax node limit")
+        return None
+    return tree
 
 
 def _pure_module(source, target):
