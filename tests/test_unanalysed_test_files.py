@@ -301,6 +301,7 @@ def test_machine_stdout_channels_stay_unchanged(tmp_path: Path) -> None:
     # 4. --format sarif: toolExecutionNotifications carries the warning
     sarif_res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "sarif")
     assert sarif_res.returncode == 0
+    assert sarif_res.stderr == json_res.stderr
     sarif = json.loads(sarif_res.stdout.decode("utf-8"))
     inv = sarif["runs"][0]["invocations"][0]
     assert inv == {
@@ -322,6 +323,12 @@ def test_machine_stdout_channels_stay_unchanged(tmp_path: Path) -> None:
     )
     assert hook_res.returncode == 0
     assert hook_res.stdout == b"{}\n"
+    assert hook_res.stderr == b""
+
+    hook_ir = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "hook-json", "--emit-ir")
+    assert hook_ir.returncode == 0
+    assert hook_ir.stdout == ir_res.stdout
+    assert hook_ir.stderr == b""
 
     # 6. hook pre-tool-use: stdout is "{}\n"
     pre_in = json.dumps(

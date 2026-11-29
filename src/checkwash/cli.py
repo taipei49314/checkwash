@@ -769,7 +769,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     # What a pass did not read for its own limits (D-218): notes only, as B6's below.
     for gap in report_context.analysis_gaps:
         write_text(f"checkwash: {gap}\n", sys.stderr)
-    if report_context.unanalysed_test_files:
+    if args.format != "hook-json" and report_context.unanalysed_test_files:
         from checkwash.unanalysed_test_files import unanalysed_test_note
 
         write_text(f"checkwash: {unanalysed_test_note(report_context.unanalysed_test_files)}\n", sys.stderr)
