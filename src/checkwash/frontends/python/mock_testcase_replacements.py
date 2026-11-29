@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 
 from checkwash.analysis_limits import note_limit
+from checkwash.large_analysis import stopped_standin_dependency
 from checkwash.ir.astutil import stable_dump
 
 
@@ -57,6 +58,7 @@ def restructured_patch_event(path, modules, live, context, deny, budget, search=
     if {node.name for node in old_functions} != live[0]:
         return None
     if len(old_functions) > 64:
+        stopped_standin_dependency(path, "TestCase replacement test-function limit")
         note_limit("TestCase replacement analysis skipped a module over its test function limit")
         return None
     if any(not _plain(node, 0) or node.decorator_list or len(node.body) != 1 for node in old_functions):
@@ -134,7 +136,11 @@ def restructured_patch_event(path, modules, live, context, deny, budget, search=
         return None
     for side, tree in enumerate((before, after)):
         def read(candidate):
-            return context.changed[candidate][side] if candidate in context.changed else context.reader(candidate)
+            data = context.changed[candidate][side] if candidate in context.changed else context.reader(candidate)
+            observer = getattr(context, "observe_source", None)
+            if observer is not None:
+                observer(side, candidate, data)
+            return data
         def inventory(needles):
             paths = search(needles) if search is not None else None
             if not isinstance(paths, (list, tuple)) or any(not isinstance(item, str) for item in paths):
@@ -147,6 +153,7 @@ def restructured_patch_event(path, modules, live, context, deny, budget, search=
                 tree, target, path=path, read=read, search=inventory,
                 modules={'unittest', 'unittest.mock'},
                 symbols={'unittest': {'TestCase', 'main', 'mock'}, 'unittest.mock': {'patch'}}):
+            stopped_standin_dependency(path, "TestCase replacement import authority unproved")
             return None
     trace = _Trace(modules[1], context, 1, deny, budget, search, path=path, unit="<restructured patch>")
     item = ast.withitem(context_expr=decorator, optional_vars=ast.Name(id=mock_name, ctx=ast.Store()))
@@ -154,9 +161,12 @@ def restructured_patch_event(path, modules, live, context, deny, budget, search=
     # above additionally prevents an unrelated or weakened inventory match.
     value = trace.patch_result(item, None, method.body[:1], selected[1], function.patch_env, qualname)
     if value is None:
+        stopped_standin_dependency(path, "restructured patch result unproved")
         return None
     trace.function(function, [_Value(), value])
     if len(trace.observed) != 1:
+        trace.finish()
         return None
     effect = next(iter(trace.observed))
+    trace.finish()
     return (path, qualname, effect.target, effect.text, effect.span)

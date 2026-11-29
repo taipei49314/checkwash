@@ -13,6 +13,8 @@ from checkwash.frontends.python.frontend import ParsedFile
 from checkwash.gating import GUARDRAIL_ADDITIVE_PATHS
 from checkwash.guardrail_additive import is_pure_line_addition
 from checkwash.ir.model import DiffGlobals, FileIR, IR, Marker, judged_as_test, normalize_text
+from checkwash.large_analysis import current_analysis
+from checkwash.policy_shadow import config_selected_at_head
 from checkwash.report.context import ReportContext
 from checkwash.unanalysed_test_files import unanalysed_test_paths
 
@@ -527,7 +529,9 @@ def _record_non_prod_role_change(
             if (
                 shadow is None
                 and path in eng._OWN_CONFIG_PATHS
-                and eng._created_config_loosens(change.after)
+                and eng._created_config_loosens(change.after, selected=config_selected_at_head(
+                    path, policy_base, surface.raw_by_path, surface.rename_destinations
+                ))
             ):
                 g.guardrail_configs_created_loosening.append(path)
         elif (
@@ -701,6 +705,8 @@ def populate_files_and_globals(
     single_context_change = (
         sum(not eng.is_artifact(c.path) for c in (*intake.changes, *intake.unread_changes)) == 1
     )
+    analysis = current_analysis()
+    snapshot_results = []
 
     for change in expanded_changes:
         path = change.path.replace("\\", "/")
@@ -768,11 +774,20 @@ def populate_files_and_globals(
             g, path, change, role, is_python, is_js_test, judged_test,
             before_parsed, after_parsed, surface.resolvable, base_literals,
         )
+        if analysis is not None and role == "snapshot":
+            snapshot_results.append((change, file_ir))
 
     _finalize_file_globals_and_constants(
         surface.ir, expanded_changes, surface.rename_destinations,
         base_literals, before_by_path, after_by_path, intake.head_reader,
     )
+    if snapshot_results:
+        # Companion digests for additions and deletions are produced only
+        # when the final globals establish their relationship to production.
+        scope_paths = {path for path, _role in g.scope_drift}
+        companions = bool(g.prod_files_changed) and not g.test_logic_changed
+        for change, file in snapshot_results:
+            analysis.finish_snapshot(change, file, companions or file.path in scope_paths)
     return FilePassResult(
         expanded_changes=expanded_changes,
         after_by_path=after_by_path,

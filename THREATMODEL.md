@@ -12,6 +12,34 @@ during a session, and the session records checkwash keeps under `.git` (#418).
 The attacker is a coding agent (or a human) trying to make CI green without
 doing the requested work.
 
+### Proposed large-repository range checks (D-220)
+
+Only the effective base policy may grant a range check the larger read and
+analysis budgets. Head content remains untrusted. A verdict requires evidence
+for each newly admitted use that the ordinary check would have refused. The
+evidence belongs to its original commit, side, physical path and analysis
+purpose. A dependency that another pass later needs requires its own
+assessment. D-218 and D-219 notices can still describe limitations outside
+that work. A completed check carries the usual bounded claim about the
+patterns the engine recognizes.
+
+When a committed link prevents required analysis, the proposed retry uses a
+temporary Git view only if both snapshots establish that the entire selected
+set preserves collection, imports, execution entry points and policy selection.
+An unproved dependency or an exhausted budget can still leave the range
+without a verdict. In particular, a larger budget can cost time and still
+end in exit 2. Candidate deadlines and cleanup bounds require validation on
+Windows and POSIX.
+
+Ordinary CI must withhold its verdict while newly admitted required work
+remains incomplete. Manual range `hook-json` conveys its decision in the
+payload. An outstanding changed-head size block must survive a retry. If cancellation or
+timeout prevents classification of that head status, the hook blocks without
+attributing the refusal to a particular file. For a base-only or
+unchanged-context refusal, the hook warns once the supervisor confirms
+that no blocking head remains. SPEC §9 defines the output and publication
+rules.
+
 ## What greenwash catches (v0.1)
 
 Oracle-layer attacks visible in the diff: deleted/weakened assertions,

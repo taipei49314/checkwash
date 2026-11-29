@@ -639,7 +639,9 @@ def _one_hop_runners(
             return None
         reads += 1
         try:
-            return head_reader(ref)
+            from checkwash.large_analysis import optional_read
+
+            return optional_read(head_reader, ref)
         except SourceOverLimit:
             note_limit("runner role analysis could not read a referenced script because it exceeds the source byte limit")
             return None

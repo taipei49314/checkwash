@@ -106,6 +106,7 @@ class Config:
     fail_on: str = "high"
     on_engine_error: str = "pass_with_warning"  # or "block"
     disabled_detectors: list[str] = field(default_factory=list)
+    large_repository: bool = False
 
     def role_of(self, path: str) -> str:
         p = path.replace("\\", "/")
@@ -182,6 +183,13 @@ def load_config(data: bytes | None, path: str = ".greenwash/config.toml") -> tup
                 "config.toml: gate.on_engine_error must be 'pass_with_warning' or 'block'; "
                 f"got {oee!r}, default 'pass_with_warning' is in effect"
             )
+    analysis = raw.get("analysis")
+    if isinstance(analysis, dict) and "large_repository" in analysis:
+        enabled = analysis["large_repository"]
+        if isinstance(enabled, bool):
+            cfg.large_repository = enabled
+        else:
+            warnings.append("config.toml: analysis.large_repository must be a boolean; default false is in effect")
     detectors = raw.get("detectors", {})
     if isinstance(detectors, dict):
         disable = detectors.get("disable")

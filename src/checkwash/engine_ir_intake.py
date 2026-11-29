@@ -10,6 +10,7 @@ from checkwash.change import EngineError, FileChange
 from checkwash.config import Config
 from checkwash.conftest_context import ConftestContext
 from checkwash.gitio.snapshot import refused_link
+from checkwash.gitio.link_evidence import LinkRefusal, refused_by
 from checkwash.ir.model import IR, DiffGlobals
 from checkwash.pyenv import known_baseline
 from checkwash.report.context import ReportContext
@@ -77,6 +78,10 @@ def prepare_diff_intake(
     """Filter oversized/link changes, guard snapshot readers, and expand helper importers."""
     eng = _eng()
     allowed = scope_allow or []
+    from checkwash.large_analysis import current_analysis
+
+    if (analysis := current_analysis()) is not None:
+        analysis.prepare_changes(changes, config, allowed, root_reader)
     changes, unread_changes = eng._set_aside_unread(changes, config, allowed, root_reader)
     # Absent from `changes`, a set-aside path would read as unchanged (#415).
     root_reader = eng._guard_unread_reads(root_reader, unread_changes)
@@ -266,10 +271,14 @@ def _record_runtime_shadows(
         try:
             shadow_hits = find(link_view.list_paths, link_batch_reader)
         except EngineError as again:
+            opaque = getattr(again, "opaque_link", None)
+            if opaque is not None and not hasattr(again, "link_refusals"):
+                path, reason = opaque
+                refused_by(again, LinkRefusal("head", path, path, reason))
             if refused_link(again) is None:
                 raise
             # Still ended by a link, one the view does not read: the refusal the run had.
-            raise refusal from None
+            raise refused_by(refusal, *getattr(again, "link_refusals", ())) from None
     if config_evidence is not None:
         reported_hits = []
         for hit in shadow_hits:

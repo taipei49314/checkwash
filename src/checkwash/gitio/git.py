@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import checkwash.gitio.snapshot as _snapshot_mod
 from checkwash.change import EngineError, FileChange, LinkSide, SourceOverLimit, UnreadSide
 from checkwash.gitio.snapshot import GitSnapshot, TreeAlias, WorkingTreeSnapshot, environment_of_link
+from checkwash.large_analysis import LARGE_SOURCE_BYTES, current_analysis
 from checkwash.opaque import opaque_owner
 
 
@@ -252,19 +253,27 @@ def read_base_manifests_from_snapshot(
             break
         _mode, _oid, size = entry
         if size > max_bytes:
-            unread = UnreadSide(manifest, snapshot._side(), size, max_bytes)
+            analysis = current_analysis()
+            limit = LARGE_SOURCE_BYTES if analysis and size > LARGE_SOURCE_BYTES else max_bytes
+            unread = UnreadSide(manifest, snapshot._side(), size, limit)
             if manifest in skippable_oversized:
                 plan.append((manifest, unread))
                 continue
-            stop_error = GitSourceOverLimit(unread)
-            break
+            if analysis is None or size > LARGE_SOURCE_BYTES:
+                stop_error = GitSourceOverLimit(unread)
+                break
+            analysis.start_manifest(unread)
         plan.append((manifest, "read"))
         to_read.append(manifest)
     blobs: dict[str, bytes | None] = {}
     if to_read:
         first_read_idx = next((idx for idx, (_m, act) in enumerate(plan) if act == "read"), len(plan))
         try:
-            blobs = snapshot.read_many(to_read)
+            if (analysis := current_analysis()) is None:
+                blobs = snapshot.read_many(to_read)
+            else:
+                with analysis.allow("base", to_read):
+                    blobs = snapshot.read_many(to_read)
         except EngineError as exc:
             return [(m, act) for m, act in plan[:first_read_idx] if isinstance(act, UnreadSide)], _git_error(exc)
     items: list[tuple[str, bytes | UnreadSide]] = [
@@ -299,6 +308,8 @@ def read_blobs(repo: str, specs: list[tuple[str, str]], *, required=False,
     try:
         for revision, paths in grouped.items():
             snapshot = (snapshots or {}).get(revision) or GitSnapshot(repo, revision, side=(sides or {}).get(revision))
+            if (analysis := current_analysis()) is not None and snapshot.side in analysis.revisions:
+                analysis.snapshots[snapshot.side] = snapshot
             blobs = snapshot.read_many(paths, unread_oversized=unread_oversized)
             if required and any(data is None and path not in snapshot._opaque for path, data in blobs.items()):
                 raise GitError("required diff side is absent from its tree")

@@ -157,3 +157,87 @@ keep their existing payloads. The B6 stderr path now honors the existing
 SPEC §9 exception for hook-json, including when it is combined with
 `--emit-ir`. THREATMODEL rows 192–193 retain the remaining expected-value
 coverage limits.
+
+## D-220 (2026-11-29): proposed opt-in large-repository mode for committed ranges
+
+**Proposal.** A required check can stop on a large source file, a shared
+step budget or a committed data link. Raising a reader's limit establishes
+that the bytes are available. A verdict also requires evidence that the
+analysis which needed those bytes finished. D-218 and D-219 diagnostics
+remain advisory. A change in the number of diagnostics cannot establish
+that the work finished.
+
+The effective base would control one switch for all three capabilities.
+Each check would own its limits. It would track required work by original
+snapshot, side, physical path and use, including a later required use of
+an initially optional file. A run stopped by links could retry once with
+the entire set of proven equivalent aliases and the remaining budget.
+SPEC §§4b, 5, 6 and 9 define the policy, completion, hook and publication
+rules. The proposed timing values are 300 seconds for analysis, escalation
+to forced termination by 5 seconds after the decision, and an end to the
+cleanup wait by 15 seconds after that decision. These values require
+calibration on the integrated implementation.
+
+**Acceptance population.** Freeze 103 first-parent ranges. The
+`pydantic/pydantic-ai` manifest consists of the 100 commits produced by
+`git rev-list --first-parent --max-count=100 65ebe913e67bc2d8ded3c204de5b25e75ab86e28`,
+one lowercase object ID and LF per line, including the final LF. Its
+SHA-256 is `4fca83d5b6772a691f269f23e9e30e030664942b224165386c29d0e3aa63a03d`.
+Include `aio-libs/aiohttp` commits `35754d464295aa35f22781f4389d3dd311f2db4e`
+and `bc504dafcecad929eeb20cfcab71d2d66df9e28e`, and `psf/requests`
+commit `4e383642a9ebb82a67eaeed199d0fbbb31991e3c`. Each input is the
+commit and its first parent. Retries keep the same denominator.
+
+**Evidence required.** Collect baseline, candidate-off and candidate-on
+results for each range. For legacy inputs compare the candidate-off exit
+code and both output streams byte for byte with baseline
+`20647266a21fb82e79ff1d45e941e42f80bb4ea4` on identical commits, trees,
+policy, invocation, version identifier, date, environment and platform.
+Test new-key policy transitions separately. Where activation requires
+changing configuration, make the minimal change on both sides of an
+isolated copy. Verify and retain the configuration diff. Preserve the
+other files, policy and range relationships and record original and
+tested base, head and tree identities. Keep full raw
+stdout, stderr, elapsed time and IR or auditable internal evidence. When
+comparing projections, normalize only documented range labels and mode
+notices. Preserve the raw outputs for adjudication.
+
+Compare findings, multiplicity, paths, severity, fingerprints, exemptions,
+credits and unread scope on every previously completed range, including
+equal verdicts. Adjudicate every changed outcome, every finding or credit
+gained or lost, and the original refusal and completion evidence for
+every newly decided range. A wrong verdict, an invalid exemption or
+credit, an unsupported loss of a finding, or a verdict with outstanding
+required work fails acceptance. A new timeout on a
+previously completed range requires a fix and retest or a separately
+approved revision to the contract.
+
+A documented engine refusal or internal timeout counts as a product result
+only after verifying its cause, input and command identities, expected
+format and complete output. Crashes, build or cleanup failures,
+integration failures, outer timeouts
+and missing, truncated or mismatched evidence leave a missing measurement.
+Repeat it after correcting the cause. Acceptance requires 103 complete
+triplets, legacy compatibility, a disposition for every difference,
+controlled evidence for each capability and at least one adjudicated new
+verdict on a real commit. Count a combined gain once. Report individual
+and combined effects, including where no gain was observed, and give the
+sample count, median, P90 and maximum elapsed time for each group.
+
+Exercise the byte and step boundaries, default and enlarged checks in
+parallel, reuse after cancellation, renamed and unchanged context on each
+side, and a switch from optional to required single or batch reads. Map
+the 36 historical paths affected by the mode to current consumers and
+qualify any of the four previously unresolved cases before widening them.
+Compare an equivalent ordinary tree with the link view, including changes
+in enumeration order, interactions among aliases, a bound reached on
+either side and a run needing all three capabilities. Verify both engine
+error policies, all CLI output forms, deadline races, actual process-tree
+cleanup on Windows and POSIX, coverage-file publication, Action results
+and the PR receipt for the tested head as specified in §9 of SPEC.md.
+Use a controlled clock for results before, at and after the deadline,
+including a late result after cancellation. Exercise present and absent
+coverage destinations, failed replacement, a subsequent stdout failure
+and working, missing and closed stderr. The earlier prototype's 99
+verdicts and the link replay's 90 runner failures are historical
+observations. Product acceptance remains pending.

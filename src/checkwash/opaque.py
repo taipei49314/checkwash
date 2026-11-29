@@ -65,5 +65,7 @@ def opaque_error(directory, reason):
     """The engine error for a fact a pass needs from inside an opaque directory (#335, #414)."""
     if isinstance(directory, SymlinkedDirectory):
         shown = directory if directory.isprintable() else repr(str(directory))
-        return EngineError(f"strict snapshot inventory cannot follow directory symlink {shown}: {reason}")
+        refusal = EngineError(f"strict snapshot inventory cannot follow directory symlink {shown}: {reason}")
+        refusal.opaque_link = (str(directory), reason)
+        return refusal
     return EngineError(f"strict snapshot cannot inspect the submodule {directory}: {reason}")

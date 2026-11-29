@@ -269,6 +269,22 @@ blocks `CASE_020_windows` and `CASE_029_flatten`). Changed files over
 **1,000,000 bytes** are not read (non-Python assets/docs warn on `stderr`;
 test, CI, guardrail, `.py` or pytest config files over the cap exit 2).
 
+In the current source, an explicit commit range can opt into large-repository
+analysis. Add this table to the effective base's `.checkwash/config.toml`
+(or its selected `.greenwash/config.toml`):
+
+```toml
+[analysis]
+large_repository = true
+```
+
+The mode permits qualifying source reads up to 2,000,000 bytes, raises the
+shared stand-in analysis budget to 10,000,000 steps, and can retry once
+when a committed data link has a proven equivalent Git view. A check still
+needs evidence that the required analysis finished. An incomplete CI range
+exits 2. For `A...B` the merge base controls the setting. Policy files
+retain their ordinary size limit. See [SPEC §4b and §9](SPEC.md).
+
 <details>
 <summary>Customizing guarded instruction files (for example, unguarding CLAUDE.md)</summary>
 
@@ -468,5 +484,5 @@ mypy configuration review. [Setup and CI adoption guide](https://github.com/taip
 Use the preview to review changes to tool settings. Its recorded compatibility
 comparison still fails, and enforcement on real changes remains unverified.
 
-Alpha pre-release. 22 detectors, 24095 tests collected by pytest.
+Alpha pre-release. 22 detectors, 24205 tests collected by pytest.
 Zero runtime dependencies. [Apache-2.0](https://github.com/taipei49314/checkwash/blob/main/LICENSE).

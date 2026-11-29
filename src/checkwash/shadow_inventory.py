@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import chain
 from typing import Callable, Collection, Iterable, Mapping, Sequence
 
 from checkwash.change import EngineError, FileChange
@@ -434,19 +435,35 @@ def _verify_opaque_collection_unreached(
 
     if not inventory_state.opaque or head_batch_reader is None:
         return
-    from checkwash.collection_inventory import collection_sources, opaque_reached
+    from checkwash.collection_inventory import collection_sources, reached_directories
+    from checkwash.gitio.link_evidence import LinkRefusal, refused_by
+    from checkwash.large_analysis import current_analysis
+    from checkwash.opaque import SymlinkedDirectory
 
     sources = collection_sources(inventory_state.inventory)
     head = head_batch_reader(sources) if sources else {}
     if not isinstance(head, Mapping):
         raise EngineError("runtime-shadow snapshot returned invalid source bytes")
-    reached = opaque_reached(
+    reaches = reached_directories(
         inventory_state.opaque,
         {path: head[path] for path in sources if isinstance(head.get(path), bytes)},
         changes,
     )
-    if reached is not None:
-        raise opaque_error(reached, "pytest's collection can reach it")
+    first = next(reaches, None)
+    if first is not None:
+        reason = "pytest's collection can reach it"
+        error = opaque_error(first[1], reason)
+        if current_analysis() is not None and isinstance(first[1], SymlinkedDirectory):
+            causes = set()
+            for side, directory in chain((first,), reaches):
+                if not isinstance(directory, SymlinkedDirectory):
+                    # Flattening links cannot answer a required submodule read.
+                    causes.clear()
+                    break
+                label = "base" if side == "before" else "head"
+                causes.add(LinkRefusal(label, str(directory), str(directory), reason))
+            refused_by(error, *sorted(causes, key=lambda c: (c.side, c.path)))
+        raise error
 
 
 @dataclass(frozen=True)

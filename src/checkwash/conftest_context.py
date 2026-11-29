@@ -5,7 +5,7 @@ from checkwash.roles import is_artifact
 
 
 class ConftestContext:
-    def __init__(self, changes, reader):
+    def __init__(self, changes, reader, *, observe_source=None):
         self.changed = {}
         for change in changes:
             path = change.path.replace("\\", "/")
@@ -16,6 +16,7 @@ class ConftestContext:
             else:
                 self.changed[path] = (change.before, change.after)
         self.reader = reader
+        self.observe_source = observe_source
         self.cache = {}
 
     def contains(self, dotted, side):
@@ -44,6 +45,8 @@ class ConftestContext:
                                 raise EngineError("conftest strict snapshot reader returned invalid source bytes")
                             self.cache[path] = data
                         data = self.cache[path]
+                    if self.observe_source is not None:
+                        self.observe_source(side, path, data)
                     if data is not None:
                         return True
         return False

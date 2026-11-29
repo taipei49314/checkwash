@@ -572,7 +572,9 @@ def _definition_owner(target, changed, read):
                 before, after = changed[path]
             else:
                 try:
-                    before = after = read(path)
+                    from checkwash.large_analysis import optional_read
+
+                    before = after = optional_read(read, path)
                 except SourceOverLimit as exc:
                     if exc.unread.path != path:
                         raise
