@@ -1,0 +1,11 @@
+{
+  "version": "0.14.0",
+  "source_sha": "f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25",
+  "maintainer": "Nelson",
+  "kind": "checkwash.release-one-time-authorization.v1",
+  "status": "authorized",
+  "tag": "v0.14.0",
+  "max_attempts": 1,
+  "human_quote": "那不用了 這邊夠用 給你跑剩下的 發0.14.0",
+  "human_evidence_reference": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/docs/RELEASING.md#0140-release-authorization-and-scope"
+}

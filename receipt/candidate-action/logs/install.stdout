@@ -1,0 +1,50 @@
+::stop-commands::checkwash-5450c86f037b40f89b9e8999180f9e9c
+Using pip 24.0 from C:\Users\nelson\AppData\Local\CodexScratch\014\e67dtf3lg\s\candidate-action\checkwash-action-9nwgpqhc\environment\Lib\site-packages\pip (python 3.11)
+Processing c:\users\nelson\appdata\local\codexscratch\014\e67dtf3lg\a
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: checkwash
+  Building wheel for checkwash (pyproject.toml): started
+  Building wheel for checkwash (pyproject.toml): finished with status 'done'
+  Created wheel for checkwash: filename=checkwash-0.14.0-py3-none-any.whl size=1151543 sha256=cd3e6e43d005995dfaa69af02bb2aec3612e6ea4d43a512c3233a7f7273eb16d
+  Stored in directory: C:\Users\nelson\AppData\Local\CodexScratch\014\e67dtf3lg\s\candidate-action\checkwash-action-9nwgpqhc\pip-ephem-wheel-cache-f1jj7jd8\wheels\b8\2d\30\034f38b2071b596810b56ba06d658d1bcc221b854793790ba1
+Successfully built checkwash
+Installing collected packages: checkwash
+Successfully installed checkwash-0.14.0
+  Running command pip subprocess to install build dependencies
+  Collecting hatchling
+    Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+  Collecting packaging>=24.2 (from hatchling)
+    Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+  Collecting pathspec>=0.10.1 (from hatchling)
+    Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+  Collecting pluggy>=1.0.0 (from hatchling)
+    Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+  Collecting tomlkit>=0.11.1 (from hatchling)
+    Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+  Collecting trove-classifiers (from hatchling)
+    Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+  Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+     ---------------------------------------- 78.8/78.8 kB 878.3 kB/s eta 0:00:00
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+     ---------------------------------------- 140.0/140.0 kB 2.1 MB/s eta 0:00:00
+  Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+     ---------------------------------------- 57.3/57.3 kB 3.1 MB/s eta 0:00:00
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+  Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+     ---------------------------------------- 55.5/55.5 kB 1.4 MB/s eta 0:00:00
+  Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+  Installing collected packages: trove-classifiers, tomlkit, pluggy, pathspec, packaging, hatchling
+  Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+
+  [notice] A new release of pip is available: 24.0 -> 26.3
+  [notice] To update, run: C:\Users\nelson\AppData\Local\CodexScratch\014\e67dtf3lg\s\candidate-action\checkwash-action-9nwgpqhc\environment\Scripts\python.exe -m pip install --upgrade pip
+  Running command Getting requirements to build wheel
+  Running command Preparing metadata (pyproject.toml)
+  Running command Building wheel for checkwash (pyproject.toml)
+::checkwash-5450c86f037b40f89b9e8999180f9e9c::
+Checkwash Action verified 0.14.0 576a2d6f49f8eed483ade9c7260482462bb322875c0309c6383749c8a4f2bb3c

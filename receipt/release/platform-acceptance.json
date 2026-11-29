@@ -1,0 +1,21 @@
+{
+  "version": "0.14.0",
+  "source_sha": "f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25",
+  "maintainer": "Nelson",
+  "kind": "checkwash.release-missing-platform-acceptance.v1",
+  "status": "accepted-for-this-release",
+  "missing_platforms": [
+    "Windows/Python 3.12",
+    "Windows/Python 3.13",
+    "Linux/Python 3.11",
+    "Linux/Python 3.12",
+    "Linux/Python 3.13",
+    "macOS/Python 3.11",
+    "macOS/Python 3.12",
+    "macOS/Python 3.13"
+  ],
+  "standing_contract_changed": false,
+  "cross_platform_byte_comparison": "NOT_RUN_ACCEPTED_FOR_THIS_RELEASE",
+  "human_quote": "接受本版八格與九平台比較的缺口",
+  "human_evidence_reference": "Codex chat 01a225e3-c5a9-76f0-be6d-2378a955b89a, Nelson reply to request_user_input_async call_722694c86712429aa1952ba5c98bd9c6, question index 1, 2026-11-30 Asia/Taipei"
+}
