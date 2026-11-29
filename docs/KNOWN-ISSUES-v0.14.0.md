@@ -10,6 +10,15 @@ scanner cannot read as a complete name can also be refused. In the fixed
 The two newly completed ranges both benefited from the shared step budget.
 [Large-repository mode](../SPEC.md) · [Candidate guide](releases/v0.14.0-public-launch.md)
 
+On macOS, a process-group probe or termination signal can return
+`EPERM` during cleanup. The corrected candidate continues checking for
+the group's exit. If it cannot confirm exit and remove its scratch
+directory within 15 seconds, the run reports a cleanup failure with the
+scratch location and withholds the staged result. The first candidate
+reported failure at its first `EPERM` on all three hosted macOS Python
+versions.
+[Hosted failure record](RELEASING.md#macos-cleanup-correction)
+
 The Python expected-value pass reports a subset of comparisons that stop
 at known limits. Dynamic imports, ambiguous module names, unsupported
 syntax, decorators and interpreter recursion can leave other comparisons
@@ -18,6 +27,7 @@ certify the behavior of the code that was omitted.
 [Threat model, rows 192 and 193](../THREATMODEL.md) · [Known limits by version](KNOWN-ISSUES-next.md)
 
 An honest Python change can still be blocked by the broad-exception rule.
-Both engines passed the three previously identified uvloop changes.
-The frequency of such blocks in the remaining history is unmeasured.
-[Three historical checks and residual risk](d176-cost-disposition-0.14.0.md)
+The public v0.13.2 engine and corrected candidate each passed the three
+previously identified uvloop changes. The remaining history includes
+6,554 comparisons for which the frequency of honest blocks is unmeasured.
+[Three historical checks and residual risk](d176-cost-disposition-0.14.0.md#corrected-candidate)

@@ -313,7 +313,7 @@ these fixed in-sample sets. [Comparison and limits](../../docs/releases/v0.13.2-
 
 ## Run 11: published 0.13.2 and the 0.14.0 candidate
 
-The published v0.13.2 zipapp (tag commit `4ecb0b0e`) and the candidate
+The published v0.13.2 zipapp (tag commit `4ecb0b0e`) and the first candidate
 engine at `354b4e00` each passed 1,748 of the 1,800 fixed JS/TS commits,
 blocked 50 and returned the same two engine errors, one each in Apollo
 Client and Undici. Every exit and stdout matched. One Undici commit gained
@@ -321,6 +321,18 @@ one incomplete-analysis diagnostic on stderr, with all earlier lines
 retained. The corresponding Python set produced 1,726 passes and 74 blocks
 on each engine. These counts are in-sample.
 [Release comparison](../../docs/releases/v0.14.0-public-launch.md#comparing-the-candidate-with-the-public-release)
+
+## Run 12: published 0.13.2 and the corrected 0.14.0 candidate
+
+The public v0.13.2 zipapp and corrected engine `b0585c7e` produced the
+same 1,748 passes, 50 blocks and two engine errors across 1,800 JS/TS
+commits. Apollo Client and Undici each retained one error with empty
+stdout. The other 1,798 stdout streams matched byte for byte after
+aligning only `run.checkwash_version`. One Undici change gained one
+stderr diagnostic against the public engine. All 1,800 stderr streams
+matched Run 11's candidate. The corrected Python comparison again
+returned 1,726 passes and 74 blocks.
+[Corrected candidate comparison](../../docs/RELEASING.md#corrected-candidate-comparison)
 
 ## What these runs do not show
 

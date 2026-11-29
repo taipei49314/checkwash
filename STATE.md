@@ -1,14 +1,20 @@
 # STATE — read this first when taking over
 
-Updated: 2026-11-29 (0.14.0 release candidate, 0.13.2 verified for public installation).
+Updated: 2026-11-30 (0.14.0 release candidate, 0.13.2 verified for public installation).
 
 ## CheckWash 0.14.0 candidate
 
 Nelson authorized a release from the merge of #665. The candidate adds
 opt-in large-repository range checks, reports more analysis limits and
 narrows when links affect range checks. The public installation guide
-continues to identify the verified 0.13.2 artifacts.
-[Candidate guide](docs/releases/v0.14.0-public-launch.md) · [Release authorization](docs/RELEASING.md)
+continues to identify the verified 0.13.2 artifacts. The first candidate
+stopped at the pre-tag macOS source check on merge `904da1af`. Nelson
+authorized a local correction and requalification of large-repository
+process cleanup. The corrected source at `b0585c7e` matched the public
+engine's exit code on every one of the 3,600 fixed comparisons and passed
+all three known uvloop cases. Its native macOS checkpoint follows the
+corrected merge.
+[Corrected comparison](docs/RELEASING.md#corrected-candidate-comparison) · [Candidate guide](docs/releases/v0.14.0-public-launch.md) · [Release authorization](docs/RELEASING.md)
 
 ## CheckWash 0.13.2 published
 

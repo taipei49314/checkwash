@@ -8,14 +8,16 @@ On 2026-11-29 (Asia/Taipei), Nelson authorized this release with
 The advertised public baseline is v0.13.2, Action commit
 `4ecb0b0efa2febe7dcacae7f4114e98877205128`.
 
-Before the release PR, #666 rotated the previous-release verdict baseline
+### First candidate
+
+Before release PR #667, #666 rotated the previous-release verdict baseline
 to the public v0.13.2 zipapp. The release PR base and reviewed collector are
 `c388bab8f6127ffb58f4424e3c4a2af8187cab10`. Its `src/` tree matches
 the fixed-corpus candidate exactly. The collector branch for this release
 is `review/collector-d-0140-20261129`. [Baseline rotation](https://github.com/taipei49314/checkwash/pull/666)
 
-The fixed-corpus comparison uses the published v0.13.2 zipapp and the
-engine at the release base under D-196. Nelson reviews any movements covered
+The first fixed-corpus comparison used the published v0.13.2 zipapp and
+the engine at the release base under D-196. Nelson reviews any movements covered
 by the pre-tag rule. Release qualification follows the exact PR head,
 merge, tag, published event and public installations. Platform coverage and any
 acceptance of gaps are recorded against the evidence for this version.
@@ -38,6 +40,89 @@ was `104616cd3f901bafb93363678fa580ca532296c6c3fc7089e22019e2b6b036bb`
 and the retained evidence zip SHA-256 was
 `07e8d1203ab0ba03a2aef269c14e428d4920aeb7c9bd65b06836f1fd06b1844a`.
 [Comparison by language](releases/v0.14.0-public-launch.md#comparing-the-candidate-with-the-public-release) · [D-176 disposition](d176-cost-disposition-0.14.0.md)
+
+### macOS cleanup correction
+
+Release PR #667 merged as `904da1af154186577739bb983e1abb6f73531c6e`
+with release head `ee89f7b44c22a14971ab0fc962557a6856325346` and Action
+commit `e1e851e423dffd4a7bac50ad3e7cc6943ee781b4`. The pre-tag source
+checkpoint stopped this candidate. It recorded macOS 26.7.2 on arm64 and
+24,205 cases on each of the six hosted environments. The three Ubuntu
+suites passed. On macOS, Python 3.11.9, 3.12.10 and 3.13.17 recorded
+three, two and three failures respectively. Two cases on each interpreter
+lost the original diagnostic when a process-group signal returned
+`EPERM` during cleanup. The real worker and Git descendant case also
+failed on 3.11.9 and 3.13.17. The six fixture outputs matched, and each
+source qualification passed all 283 cases.
+[PR #667](https://github.com/taipei49314/checkwash/pull/667) · [Hosted source run 46276917716, attempt 1](https://github.com/taipei49314/checkwash/actions/runs/46276917716/attempts/1)
+
+The retained file
+`checkwash-v0.14.0-source-at-M-46276917716-attempt-1-failed-evidence.zip`
+contains the official run and job records, annotations, logs and all eight
+original GitHub artifact archives. Its SHA-256 is
+`bc36fb95119aea5ab15b6be7abf8ff96806dfad2d8964f3c49c15983effceab2`.
+The independent failed readback has SHA-256
+`c5063704cd642f6d80ac9298ff60d0db633eadaf3601c0d37116e58875eaaa3d`.
+
+Nelson authorized the local correction and requalification with
+“核准本機修正與重驗” under the 0.14.0 release authorization quoted above.
+During a large-repository check on macOS, the supervisor treats `EPERM`
+from a group probe or termination signal as inconclusive. It continues
+to poll the worker and checks for the group's disappearance. The existing
+cleanup window requires escalation to forceful termination by five
+seconds and ends after fifteen seconds. If confirmation fails, the supervisor
+reports the cleanup failure and residual scratch location and withholds
+the staged result.
+[Cleanup contract](../SPEC.md) · [Candidate guide](releases/v0.14.0-public-launch.md)
+
+On Windows and WSL Linux the corrected source at `b0585c7e` passed all
+114 large-range tests on each system. A separate WSL experiment ran the
+three original cases with real workers and Git processes on both source
+revisions. All six control runs passed. When each case received one
+injected `EPERM` during group exit, all three failed on the original
+revision and passed on the correction. The new revision waited for a
+subsequent native probe, removed its temporary directory and preserved both
+file diagnostics. Its native macOS checkpoint follows the corrected merge.
+The 12-run archive SHA-256 is
+`40d73f9028756d49f40aa9c4dab385ec616550a324a07b26ef98f34144646bcf`.
+[Apple's process-group signal implementation](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/kern_sig.c#L1696-L1722)
+
+### Corrected candidate comparison
+
+The corrected release branch starts from the first release merge
+`904da1af`. Commit `ea0f78ec` restored the public v0.13.2 Action pin
+before the process-group fix. The trusted collector remains at
+`c388bab8` on `review/collector-d-0140-20261129`.
+
+The comparison sealed on 2026-11-30 (Asia/Taipei) used the published
+v0.13.2 zipapp and
+`b0585c7e2add6354ea9d80cf17c76a8c04416d21`, source tree
+`8cb20702d29f348a87063d09cf968fb3041c6371`. Windows CPython 3.11.9 on
+LAPTOP-01AGNPJU made 7,200 CLI calls on the same 3,600 first-parent pairs.
+All 3,600 exit codes matched. The two existing error cases produced empty
+stdout on both engines. For each of the other 3,598, changing only
+`run.checkwash_version` from `0.13.2` to `0.14.0` made all stdout bytes
+identical. Against the public zipapp, 3,403 stderr streams matched and
+197 gained 815 diagnostic lines, with every prior line retained. Against
+the first candidate, all 3,600 stderr streams matched. The repeated
+public runs reproduced all original exits and output bytes. The owner
+movement list was empty.
+[Results by language](releases/v0.14.0-public-launch.md#comparing-the-candidate-with-the-public-release)
+
+| Corrected-candidate evidence | SHA-256 |
+|---|---|
+| Frozen input manifest, `members.json` | `f6281caad596c5d6f054dd8f0050abb21d63a803fa7bf2fa3f6c694d05559de2` |
+| Audit of the 21,600 raw records, `audit.json` | `d079b21d8f5e915d54723dc4568e686f8f7a80bf5bd37923f802eafb65debf7d` |
+| Retained raw evidence ZIP, 8,324,166 bytes | `632719967348e539c447d8b46ba68229e2d21dc0d1276930a66631cb392d0e13` |
+| Separate version-field comparison, `fixed-version-summary.json` | `61019daab86a15cbae446234d8ca1797313f732a6438523bcd09f5dd45168e52` |
+| Both rounds, targeted uvloop runs and comparisons, `checkwash-v0.14.0-repaired-comparison-complete.zip` | `33bd739f04c8f949f09dd600f27abfab685cddb90dd478ccfe9b9addef8dc3c7` |
+
+The three targeted uvloop changes passed on the public zipapp and the
+corrected candidate. After reviewing both comparisons and confirming the
+gating and failure-relay code matches v0.13.2, the release coordinator
+accepted the remaining unmeasured D-176 risk for this source under the
+pre-1.0 delegation. The remaining 6,554 history entries are unmeasured.
+[Corrected candidate disposition and replay receipt](d176-cost-disposition-0.14.0.md#corrected-candidate)
 
 ## 0.13.2 publication and pin promotion
 

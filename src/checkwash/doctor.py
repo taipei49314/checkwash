@@ -33,7 +33,7 @@ _PREVIOUS_ACTION_PIN = "4ecb0b0efa2febe7dcacae7f4114e98877205128"
 # This release's own Action commit. Only a release PR's last commit changes the
 # next line, to that commit's parent (tools/own_action_pin.py), and the release
 # bridge verifies it. The release tools read both lines in exactly this shape.
-_OWN_ACTION_PIN = "e1e851e423dffd4a7bac50ad3e7cc6943ee781b4"
+_OWN_ACTION_PIN = "411d0bfb6628198bc80851d2cba046d0d8862af9"
 _PINS = {
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python": "5fda3b95a4ea91299a34e894583c3862153e4b97",
