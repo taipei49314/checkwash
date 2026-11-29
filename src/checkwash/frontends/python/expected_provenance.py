@@ -12,11 +12,12 @@ import ast
 import copy
 import inspect
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from checkwash.change import FileChange, SearchHitLimit
+from checkwash.change import EngineError, FileChange, SearchHitLimit
 from checkwash.frontends.python.frontend import _Offsets, _canonical_repr, normalize_source
 from checkwash.frontends.python.literal_conversions import conversion_names, folded_conversion, module_bindings
 from checkwash.frontends.python.expected_constants import folded_expected
@@ -46,6 +47,19 @@ _HELPER_DEF = re.compile(rb"(?m)^def[ \t]+(?!test)")
 
 class _Unsupported(Exception):
     pass
+
+
+class _OverLimit(_Unsupported):
+    """The pass gives up on a whole module for a bound of its own, where `_Unsupported` says it
+    does not model what it met: the module is over its bytes or its syntax nodes (`_module`), or
+    its tests, with the helpers they call, compare more values than one module may (`events`).
+    The run names it where an unchanged test imports a changed helper (D-218). Every other bound,
+    on one test, stays `_Unsupported` and silent."""
+
+    def __init__(self, kind, path=None):
+        super().__init__(kind)
+        self.kind = kind  # "bytes", "nodes" or "values"
+        self.path = path
 
 
 def _doc(node):
@@ -115,11 +129,11 @@ class _Module:
 
 def _module(path, source):
     if len(source) > MAX_SOURCE_BYTES:
-        raise _Unsupported
+        raise _OverLimit("bytes")
     text = normalize_source(source)
     tree = ast.parse(text)
     if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
-        raise _Unsupported
+        raise _OverLimit("nodes")
     env, functions, tests = {}, {}, []
     for node in tree.body:
         if _doc(node) or isinstance(node, ast.Pass):
@@ -221,7 +235,11 @@ class _Reader:
         key = (path, side)
         if key not in self.modules:
             source = self.source(path, side)
-            self.modules[key] = _module(path, source) if source is not None else None
+            try:
+                self.modules[key] = _module(path, source) if source is not None else None
+            except _OverLimit as over:
+                over.path = path
+                raise
         return self.modules[key]
 
     def imported(self, origin, name, side):
@@ -540,7 +558,7 @@ class _Project:
                 continue
             result.extend(events)
             if len(result) > MAX_EVENTS:
-                raise _Unsupported
+                raise _OverLimit("values")
         return result
 
 
@@ -552,6 +570,8 @@ def importer_changes(
     reviewed_root_modules=(),
     skipped=None,
     set_aside_paths=None,
+    gaps=None,
+    snapshots=None,
 ):
     """Discover unchanged tests importing a changed test-side helper, bounded.
 
@@ -569,6 +589,11 @@ def importer_changes(
 
     Without `skipped`, or with a searcher that cannot leave paths out, one
     search covers every name and its hit limit stops the run, as before D-206.
+
+    With `gaps`, a list the run reports, it also names what the pass does not read for its
+    module limits where an unchanged test imports a changed helper (D-218): a helper whose
+    old or new version is over them, and an importer over 65,536 bytes. What the pass reads
+    and compares is as before; the notes' own work is bounded as D-206's searches are.
     """
     if reader is None or searcher is None:
         return []
@@ -576,6 +601,9 @@ def importer_changes(
     renamed = {c.path.replace("\\", "/") for c in changes if c.old_path
                and PurePosixPath(c.old_path.replace("\\", "/")).stem != PurePosixPath(c.path.replace("\\", "/")).stem}
     names = {}
+    old_limits, new_limits = {}, {}
+    if gaps is not None:
+        old_paths = {c.path.replace("\\", "/"): c.old_path.replace("\\", "/") for c in changes if c.old_path}
     for path, (before, after) in raw.items():
         if (before is None or before == after or not path.endswith(".py")
                 or config.role_of(path) not in ("test", "conftest")
@@ -584,10 +612,25 @@ def importer_changes(
             continue
         try:
             module = _module(path, before)
+        except _OverLimit as over:
+            if gaps is not None:
+                old_path = old_paths.get(path, path)
+                if config.role_of(old_path) in ("test", "conftest"):
+                    old_limits[old_path] = over.kind
+            continue
         except (SyntaxError, ValueError, RecursionError, MemoryError, _Unsupported):
             continue
         if any(not name.startswith("test") for name in module.functions):
             names.setdefault(PurePosixPath(path).stem, set()).add(path)
+            if gaps is not None and after is not None:
+                try:
+                    _module(path, after)
+                except _OverLimit as over:
+                    new_limits[path] = over.kind
+                except (SyntaxError, ValueError, RecursionError, MemoryError, _Unsupported):
+                    pass
+    if gaps is not None:
+        _note_unreadable_old_helpers(gaps, old_limits, raw, config, reader, searcher, changes, snapshots)
     if not names:
         return []
     helpers = set().union(*names.values())
@@ -645,8 +688,280 @@ def importer_changes(
         for path in tests_of[name]:
             if path not in found:
                 found[path] = reader(path)
+    if gaps is not None:
+        _note_read_importers(gaps, names, tests_of, found, new_limits, snapshots)
     return [FileChange(path=path, status="modified", before=source, after=source, synthetic="expected_provenance_importer")
             for path, source in sorted(found.items()) if source is not None and len(source) <= MAX_SOURCE_BYTES]
+
+
+# A string, with its quotes and escapes (one left open ends with its line, or a triple-quoted
+# one with the file), or a comment. Wherever a string's body stops, one of its endings
+# matches, so a match never backtracks and the scan stays linear in the source (D-218).
+_STRING_OR_COMMENT = re.compile(
+    r'"""(?:[^"\\]|\\[\s\S]|\\\Z|"(?!""))*(?:"""|\Z)'
+    r"|'''(?:[^'\\]|\\[\s\S]|\\\Z|'(?!''))*(?:'''|\Z)"
+    r'|"(?:[^"\\\n]|\\[\s\S]|\\\Z)*(?:"|(?=\n)|\Z)'
+    r"|'(?:[^'\\\n]|\\[\s\S]|\\\Z)*(?:'|(?=\n)|\Z)"
+    r"|#[^\n]*")
+# Where a top-level `from` or `import` statement starts: at the start of a line that is not
+# indented, or after a `;` on one. Each part a `;` ends matches one way only.
+_IMPORT_START = re.compile(r"(?m)^\f*(?![ \t\f])(?:[^\n;]*;)*?[ \t\f]*(?=(?:from|import)\b)")
+_INDENT_OR_SUITE = re.compile(r"\f*(?:[ \t]|(?:async|class|def|elif|else|except|finally|for|if|try|while|with)\b)")
+_LIMITS = {"bytes": f"its {MAX_SOURCE_BYTES:,}-byte module limit", "nodes": f"its {MAX_AST_NODES:,}-node module limit"}
+
+
+def _bracket_delta(code, start, end):
+    return sum(code.count(c, start, end) for c in "([{") - sum(code.count(c, start, end) for c in ")]}")
+
+
+def _top_level_after_semicolon(code, line, start):
+    # A semicolon in an indented statement or a one-line suite stays in that suite.
+    # The import is at depth zero. Walk back to the start of this logical line.
+    depth = _bracket_delta(code, line, start)
+    while depth < 0 and line:
+        previous = code.rfind("\n", 0, line - 1) + 1
+        depth += _bracket_delta(code, previous, line)
+        line = previous
+    return _INDENT_OR_SUITE.match(code, line) is None
+
+
+def _import_paths(origin, source, *, select=None):
+    """The files the top-level import statements of `source`, the test at `origin`, can reach by
+    the pass's own rules (D-218): `_module` binds each imported name, and `_Reader.imported`
+    resolves a call through it to a module `a.b`, that is `a/b.py` or `a/b/__init__.py`, or for
+    an undotted `a` also the file beside the test. So `from m import n` reaches `m` and `m.n`,
+    and `import a.b` reaches `a.b`. It scans the source, which may be over the module limits,
+    without parsing it: strings and comments are skipped, and its work is linear in the
+    source's length. A caller can select the target of each imported item from its candidate files.
+    Without a selector it returns all candidates. It does not read the rest of the module."""
+    text = source.decode("utf-8-sig", "replace").replace("\r\n", "\n").replace("\r", "\n")
+    code = _STRING_OR_COMMENT.sub(lambda match: "" if match.group()[0] == "#" else match.group()[0], text)
+    code = code.replace("\\\n", " ")
+    paths, depth, last = set(), 0, 0
+    for match in _IMPORT_START.finditer(code):
+        start = match.end()
+        depth += _bracket_delta(code, last, start)
+        last = start
+        if depth:
+            continue
+        if code.find(";", match.start(), start) != -1 and not _top_level_after_semicolon(code, match.start(), start):
+            continue
+        end = code.find("\n", start)
+        end = len(code) if end < 0 else end
+        if code.count("(", start, end) > code.count(")", start, end):
+            # `from m import (a,` and the lines up to its `)`, the one bracket an import has.
+            close = code.find(")", end)
+            end = len(code) if close < 0 else code.find("\n", close)
+            end = len(code) if end < 0 else end
+        for clause in code[start:end].split(";"):
+            for modules in _clause_modules(origin, clause):
+                candidates = tuple(dict.fromkeys(path for module in modules for path in _module_paths(origin, module)))
+                if candidates:
+                    paths.update(candidates if select is None else select(candidates))
+    return frozenset(paths)
+
+
+def _clause_modules(origin, clause):
+    """The candidate module names for each item of one `from` or `import` statement: none for any
+    other statement, a malformed one, or a relative import that `_module` refuses."""
+    words = clause.replace("(", " ").replace(")", " ").replace(",", " , ").replace(".", " . ").split()
+    if not words or words[0] not in ("from", "import"):
+        return []
+    if words[0] == "import":
+        modules = []
+        for item in _items(words[1:]):
+            module = _dotted(item[:-2] if len(item) > 2 and item[-2] == "as" else item)
+            if module is None:
+                return []
+            modules.append((module,))
+        return modules
+    if "import" not in words:
+        return []
+    at = words.index("import")
+    level = 0
+    while 1 + level < at and words[1 + level] == ".":
+        level += 1
+    named = _dotted(words[1 + level:at]) if 1 + level < at else ""
+    if named is None:
+        return []
+    if level:
+        parent = list(PurePosixPath(origin).parent.parts)
+        if level > len(parent):
+            return []
+        module = ".".join([*parent[:len(parent) - level + 1], *([named] if named else [])])
+    else:
+        module = named
+    if not module:
+        return []
+    modules = []
+    for item in _items(words[at + 1:]):
+        if (len(item) not in (1, 3) or (len(item) == 3 and item[1] != "as")
+                or not (item[0] == "*" or item[0].isidentifier())):
+            return []
+        if item[0] == "*":
+            modules.append((module,))
+        else:
+            member = unicodedata.normalize("NFKC", item[0])
+            modules.append((module, f"{module}.{member}"))
+    return modules
+
+
+def _items(words):
+    item = []
+    for word in [*words, ","]:
+        if word != ",":
+            item.append(word)
+        elif item:
+            yield item
+            item = []
+
+
+def _dotted(words):
+    if (len(words) % 2 == 0 or any(word != "." for word in words[1::2])
+            or not all(word.isidentifier() for word in words[0::2])):
+        return None
+    return unicodedata.normalize("NFKC", ".".join(words[0::2]))
+
+
+def _module_paths(origin, module):
+    """The files `_Reader.imported` looks for module `module` in, from the test at `origin`."""
+    if any(not part.isidentifier() for part in module.split(".")):
+        return []
+    stem = module.replace(".", "/")
+    paths = [f"{stem}.py", f"{stem}/__init__.py"]
+    parent = PurePosixPath(origin).parent
+    if "." not in module and str(parent) != ".":
+        paths += [f"{parent / module}.py", f"{parent / module}/__init__.py"]
+    return paths
+
+
+def _note(gaps, text):
+    note = f"analysis incomplete: {text}"
+    if note not in gaps:
+        gaps.append(note)
+
+
+def _note_importer(gaps, path, helpers, kind):
+    """The note on an unchanged test that imports changed helpers and that the pass drops as a
+    whole for a module limit (D-218)."""
+    which = f"{_shown(path)}, an unchanged test that imports {_listed([_shown(helper) for helper in helpers])}"
+    if kind == "values":
+        _note(gaps, f"the expected-value pass did not compare expected values in {which}, "
+                    f"because the tests in it, with the helpers they call, compare more than {MAX_EVENTS} values, "
+                    "the pass's limit for one module")
+    else:
+        _note(gaps, f"the expected-value pass did not read {which}, because it is over {_LIMITS[kind]}")
+
+
+def _confirmed_imports(path, source, helpers, snapshots):
+    """Select a changed helper only if its import item has one target on each relevant side."""
+    if not snapshots or not helpers:
+        return frozenset()
+
+    confirmed = set()
+
+    def select(candidates):
+        if not any(p in helpers and p not in confirmed for p in candidates):
+            return ()
+        target = snapshots[0].unique(candidates)
+        if target not in helpers or any(snapshot.unique(candidates) != target for snapshot in snapshots[1:]):
+            return ()
+        confirmed.add(target)
+        return (target,)
+
+    return _import_paths(path, source, select=select)
+
+
+def _note_read_importers(gaps, names, tests_of, found, new_limits, snapshots):
+    """The notes on the importers `importer_changes` read (D-218): each helper whose new version
+    is over the module limits, with the unchanged tests that import it, which the pass traces on
+    the old side only; and each importer over the byte limit, which it leaves out as before."""
+    reached = {}
+    helpers = set().union(*names.values())
+
+    def imports(path, new_only=False):
+        key = path, new_only
+        if key not in reached:
+            sides = snapshots[1:] if new_only and snapshots else snapshots
+            reached[key] = _confirmed_imports(path, found[path], helpers, sides)
+        return reached[key]
+
+    over = defaultdict(set)
+    for name in sorted(tests_of):
+        read = [path for path in tests_of[name] if found.get(path) is not None]
+        for helper in sorted(names[name]):
+            if helper in new_limits:
+                tests = [path for path in read if helper in imports(path, new_only=True)]
+                if tests:
+                    _note(gaps, f"the expected-value pass did not read the new version of {_shown(helper)} because "
+                                f"it is over {_LIMITS[new_limits[helper]]}. Unchanged tests importing it include "
+                                f"{_listed([_shown(p) for p in tests])}")
+        for path in read:
+            if len(found[path]) > MAX_SOURCE_BYTES:
+                over[path].update(helper for helper in names[name] if helper in imports(path))
+    for path in sorted(over):
+        if over[path]:
+            _note_importer(gaps, path, sorted(over[path]), "bytes")
+
+
+def _note_unreadable_old_helpers(gaps, old_limits, raw, config, reader, searcher, changes, snapshots):
+    """Name each changed helper whose old version is over the module limits, where an unchanged
+    test imports it (D-218). The pass never looks for such a helper's importers; this does, by
+    its module name as D-206 does, and reads each test only to scan its imports: at most 48
+    tests for one helper and 192 for all, and none past 16 helpers."""
+    old = sorted(old_limits)
+    if not old or reader is None or searcher is None:
+        return
+    changed = frozenset(p for c in changes for p in (c.path, c.old_path) if p)
+    search = _search_outside(searcher, changed)
+    reached = {}
+    for number, helper in enumerate(old):
+        if number == 16:
+            # Group the remaining helpers without searching for their importers.
+            one = len(old) == 17
+            _note(gaps, f"the expected-value pass did not read the old {'version' if one else 'versions'} of "
+                        f"{_listed([_shown(p) for p in old[16:]])} because "
+                        f"{'it is' if one else 'they are'} over its module limits. The change touches more than "
+                        "16 such helpers, so the run stopped looking for unchanged importers")
+            break
+        stem = PurePosixPath(helper).stem
+        lead = (f"the expected-value pass did not read the old version of {_shown(helper)} because "
+                f"it is over {_LIMITS[old_limits[helper]]}")
+        try:
+            hits = search([stem])
+        except SearchHitLimit:
+            _note(gaps, f"{lead}. At least 64 unchanged Python files mention {_shown_name(stem)}, so the run "
+                        "did not check their imports")
+            continue
+        except EngineError:
+            _note(gaps, f"{lead}. The search for unchanged tests mentioning {_shown_name(stem)} failed")
+            continue
+        candidates = [p for p in sorted({p.replace("\\", "/") for p in hits} - set(raw)) if _test_source(config, p)]
+        if len(candidates) > MAX_READS:
+            _note(gaps, f"{lead}. {len(candidates)} unchanged tests mention {_shown_name(stem)}, more than the "
+                        f"{MAX_READS} allowed for one helper, so the run did not check their imports")
+            continue
+        new_reads = sum(path not in reached for path in candidates)
+        if len(reached) + new_reads > MAX_TOTAL_READS:
+            remaining = "remaining " if new_reads < len(candidates) else ""
+            tests = "test that mentions" if new_reads == 1 else "tests that mention"
+            _note(gaps, f"{lead}. Reading the {remaining}{new_reads} unchanged {tests} {_shown_name(stem)} "
+                        f"would take the run past {MAX_TOTAL_READS} such reads, so it did not verify imports for "
+                        "this helper")
+            continue
+        tests = []
+        for path in candidates:
+            if path not in reached:
+                try:
+                    source = reader(path)
+                except EngineError:
+                    source = None
+                reached[path] = (_confirmed_imports(path, source, old_limits.keys(), snapshots[:1])
+                                 if isinstance(source, bytes) and snapshots else frozenset())
+            if helper in reached[path]:
+                tests.append(path)
+        if tests:
+            _note(gaps, f"{lead}. Unchanged tests importing it include {_listed([_shown(p) for p in tests])}")
 
 
 def _one_search(config, reader, raw, searcher, names, helpers, skipped, set_aside_paths=None):
@@ -725,6 +1040,13 @@ def _listed(items, shown=4):
     return head if len(items) <= shown else f"{head} and {len(items) - shown} more"
 
 
+def _changed_helpers(raw, role_of):
+    """The changed test-side files whose old version defines a function not named `test*`."""
+    return [path for path, (before, after) in raw.items()
+            if before is not None and before != after and path.endswith(".py")
+            and role_of(path) in ("test", "conftest") and _HELPER_DEF.search(before) is not None]
+
+
 def _eligible(file, sources):
     # Native literal edits already have detector ownership. Reuse the IR
     # instead of reparsing every ordinary assertion diff (including unchanged
@@ -739,6 +1061,7 @@ def _eligible(file, sources):
 
 def mark_expected_provenance(ir, raw, reader, role_of, report_context=None, sources=None, searcher=None):
     source = _Reader(raw, reader, role_of, report_context, sources, searcher)
+    snapshots = report_context.gap_snapshots if report_context is not None else None
     for file in ir.files:
         if file.language != "python" or not judged_as_test(file) or not file.parse_ok or file.path not in raw:
             continue
@@ -749,6 +1072,15 @@ def mark_expected_provenance(ir, raw, reader, role_of, report_context=None, sour
         try:
             before = _Project(source, 0).events(source.module(file.path, 0))
             after = _Project(source, 1).events(source.module(file.path, 1))
+        except _OverLimit as over:
+            # An unchanged test read for the changed helpers it imports (`importer_changes`) and
+            # dropped as a whole for a module limit (D-218).
+            if snapshots and raw[file.path][0] == raw[file.path][1] and over.path in (None, file.path):
+                helpers = set(_changed_helpers(raw, role_of))
+                imported = sorted(_confirmed_imports(file.path, raw[file.path][0], helpers, snapshots))
+                if imported:
+                    _note_importer(report_context.analysis_gaps, file.path, imported, over.kind)
+            continue
         except (SyntaxError, ValueError, TypeError, AttributeError, RecursionError, MemoryError, _Unsupported):
             continue
         old, new = defaultdict(list), defaultdict(list)

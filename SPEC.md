@@ -2170,6 +2170,76 @@ it. A run without a report context (`sweep`, `bench`) and a search that
 cannot leave paths out keep one search for every name, whose hit limit
 stops the run, as the root-helper search does.
 
+**What the expected-value pass drops as a whole (D-218).** The pass uses
+module limits of 65,536 bytes, 4,096 syntax nodes and 128 compared values
+across a module's tests and the helpers they call. It cannot compare a
+change through an importer it drops or a helper it cannot read on one
+side. On main `d151293f` an expected value rewritten in a helper passed
+with no finding when its only unchanged importer was 65,537 bytes, and
+blocked at 65,536.
+
+In a `check` run with a report context, D-218 reports an unchanged test
+that imports a changed helper if the pass drops the entire test module
+for a module limit. It can also identify unchanged tests importing a
+helper whose old or new version exceeds the byte or node limit. A named
+import is evidence of a top-level import statement. It does not establish
+that a test calls the helper or passes an expected value.
+
+The scan extracts candidate module names from top-level imports. For
+`import a.b` it considers `a.b`. For `from m import n` it considers
+both `m` and `m.n`. A module can be a Python file or a package's
+`__init__.py`; an undotted module can also reside beside the test. The
+snapshot must identify exactly one candidate file for that import. For a
+note about a helper, the old or new snapshot must identify that version
+of the helper. For a note about an importer, both snapshots must identify
+the same helper path. If both `m` and `m.n` exist, a candidate is beneath
+an opaque directory, or the run cannot obtain the relevant inventory, it
+omits the unconfirmed import. The uniqueness check uses path metadata
+without reading additional source files. In a working tree, the snapshot
+also checks the candidate file modes, including names that the filesystem
+can resolve under another spelling.
+
+The notes take these forms:
+
+- `analysis incomplete: the expected-value pass did not read <test>, an
+  unchanged test that imports <helpers>, because it is over its
+  65,536-byte module limit` (or `its 4,096-node module limit`).
+- `analysis incomplete: the expected-value pass did not compare expected
+  values in <test>, an unchanged test that imports <helpers>, because the
+  tests in it, with the helpers they call, compare more than 128 values,
+  the pass's limit for one module`.
+- `analysis incomplete: the expected-value pass did not read the <old or
+  new> version of <helper> because it is over <limit>. Unchanged tests
+  importing it include <tests>`.
+
+For an over-limit old helper, the pass itself does not seek its importers.
+To report them, the run searches unchanged Python files by the helper's
+module name, excluding every path the diff changes. It reads at most 48
+candidate tests for one helper and 192 distinct candidate tests in all.
+It reuses candidates read for an earlier helper. If 64 or more unchanged
+Python files mention the name, more than 48 unchanged tests mention it,
+or the additional reads would take the run past 192, the note gives
+that reason. If the name search fails, the note reports the failure.
+Beyond the first 16 such helpers, one note groups the remainder without
+searching for their importers. These notes can report a search limit or
+failure without confirming any import. Path lists show up to four paths
+and give the count of any others.
+
+D-218 writes the note on stderr in every `check` format except `hook-json`.
+The term report prints a `!` line and heads a report with no findings
+“analysis incomplete”. SARIF carries a `warning` tool execution
+notification after `importer_gaps`. The note has no effect on verdicts,
+exit codes, JSON stdout, IR output or hook answers under any
+`on_engine_error` policy. `hook-json` runs, session-commit analysis and
+the PreToolUse hook do no work for this note.
+
+THREATMODEL row 193 records the remaining limits. The pass can drop a
+single test because of its bounds, a decorator or an unsupported form,
+or reject a module's top level or lose it to Python's recursion limit.
+The diagnostic can also omit an import its scan or snapshot cannot
+confirm. A changed test file's own tests and a call from a changed test
+to an unchanged over-limit helper are covered by row 192.
+
 **Test-shaped files left unparsed (B6, 0.13).** In a `check` run with a
 report context, any changed, added, deleted or renamed Python or JS/TS file
 outside `conftest`, `guardrail`, `ci`, `snapshot` and `lockfile` roles,

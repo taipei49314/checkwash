@@ -88,6 +88,8 @@ def findings_to_sarif(
             notifications.append(notification)
         # Importers left unread name no line of the head (D-206).
         notifications.extend({"level": "warning", "message": {"text": gap}} for gap in context.importer_gaps)
+        # Modules a pass did not read for its own limits (D-218).
+        notifications.extend({"level": "warning", "message": {"text": gap}} for gap in context.analysis_gaps)
         if context.unanalysed_test_files:
             notifications.append({
                 "level": "warning",

@@ -116,6 +116,9 @@ def prepare_diff_intake(
             reviewed_root_modules,
             skipped=set_aside,
             set_aside_paths=set_aside_helpers if report_context is not None else None,
+            gaps=(report_context.analysis_gaps
+                  if report_context is not None and report_context.gap_snapshots is not None else None),
+            snapshots=report_context.gap_snapshots if report_context is not None else None,
         ),
     ]
     if report_context is not None:

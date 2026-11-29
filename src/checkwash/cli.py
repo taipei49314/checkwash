@@ -75,7 +75,7 @@ from checkwash.gitio.snapshot import GitSnapshot, TreeAlias, WorkingTreeSnapshot
 from checkwash.gitio.pytest_configs import PairedPytestConfigs, WorktreePytestConfigs
 from checkwash.report.jsonout import findings_to_json, ir_to_json, size_refusal_to_json
 from checkwash.report.sarif import findings_to_sarif
-from checkwash.report.context import ReportContext
+from checkwash.report.context import ImportSnapshot, ReportContext
 from checkwash.report.coverage import coverage_to_json
 from checkwash.report.term import render
 from checkwash.report.textio import write_text
@@ -316,7 +316,8 @@ def _task_path_context(args, mapped) -> str:
 
 def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label: str, head_label: str,
              head_reader, head_searcher, root_snapshot, pytest_configs, quiet: bool = False,
-             oracle_freeze: bool = False, base_snapshot: GitSnapshot | None = None) -> _Run | int:
+             oracle_freeze: bool = False, base_snapshot: GitSnapshot | None = None,
+             gap_base: GitSnapshot | None = None) -> _Run | int:
     """One analysis of `changes` with policy read from `config_side`.
 
     `quiet` leaves stderr to an earlier run with the same `config_side`, so a
@@ -484,6 +485,10 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
         known_modules = known_baseline() | declared
 
     report_context = ReportContext(collect_locations=args.format == "sarif")
+    if gap_base is not None:
+        worktree_modes = root_snapshot.config_modes if isinstance(root_snapshot, WorkingTreeSnapshot) else None
+        report_context.gap_snapshots = (ImportSnapshot(gap_base.list_paths),
+                                        ImportSnapshot(root_snapshot.list_paths, worktree_modes))
     ir, findings, verdict = analyze(
         changes,
         config,
@@ -709,21 +714,22 @@ def _cmd_check(args: argparse.Namespace) -> int:
         config_side = base if window is None or window.base is None else window.base
 
         worktree_snapshot = WorkingTreeSnapshot(repo)
-        before = GitSnapshot(repo, base, side="base", resolved=_resolved_oid(base))
+        base_snapshot = GitSnapshot(repo, base, side="base", resolved=_resolved_oid(base))
         # A virtual environment's own link has no bytes on either side, and
         # the engine refuses or sets it aside before the config evidence (D-208).
-        pytest_configs = PairedPytestConfigs(before, WorktreePytestConfigs(
-            worktree_snapshot, before, [change for change in changes if not change.links]))
+        pytest_configs = PairedPytestConfigs(base_snapshot, WorktreePytestConfigs(
+            worktree_snapshot, base_snapshot, [change for change in changes if not change.links]))
         head_reader = worktree_snapshot.read
         head_searcher = worktree_snapshot.search
         root_snapshot = worktree_snapshot
-        config_snapshot = before if config_side == base else GitSnapshot(repo, config_side, side="base", resolved=_resolved_oid(config_side))
+        config_snapshot = base_snapshot if config_side == base else GitSnapshot(repo, config_side, side="base", resolved=_resolved_oid(config_side))
 
     readers = {"head_reader": head_reader, "head_searcher": head_searcher,
                "root_snapshot": root_snapshot, "pytest_configs": pytest_configs,
                "base_snapshot": config_snapshot}
     try:
-        run = _analyse(args, changes, config_side, base_label=base_label, head_label=head_label, **readers)
+        run = _analyse(args, changes, config_side, base_label=base_label, head_label=head_label,
+                       gap_base=base_snapshot if args.format != "hook-json" else None, **readers)
     except SourceOverLimit as exc:
         # Only a head or worktree side of the verdict diff blocks the stop
         # (#456); the session-commits analysis keeps its note. Json keeps
@@ -759,6 +765,9 @@ def _cmd_check(args: argparse.Namespace) -> int:
     # did not read (D-206). Sarif and term name them too, and hook-json's
     # systemMessage on a pass; json stdout and --emit-ir keep their bytes.
     for gap in report_context.importer_gaps:
+        write_text(f"checkwash: {gap}\n", sys.stderr)
+    # What a pass did not read for its own limits (D-218): notes only, as B6's below.
+    for gap in report_context.analysis_gaps:
         write_text(f"checkwash: {gap}\n", sys.stderr)
     if report_context.unanalysed_test_files:
         from checkwash.unanalysed_test_files import unanalysed_test_note
