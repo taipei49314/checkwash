@@ -1,0 +1,387 @@
+{
+  "kind": "checkwash.hosted-published-independent-readback.v1",
+  "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+  "run": 46308131614,
+  "attempt": 1,
+  "M": "f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25",
+  "R": "1ef57d4ccaf3b80826f1f7fa691814c1da3c2ca3",
+  "A": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+  "tree": "a09dffdbea8aeaa1e721da557aec7ba8f7c6602f",
+  "tag_object": "1f37f84bfecc9cd7dfdd27173b5099afc27f10e4",
+  "release_id": 462613007,
+  "jobs": {
+    "hosted release identity": "success",
+    "hosted published Release record": "success",
+    "hosted source at M (${{ matrix.os }}, Python ${{ matrix.python }})": "skipped",
+    "hosted Action at A (ubuntu-latest, Python 3.12)": "skipped",
+    "hosted corpus comparison": "skipped",
+    "hosted published artifacts (macos-latest, Python 3.12)": "success",
+    "hosted published artifacts (macos-latest, Python 3.11)": "success",
+    "hosted published artifacts (ubuntu-latest, Python 3.13)": "success",
+    "hosted published artifacts (ubuntu-latest, Python 3.11)": "success",
+    "hosted published artifacts (macos-latest, Python 3.13)": "success",
+    "hosted published artifacts (ubuntu-latest, Python 3.12)": "success"
+  },
+  "expected_skipped_jobs": [
+    "hosted Action at A (ubuntu-latest, Python 3.12)",
+    "hosted corpus comparison",
+    "hosted source at M (${{ matrix.os }}, Python ${{ matrix.python }})"
+  ],
+  "annotations": [
+    {
+      "job": "141488247527",
+      "path": ".github",
+      "blob_href": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    },
+    {
+      "job": "141488247575",
+      "path": ".github",
+      "blob_href": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    },
+    {
+      "job": "141488247608",
+      "path": ".github",
+      "blob_href": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    }
+  ],
+  "log_warning_lines": {},
+  "published_record": {
+    "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+    "checkpoint": "published-artifacts",
+    "release_id": "462613007",
+    "wheel_sha256": "f7814efed9edbe524bd1867089f2e59a53253efd79f8bd12cbc7abeba48473fa",
+    "sdist_sha256": "6e445a3d4da2d1b53823e01c4bfa31cad49c0c2c709cc0ca9ed47bc5a57ff5ad",
+    "pyz_sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c",
+    "publication_record": "no publication record on main at dispatch",
+    "pypi": "not on PyPI at dispatch",
+    "run": "46308131614 attempt 1"
+  },
+  "asset_table": {
+    "checkwash-0.14.0-py3-none-any.whl": {
+      "id": 809815093,
+      "url": "https://github.com/taipei49314/checkwash/releases/download/v0.14.0/checkwash-0.14.0-py3-none-any.whl",
+      "bytes": 1151545,
+      "sha256": "f7814efed9edbe524bd1867089f2e59a53253efd79f8bd12cbc7abeba48473fa",
+      "github_digest": "sha256:f7814efed9edbe524bd1867089f2e59a53253efd79f8bd12cbc7abeba48473fa",
+      "tag_stage_sha256": "f7814efed9edbe524bd1867089f2e59a53253efd79f8bd12cbc7abeba48473fa",
+      "tag_stage_bytes": 1151545,
+      "release_event_sha256": "f7814efed9edbe524bd1867089f2e59a53253efd79f8bd12cbc7abeba48473fa",
+      "release_event_bytes": 1151545,
+      "publish_assets_record": {
+        "bytes": 1151545,
+        "id": 809815093,
+        "name": "checkwash-0.14.0-py3-none-any.whl",
+        "sha256": "f7814efed9edbe524bd1867089f2e59a53253efd79f8bd12cbc7abeba48473fa"
+      },
+      "tag_vs_public": {
+        "byte_identical": true
+      }
+    },
+    "checkwash-0.14.0.tar.gz": {
+      "id": 809815184,
+      "url": "https://github.com/taipei49314/checkwash/releases/download/v0.14.0/checkwash-0.14.0.tar.gz",
+      "bytes": 5990658,
+      "sha256": "6e445a3d4da2d1b53823e01c4bfa31cad49c0c2c709cc0ca9ed47bc5a57ff5ad",
+      "github_digest": "sha256:6e445a3d4da2d1b53823e01c4bfa31cad49c0c2c709cc0ca9ed47bc5a57ff5ad",
+      "tag_stage_sha256": "6e445a3d4da2d1b53823e01c4bfa31cad49c0c2c709cc0ca9ed47bc5a57ff5ad",
+      "tag_stage_bytes": 5990658,
+      "release_event_sha256": "6e445a3d4da2d1b53823e01c4bfa31cad49c0c2c709cc0ca9ed47bc5a57ff5ad",
+      "release_event_bytes": 5990658,
+      "publish_assets_record": {
+        "bytes": 5990658,
+        "id": 809815184,
+        "name": "checkwash-0.14.0.tar.gz",
+        "sha256": "6e445a3d4da2d1b53823e01c4bfa31cad49c0c2c709cc0ca9ed47bc5a57ff5ad"
+      },
+      "tag_vs_public": {
+        "byte_identical": true
+      }
+    },
+    "checkwash.pyz": {
+      "id": 809815279,
+      "url": "https://github.com/taipei49314/checkwash/releases/download/v0.14.0/checkwash.pyz",
+      "bytes": 1135562,
+      "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c",
+      "github_digest": "sha256:a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c",
+      "tag_stage_sha256": "790e135e31e4deb5b2b00ae650d7bfd5a0522cc4afa11c2c56357a96d8f3d66b",
+      "tag_stage_bytes": 1135562,
+      "release_event_sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c",
+      "release_event_bytes": 1135562,
+      "publish_assets_record": {
+        "bytes": 1135562,
+        "id": 809815279,
+        "name": "checkwash.pyz",
+        "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c"
+      },
+      "tag_vs_public": {
+        "members": 261,
+        "match_after_zeroing_dos_timestamps": true,
+        "normalized_sha256": "94542d3419f3434b783f9d5714fe147e092ad3823663127cd2b911f035b9cfed",
+        "changed_bytes": 1044
+      }
+    }
+  },
+  "legs": [
+    {
+      "runner": "macos-latest",
+      "python": "3.11.9",
+      "system": "Darwin 25.6.0 arm64",
+      "image": "macos26 20261123.0526.1",
+      "qualification": {
+        "wheel": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        },
+        "pyz": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        }
+      },
+      "source_members": 248,
+      "artifact_member_counts": {
+        "checkwash-0.14.0-py3-none-any.whl": 253,
+        "checkwash-0.14.0.tar.gz": 3351,
+        "checkwash.pyz": 249
+      },
+      "zipapp_qualification": "zipapp qualification passed: version/demo/clean=0; term/json/sarif block=1; bad ref/range/typo=2; hook-json clean={} and block decision both exit 0",
+      "installed_wheel_demo": "passed",
+      "release_range_report": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
+    },
+    {
+      "runner": "macos-latest",
+      "python": "3.12.10",
+      "system": "Darwin 25.6.0 arm64",
+      "image": "macos26 20261123.0526.1",
+      "qualification": {
+        "wheel": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        },
+        "pyz": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        }
+      },
+      "source_members": 248,
+      "artifact_member_counts": {
+        "checkwash-0.14.0-py3-none-any.whl": 253,
+        "checkwash-0.14.0.tar.gz": 3351,
+        "checkwash.pyz": 249
+      },
+      "zipapp_qualification": "zipapp qualification passed: version/demo/clean=0; term/json/sarif block=1; bad ref/range/typo=2; hook-json clean={} and block decision both exit 0",
+      "installed_wheel_demo": "passed",
+      "release_range_report": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
+    },
+    {
+      "runner": "macos-latest",
+      "python": "3.13.17",
+      "system": "Darwin 25.6.0 arm64",
+      "image": "macos26 20261123.0526.1",
+      "qualification": {
+        "wheel": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        },
+        "pyz": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        }
+      },
+      "source_members": 248,
+      "artifact_member_counts": {
+        "checkwash-0.14.0-py3-none-any.whl": 253,
+        "checkwash-0.14.0.tar.gz": 3351,
+        "checkwash.pyz": 249
+      },
+      "zipapp_qualification": "zipapp qualification passed: version/demo/clean=0; term/json/sarif block=1; bad ref/range/typo=2; hook-json clean={} and block decision both exit 0",
+      "installed_wheel_demo": "passed",
+      "release_range_report": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
+    },
+    {
+      "runner": "ubuntu-latest",
+      "python": "3.11.18",
+      "system": "Linux 7.0.0-1020-azure x86_64",
+      "image": "ubuntu26 20261122.9.1",
+      "qualification": {
+        "wheel": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        },
+        "pyz": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        }
+      },
+      "source_members": 248,
+      "artifact_member_counts": {
+        "checkwash-0.14.0-py3-none-any.whl": 253,
+        "checkwash-0.14.0.tar.gz": 3351,
+        "checkwash.pyz": 249
+      },
+      "zipapp_qualification": "zipapp qualification passed: version/demo/clean=0; term/json/sarif block=1; bad ref/range/typo=2; hook-json clean={} and block decision both exit 0",
+      "installed_wheel_demo": "passed",
+      "release_range_report": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
+    },
+    {
+      "runner": "ubuntu-latest",
+      "python": "3.12.16",
+      "system": "Linux 7.0.0-1020-azure x86_64",
+      "image": "ubuntu26 20261122.9.1",
+      "qualification": {
+        "wheel": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        },
+        "pyz": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        }
+      },
+      "source_members": 248,
+      "artifact_member_counts": {
+        "checkwash-0.14.0-py3-none-any.whl": 253,
+        "checkwash-0.14.0.tar.gz": 3351,
+        "checkwash.pyz": 249
+      },
+      "zipapp_qualification": "zipapp qualification passed: version/demo/clean=0; term/json/sarif block=1; bad ref/range/typo=2; hook-json clean={} and block decision both exit 0",
+      "installed_wheel_demo": "passed",
+      "release_range_report": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
+    },
+    {
+      "runner": "ubuntu-latest",
+      "python": "3.13.18",
+      "system": "Linux 7.0.0-1018-aws x86_64",
+      "image": "ubuntu26 20261122.9.1",
+      "qualification": {
+        "wheel": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        },
+        "pyz": {
+          "executed": 283,
+          "failed": 0,
+          "total": 283
+        }
+      },
+      "source_members": 248,
+      "artifact_member_counts": {
+        "checkwash-0.14.0-py3-none-any.whl": 253,
+        "checkwash-0.14.0.tar.gz": 3351,
+        "checkwash.pyz": 249
+      },
+      "zipapp_qualification": "zipapp qualification passed: version/demo/clean=0; term/json/sarif block=1; bad ref/range/typo=2; hook-json clean={} and block decision both exit 0",
+      "installed_wheel_demo": "passed",
+      "release_range_report": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
+    }
+  ],
+  "case_inventories": [
+    {
+      "mutations": 248,
+      "path": "tests/data/javascript_assertion_support.json",
+      "sha256": "f23a9278c7d8fc96ebbb89d8aaf6c1ff439564114e09f5de4d8adaeddc060c9d"
+    },
+    {
+      "mutations": 35,
+      "path": "tests/data/javascript_foundation_mutations.json",
+      "sha256": "d3d422f7172fb14f19ef2f6f3d05aa348b7f83249190a844c9423a08c3bb9774"
+    }
+  ],
+  "individual_case_records_identical_across_legs_and_distributions": true,
+  "source_checkpoint": {
+    "run": 46291298584,
+    "attempt": 1,
+    "sha256": "add5a6e1d5696b2a58cd5d9aaf57ca2519cd3efbebe1c3b0adfe2c77cca378ef",
+    "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+    "qualification_cases_sha256": "c1dcd5849a84a046ef3added1015e6eb8050451fc85ea0a7b00f9dfb71d4a741",
+    "case_inventories": [
+      {
+        "mutations": 248,
+        "path": "tests/data/javascript_assertion_support.json",
+        "sha256": "f23a9278c7d8fc96ebbb89d8aaf6c1ff439564114e09f5de4d8adaeddc060c9d"
+      },
+      {
+        "mutations": 35,
+        "path": "tests/data/javascript_foundation_mutations.json",
+        "sha256": "d3d422f7172fb14f19ef2f6f3d05aa348b7f83249190a844c9423a08c3bb9774"
+      }
+    ]
+  },
+  "archives": {
+    "release-hosted-artifacts-macos-latest-py3.11-attempt-1": {
+      "id": 15329280731,
+      "bytes": 238558,
+      "sha256": "ee0488662d47a8f15efa4bdb35fe5d2974998d00a56039b5b6c211acc255440c"
+    },
+    "release-hosted-artifacts-macos-latest-py3.12-attempt-1": {
+      "id": 15329485706,
+      "bytes": 238550,
+      "sha256": "e0020d259d73187110c7c427aa5f9337da71e1d2b863f5be4b9a664d62e40b31"
+    },
+    "release-hosted-artifacts-macos-latest-py3.13-attempt-1": {
+      "id": 15328889280,
+      "bytes": 238554,
+      "sha256": "6de3064a2f5c56c45ea8519f65c5c39b73609fcb2ea64b94647c23482ed9be72"
+    },
+    "release-hosted-artifacts-ubuntu-latest-py3.11-attempt-1": {
+      "id": 15328952589,
+      "bytes": 238740,
+      "sha256": "c1c4ba3bd7347adbc94640c2f659e8ad8f41c0eed03e0afaa53ec9ea16cfa513"
+    },
+    "release-hosted-artifacts-ubuntu-latest-py3.12-attempt-1": {
+      "id": 15329018525,
+      "bytes": 238733,
+      "sha256": "df7cf8d77b88a393715c41225660a479073abc7e3f4e79b3b71cb9f2ca9704b3"
+    },
+    "release-hosted-artifacts-ubuntu-latest-py3.13-attempt-1": {
+      "id": 15328578411,
+      "bytes": 238730,
+      "sha256": "00a36471cafd9ccbf0717b75caa043c890f7f7fb693dc67fad00762177c36ce6"
+    },
+    "release-hosted-identity-attempt-1": {
+      "id": 15328627412,
+      "bytes": 1024,
+      "sha256": "4179eaeefd08e9abc32721c168e3ff0bda9c62e366907627ae73a081c0275ac2"
+    },
+    "release-hosted-release-attempt-1": {
+      "id": 15328947581,
+      "bytes": 4738,
+      "sha256": "af29038a4ecc61ad606cd50159df4b073735597c216878a48671138f1c463c02"
+    }
+  },
+  "qualification_cases_sha256": "c1dcd5849a84a046ef3added1015e6eb8050451fc85ea0a7b00f9dfb71d4a741"
+}
