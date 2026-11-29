@@ -9,6 +9,12 @@ has the current install commands and Action pin, and the
 version, commit and download bytes behind them. A new publication record
 starts from the [publication record template](publication-record-template.md).
 
+## v0.14.0 candidate
+
+The candidate adds opt-in limits for large-repository range checks, reports
+where comparisons stop, and narrows when committed links prevent a verdict.
+[Candidate guide](v0.14.0-public-launch.md) · [Known limits](../KNOWN-ISSUES-v0.14.0.md)
+
 ## v0.13.2
 
 CheckWash 0.13.2 improves review of Python imports and moved tests, reduces scan time on the measured Django changes, and clarifies CLI reports and installation instructions. [Release guide](v0.13.2-public-launch.md) · [Publication record](v0.13.2-publication-verification.md) · [Installation guide](../install.md)

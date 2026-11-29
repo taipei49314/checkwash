@@ -1,6 +1,14 @@
 # STATE — read this first when taking over
 
-Updated: 2026-11-23 (0.13.2 verified for public installation).
+Updated: 2026-11-29 (0.14.0 release candidate, 0.13.2 verified for public installation).
+
+## CheckWash 0.14.0 candidate
+
+Nelson authorized a release from the merge of #665. The candidate adds
+opt-in large-repository range checks, reports more analysis limits and
+narrows when links affect range checks. The public installation guide
+continues to identify the verified 0.13.2 artifacts.
+[Candidate guide](docs/releases/v0.14.0-public-launch.md) · [Release authorization](docs/RELEASING.md)
 
 ## CheckWash 0.13.2 published
 
@@ -6191,7 +6199,7 @@ how the measurements moved; their original dates and values remain history.
 
 | authoritative number | value |
 |---|---|
-| version | v0.13.2 |
+| version | v0.14.0 |
 | last published CLI | v0.13.2 |
 | last published CLI commit | 4ecb0b0efa2febe7dcacae7f4114e98877205128 |
 | detectors | 22 |

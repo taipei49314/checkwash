@@ -1,5 +1,44 @@
 # Releasing
 
+## 0.14.0 release authorization and scope
+
+On 2026-11-29 (Asia/Taipei), Nelson authorized this release with
+“那不用了 這邊夠用 給你跑剩下的 發0.14.0”. Preparation starts from
+`354b4e0070aa2cd63042f36dc207f683bc0cbe09`, the merge of #665.
+The advertised public baseline is v0.13.2, Action commit
+`4ecb0b0efa2febe7dcacae7f4114e98877205128`.
+
+Before the release PR, #666 rotated the previous-release verdict baseline
+to the public v0.13.2 zipapp. The release PR base and reviewed collector are
+`c388bab8f6127ffb58f4424e3c4a2af8187cab10`. Its `src/` tree matches
+the fixed-corpus candidate exactly. The collector branch for this release
+is `review/collector-d-0140-20261129`. [Baseline rotation](https://github.com/taipei49314/checkwash/pull/666)
+
+The fixed-corpus comparison uses the published v0.13.2 zipapp and the
+engine at the release base under D-196. Nelson reviews any movements covered
+by the pre-tag rule. Release qualification follows the exact PR head,
+merge, tag, published event and public installations. Platform coverage and any
+acceptance of gaps are recorded against the evidence for this version.
+The protected PyPI deployment is subject to its maintainer review.
+[Candidate guide](releases/v0.14.0-public-launch.md) · [Known limits](KNOWN-ISSUES-v0.14.0.md)
+
+On LAPTOP-01AGNPJU, Windows CPython 3.11.9 ran 7,200 real CLI calls
+against the fixed 3,600 first-parent pairs. The public v0.13.2 zipapp
+SHA-256 was `2f03089043d55565417d13bfc070bc97909c446b413abfefe2f28d0afbb1aa6e`.
+The candidate source tree was `0a1b19fd54cc8a4b7285287b2216ec326ca35618`.
+The two engines returned identical exits and stdout throughout. 197 pairs
+gained 815 incomplete-analysis diagnostic lines on stderr. The owner
+movement list is empty. Under the pre-1.0 delegation the release
+coordinator accepted the scoped D-176 remaining-history risk after
+reviewing the three targeted uvloop pairs and this comparison.
+
+The input manifest SHA-256 was `f6281caad596c5d6f054dd8f0050abb21d63a803fa7bf2fa3f6c694d05559de2`.
+The raw audit covered 21,600 saved streams and exit records. Its SHA-256
+was `104616cd3f901bafb93363678fa580ca532296c6c3fc7089e22019e2b6b036bb`
+and the retained evidence zip SHA-256 was
+`07e8d1203ab0ba03a2aef269c14e428d4920aeb7c9bd65b06836f1fd06b1844a`.
+[Comparison by language](releases/v0.14.0-public-launch.md#comparing-the-candidate-with-the-public-release) · [D-176 disposition](d176-cost-disposition-0.14.0.md)
+
 ## 0.13.2 publication and pin promotion
 
 Release PR #657 merged as `5349b2a3ab10c1b40e355225f272e752c323859d`.
