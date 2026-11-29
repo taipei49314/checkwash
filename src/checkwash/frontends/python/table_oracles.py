@@ -844,8 +844,8 @@ def _test(node, fixtures, tables, imports, helpers, table_helpers, constants, us
     )
 
 
-def _module(source, *, baseline):
-    parsed = parse_and_validate_module_ast(source, _SELF)
+def _module(source, *, baseline, report_limit=note_limit):
+    parsed = parse_and_validate_module_ast(source, _SELF, report_limit)
     if parsed is None:
         return None
     lowered = lower_module_carriers(parsed[0], parsed[1], source, _SELF)

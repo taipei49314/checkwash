@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
+from checkwash.analysis_limits import collecting_limits
 from checkwash.ir.model import Assertion, Marker
 
 
@@ -705,6 +706,59 @@ def scan_module_handlers_and_metadata(state: ModuleParseState) -> ModuleScanResu
     )
 
 
+def _has_requested_table_fixture(state, fixture_defs):
+    """A collected test requests a parametrized fixture or loops over a fixture's literal rows."""
+    # The normal parser already identified local fixtures, scopes and test
+    # parameters. Keep only the boolean after the AST is released.
+    requested = {}
+    for unit in state.units:
+        params = unit.side.params
+        if len(params) != 1 or params[0] not in fixture_defs:
+            continue
+        test = state.module_scopes.get(unit.qualname)
+        if not isinstance(test, ast.FunctionDef):
+            continue
+        name = params[0]
+        loop = test.body[0]
+        iterated = (len(test.body) == 1 and isinstance(loop, ast.For)
+                    and isinstance(loop.iter, ast.Name) and loop.iter.id == name)
+        requested[name] = requested.get(name, False) or iterated
+    if not requested:
+        return False
+
+    # Import only during diagnostic collection, after frontend initialization.
+    from .table_oracles import _fixture, _table_fixture
+
+    named_rows = set()
+    for name, iterated in requested.items():
+        fixture = state.module_scopes.get(name)
+        if not isinstance(fixture, ast.FunctionDef):
+            continue
+        rows = _fixture(fixture)
+        if rows is None and iterated:
+            rows = _table_fixture(fixture)
+        if isinstance(rows, (ast.List, ast.Tuple)):
+            return True
+        if isinstance(rows, ast.Name):
+            named_rows.add(rows.id)
+    if named_rows:
+        # A single ordinary module assignment can supply the literal table.
+        values = {}
+        for statement in state.tree.body:
+            if isinstance(statement, ast.Assign):
+                targets = statement.targets
+            elif isinstance(statement, ast.AnnAssign):
+                targets = (statement.target,)
+            else:
+                continue
+            for target in targets:
+                if isinstance(target, ast.Name) and target.id in named_rows:
+                    values[target.id] = (target.id not in values
+                                         and isinstance(statement.value, (ast.List, ast.Tuple)))
+        return any(values.values())
+    return False
+
+
 def assemble_parsed_file(state: ModuleParseState, scan: ModuleScanResult) -> Any:
     """Sort units, extract module helper/fixture oracle scopes, and build `ParsedFile`."""
     fe = state.fe
@@ -717,6 +771,7 @@ def assemble_parsed_file(state: ModuleParseState, scan: ModuleScanResult) -> Any
     else:
         helper_asserts, fixture_asserts, autouse = {}, {}, ()
         helper_calls = {}
+    fixture_defs = fe._fixture_definitions(state.tree) if (state.collect_tests or state.collect_helpers) else {}
     return fe.ParsedFile(
         parse_ok=True,
         units=state.units,
@@ -730,7 +785,11 @@ def assemble_parsed_file(state: ModuleParseState, scan: ModuleScanResult) -> Any
         relay_handlers=scan.relay_handlers,
         constants=fe._top_level_constants(state.tree, state.off),
         from_imports=fe._top_level_from_imports(state.tree),
-        fixture_defs=fe._fixture_definitions(state.tree) if (state.collect_tests or state.collect_helpers) else {},
+        fixture_defs=fixture_defs,
+        has_requested_table_fixture=bool(
+            state.collect_tests and collecting_limits() and fixture_defs and "pytest" in scan.imports
+            and _has_requested_table_fixture(state, fixture_defs)
+        ),
         helper_asserts=helper_asserts,
         helper_calls=helper_calls,
         fixture_asserts=fixture_asserts,

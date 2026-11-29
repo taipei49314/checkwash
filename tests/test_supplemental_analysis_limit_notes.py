@@ -15,6 +15,8 @@ from checkwash.frontends.python import (
     literal_all_oracles, manual_unittest_suites, neutralizing_aliases,
     setup_skip_controls, table_normalization, table_oracles, type_comparison_oracles,
 )
+from checkwash.frontends.python.frontend import parse_python
+
 
 BYTE_NOTE = "analysis incomplete: a Python syntax tree was skipped at the source byte limit for supplemental analysis"
 NODE_NOTE = "analysis incomplete: a Python syntax tree was skipped at the syntax node limit for supplemental analysis"
@@ -102,6 +104,56 @@ def test_table_analysis_reports_its_own_bound(monkeypatch, module, options, scop
     assert notes[0].startswith("analysis incomplete: " + scope)
     assert {"MAX_SOURCE_BYTES": "source byte", "MAX_AST_NODES": "syntax node",
             "MAX_CASES": "per-module"}[bound] in notes[0]
+
+
+@pytest.mark.parametrize("bound", ["MAX_SOURCE_BYTES", "MAX_AST_NODES"])
+def test_pair_limit_requires_evidence_of_a_table(monkeypatch, bound):
+    monkeypatch.setattr(table_oracles, bound, 1)
+    param = b"""import pytest
+from app import identity
+
+@pytest.mark.parametrize("value", [1, 2])
+def test_identity(value):
+    assert identity(value) == value
+"""
+    fixture_param = b"""import pytest
+@pytest.fixture(params=[2, 3])
+def size(request):
+    return request.param
+
+def test_size(size):
+    assert size > 0
+"""
+    fixture_loop = b"""import pytest
+@pytest.fixture
+def sizes():
+    return [(2, 4), (3, 6)]
+
+def test_sizes(sizes):
+    for size, doubled in sizes:
+        assert size * 2 == doubled
+"""
+    ordinary = fixture_param.replace(b"pytest.fixture(params=[2, 3])", b"pytest.fixture")
+    unused = fixture_param.replace(b"test_size(size)", b"test_size()").replace(b"assert size > 0", b"assert 3 > 0")
+    direct_use = fixture_loop[:fixture_loop.index(b"    for size")] + b"    assert sizes[0] == (2, 4)\n"
+    named_loop = fixture_loop.replace(b"@pytest.fixture", b"ROWS = [(2, 4), (3, 6)]\n@pytest.fixture").replace(
+        b"return [(2, 4), (3, 6)]", b"return ROWS",
+    )
+    with collect_limits(None):
+        assert not parse_python(fixture_param, collect_tests=True).has_requested_table_fixture
+    for source, has_table in [(TEST_MODULE, False), (param, True), (fixture_param, True),
+                              (fixture_loop, True), (ordinary, False), (unused, False),
+                              (direct_use, False), (named_loop, True)]:
+        after = source + b"# Documentation change.\n"
+        with collect_limits(notes := []):
+            old_parsed = parse_python(source, collect_tests=True)
+            new_parsed = parse_python(after, collect_tests=True)
+            assert table_oracles.parse_compatible_carrier_pair(
+                source, after, old_parsed, new_parsed, table_oracles,
+            ) is None
+        assert len(notes) == int(has_table)
+        if has_table:
+            assert "table comparison skipped a Python module" in notes[0]
 
 
 def test_module_shape_limits_require_the_other_preconditions():

@@ -5,14 +5,26 @@ from __future__ import annotations
 import ast
 from collections import Counter
 
+from checkwash.analysis_limits import collecting_limits, note_limit
 from checkwash.ir.astutil import stable_dump
+from checkwash.ir.model import param_tables
 
 
 def parse_compatible_carrier_pair(before, after, before_parsed, after_parsed, rt):
     """Parse both sides and enforce carrier, exception, local-oracle, and provenance gates."""
-    old, new = rt._module(before, baseline=True), rt._module(after, baseline=False)
+    # This probe runs on ordinary tests too. At a size limit, only report a
+    # skipped table comparison when either side gives us evidence of a table.
+    pending = set() if collecting_limits() else None
+    record = pending.add if pending is not None else note_limit
+    old = rt._module(before, baseline=True, report_limit=record)
+    new = rt._module(after, baseline=False, report_limit=record)
     if old is None:
-        old = rt._module(before, baseline=False)
+        old = rt._module(before, baseline=False, report_limit=record)
+    if pending and (any(module is not None and module[3] for module in (old, new))
+                    or any(getattr(parsed, "has_requested_table_fixture", False) for parsed in (before_parsed, after_parsed))
+                    or any(param_tables(unit.side) for parsed in (before_parsed, after_parsed) for unit in parsed.units)):
+        for message in pending:
+            note_limit(message)
     if old is None or new is None or old[1] != new[1]:
         return None
     if Counter(oracle.key for oracle in old[11]) - Counter(oracle.key for oracle in new[11]):
