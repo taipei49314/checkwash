@@ -85,6 +85,7 @@ class ReportContext:
     # D-218 is collected only for check's ordinary reports. Both inventories stay lazy.
     analysis_gaps: list[str] = field(default_factory=list)
     gap_snapshots: tuple[ImportSnapshot, ImportSnapshot] | None = None
+    gap_base_paths: dict[str, str] = field(default_factory=dict)
 
     def snapshot(self, path: str, side: int, data: bytes | None) -> None:
         if self.collect_locations and data is not None:

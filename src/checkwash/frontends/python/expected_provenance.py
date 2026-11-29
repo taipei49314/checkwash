@@ -49,12 +49,16 @@ class _Unsupported(Exception):
     pass
 
 
+class _TestLimit(_Unsupported):
+    """A measured limit that can stop the projection of one test."""
+
+
 class _OverLimit(_Unsupported):
     """The pass gives up on a whole module for a bound of its own, where `_Unsupported` says it
     does not model what it met: the module is over its bytes or its syntax nodes (`_module`), or
     its tests, with the helpers they call, compare more values than one module may (`events`).
-    The run names it where an unchanged test imports a changed helper (D-218). Every other bound,
-    on one test, stays `_Unsupported` and silent."""
+    The run can report the first side dropped in a changed test file, or a confirmed unchanged
+    importer of a changed helper (D-218)."""
 
     def __init__(self, kind, path=None):
         super().__init__(kind)
@@ -213,14 +217,28 @@ class _Reader:
         self.reads = 0
         self.authority_reads = 0
         self.searcher, self.authorities = searcher, {}
+        self.changed_helpers = None
+        self.confirmed_helpers = {}
+
+    def confirmed_imports(self, path, snapshots):
+        # A synthetic importer has the same source on both sides. Check its top-level
+        # names against both snapshots only if a limit was actually reported.
+        if path not in self.confirmed_helpers:
+            if self.changed_helpers is None:
+                self.changed_helpers = set(_changed_helpers(self.raw, self.role_of))
+            self.confirmed_helpers[path] = _confirmed_imports(path, self.raw[path][0], self.changed_helpers, snapshots)
+        return self.confirmed_helpers[path]
 
     def source(self, path, side, *, authority=False):
         if path in self.raw:
             return self.raw[path][side]
         if path not in self.sources:
             reads, limit = ((self.authority_reads, MAX_AUTHORITY_READS) if authority else (self.reads, MAX_READS))
-            if self.reader is None or reads >= limit:
+            if self.reader is None:
                 raise _Unsupported
+            if reads >= limit:
+                budget = "authority reads" if authority else "source reads"
+                raise _TestLimit(f"the pass exhausted its shared budget of {limit} {budget}")
             if authority:
                 self.authority_reads += 1
             else:
@@ -310,8 +328,10 @@ class _Project:
 
     def tick(self, depth):
         self.steps += 1
-        if depth > MAX_DEPTH or self.steps > MAX_STEPS:
-            raise _Unsupported
+        if depth > MAX_DEPTH:
+            raise _TestLimit(f"the projection exceeded its depth limit of {MAX_DEPTH}")
+        if self.steps > MAX_STEPS:
+            raise _TestLimit(f"the pass exhausted its shared {MAX_STEPS:,}-step budget for this module side")
 
     def target(self, module, node, env):
         name = dotted_name(_Replace(env).visit(copy.deepcopy(node)))
@@ -348,7 +368,7 @@ class _Project:
         self.tick(depth)
         result = _Replace(env).visit(copy.deepcopy(node))
         if sum(1 for _ in ast.walk(result)) > MAX_AST_NODES:
-            raise _Unsupported
+            raise _TestLimit(f"a substituted expression exceeded {MAX_AST_NODES:,} syntax nodes")
         # A literal-return table helper may supply a loop's finite iterable.
         # No repository expression is evaluated, including calls in defaults.
         if returns and isinstance(result, ast.Call):
@@ -437,7 +457,9 @@ class _Project:
                 self.binding(module, statement, env, depth)
             elif isinstance(statement, ast.For) and not statement.orelse:
                 rows = self.resolve(module, statement.iter, env, depth, returns=True)
-                if not isinstance(rows, (ast.Tuple, ast.List)) or not 0 < len(rows.elts) <= MAX_CASES or not _literal(rows):
+                if isinstance(rows, (ast.Tuple, ast.List)) and len(rows.elts) > MAX_CASES:
+                    raise _TestLimit(f"a loop's source contained more than {MAX_CASES} elements")
+                if not isinstance(rows, (ast.Tuple, ast.List)) or not rows.elts or not _literal(rows):
                     raise _Unsupported
                 for row in rows.elts:
                     local = dict(env)
@@ -523,13 +545,13 @@ class _Project:
                                      bool(anchor or loop or expected_return),
                                      stable_dump(statement), text, span))
                 if len(events) > MAX_EVENTS:
-                    raise _Unsupported
+                    raise _TestLimit(f"the test and its helpers compared more than {MAX_EVENTS} values")
             elif isinstance(statement, ast.Return) and anchor is not None:
                 return
             else:
                 raise _Unsupported
 
-    def events(self, module):
+    def events(self, module, skipped=None):
         self.entry_path = module.path
         result = []
         for unit, function in module.tests:
@@ -554,6 +576,12 @@ class _Project:
                                           if isinstance(env[arg.arg], ast.Name) and env[arg.arg].id == arg.arg}
                 self.walk(module, function.body, env, unit, events,
                           trusted_calls=not (function.args.posonlyargs or function.args.args or function.args.kwonlyargs))
+            except (_TestLimit, _OverLimit) as over:
+                if skipped is not None:
+                    reason = (f"a required module exceeded {_LIMITS[over.kind]}"
+                              if isinstance(over, _OverLimit) else str(over))
+                    skipped[reason].add(unit)
+                continue
             except _Unsupported:
                 continue
             result.extend(events)
@@ -1059,6 +1087,40 @@ def _eligible(file, sources):
     return any(_CALL_STATEMENT.search(data) for data in sources if data is not None)
 
 
+def _note_projection_limits(source, file, side, snapshots, *, whole=None, skipped=None):
+    """Report concrete limits after the ordinary projection has unwound."""
+    gaps = source.context.analysis_gaps
+    old_path = source.context.gap_base_paths.get(file.path)
+    changed = old_path is not None
+    if changed and old_path == file.path and source.raw[file.path][0] == source.raw[file.path][1]:
+        return  # A mode-only change has no changed test source on either side.
+    if not changed:
+        if source.raw[file.path][0] != source.raw[file.path][1]:
+            return  # Only identical source can be attributed to an unchanged importer.
+        imported = source.confirmed_imports(file.path, snapshots)
+        if not imported:
+            return
+        if whole is not None:
+            _note_importer(gaps, file.path, sorted(imported), whole.kind)
+            return
+    tests = {unit.qualname for unit in file.units if unit.kind == "test_function"
+             and (unit.after if side else unit.before) is not None}
+    if not tests:
+        return
+    path = file.path if side or not changed else old_path
+    where = f"in the {'new' if side else 'old'} snapshot of {_shown(path)}"
+    if whole is not None:
+        reason = (f"it exceeded the module limit of {MAX_EVENTS} compared values" if whole.kind == "values"
+                  else f"it exceeded {_LIMITS[whole.kind]}")
+        _note(gaps, f"{where}, the expected-value pass dropped the whole module because {reason}")
+        return
+    for reason, names in skipped.items():
+        count = len(names & tests)
+        if count:
+            _note(gaps, f"{where}, the expected-value pass skipped {count} "
+                        f"{'test' if count == 1 else 'tests'} because {reason}")
+
+
 def mark_expected_provenance(ir, raw, reader, role_of, report_context=None, sources=None, searcher=None):
     source = _Reader(raw, reader, role_of, report_context, sources, searcher)
     snapshots = report_context.gap_snapshots if report_context is not None else None
@@ -1070,16 +1132,16 @@ def mark_expected_provenance(ir, raw, reader, role_of, report_context=None, sour
         if not _eligible(file, raw[file.path]):
             continue
         try:
-            before = _Project(source, 0).events(source.module(file.path, 0))
-            after = _Project(source, 1).events(source.module(file.path, 1))
+            sides = []
+            for side in (0, 1):
+                skipped = defaultdict(set) if snapshots else None
+                sides.append(_Project(source, side).events(source.module(file.path, side), skipped))
+                if skipped:
+                    _note_projection_limits(source, file, side, snapshots, skipped=skipped)
+            before, after = sides
         except _OverLimit as over:
-            # An unchanged test read for the changed helpers it imports (`importer_changes`) and
-            # dropped as a whole for a module limit (D-218).
-            if snapshots and raw[file.path][0] == raw[file.path][1] and over.path in (None, file.path):
-                helpers = set(_changed_helpers(raw, role_of))
-                imported = sorted(_confirmed_imports(file.path, raw[file.path][0], helpers, snapshots))
-                if imported:
-                    _note_importer(report_context.analysis_gaps, file.path, imported, over.kind)
+            if snapshots and over.path in (None, file.path):
+                _note_projection_limits(source, file, side, snapshots, whole=over)
             continue
         except (SyntaxError, ValueError, TypeError, AttributeError, RecursionError, MemoryError, _Unsupported):
             continue
