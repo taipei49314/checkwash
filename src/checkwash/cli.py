@@ -774,7 +774,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     if args.format != "hook-json" and report_context.unanalysed_test_files:
         from checkwash.unanalysed_test_files import unanalysed_test_note
 
-        write_text(f"checkwash: {unanalysed_test_note(report_context.unanalysed_test_files)}\n", sys.stderr)
+        _advise(f"checkwash: {unanalysed_test_note(report_context.unanalysed_test_files)}\n")
     if args.coverage_report:
         if args.coverage_report == "-":
             write_text("error: --coverage-report requires a file path, not stdout\n", sys.stderr)

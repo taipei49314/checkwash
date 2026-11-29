@@ -241,7 +241,9 @@ def test_js_ts_unanalysed_test_files_emit_summary_note(
     assert f"checkwash: {expected}" in stderr
 
 
-def test_machine_stdout_channels_stay_unchanged(tmp_path: Path) -> None:
+def test_machine_stdout_channels_stay_unchanged(tmp_path: Path, capfdbinary, monkeypatch) -> None:
+    from checkwash import cli
+
     repo = _init_repo(
         tmp_path,
         {
@@ -283,6 +285,11 @@ def test_machine_stdout_channels_stay_unchanged(tmp_path: Path) -> None:
     assert payload["verdict"] == "pass"
     assert "unanalysed" not in json_res.stdout.decode("utf-8")
     assert json_res.stderr.decode("utf-8").replace("\r\n", "\n") == f"checkwash: {expected_note}\n"
+
+    with monkeypatch.context() as local:
+        local.setattr(sys, "stderr", None)
+        assert cli.main(["check", "HEAD~1..HEAD", "--format", "json", "--repo", str(repo)]) == 0
+    assert capfdbinary.readouterr() == (json_res.stdout, b"")
 
     # 2. --coverage-report: unchanged
     cov_payload = json.loads(cov_path.read_text(encoding="utf-8"))
