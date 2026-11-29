@@ -1,0 +1,944 @@
+{
+  "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+  "run": 46291298584,
+  "attempt": 1,
+  "head": "f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25",
+  "base": "904da1af154186577739bb983e1abb6f73531c6e",
+  "R": "1ef57d4ccaf3b80826f1f7fa691814c1da3c2ca3",
+  "A": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+  "tree": "a09dffdbea8aeaa1e721da557aec7ba8f7c6602f",
+  "src_tree": "3d3c6e684cf0b16b1947d30febc55f7d3e83bb42",
+  "tag_state": "absent at dispatch",
+  "jobs": {
+    "hosted release identity": "success",
+    "hosted source at M (ubuntu-latest, Python 3.12)": "success",
+    "hosted source at M (macos-latest, Python 3.12)": "success",
+    "hosted source at M (ubuntu-latest, Python 3.11)": "success",
+    "hosted source at M (macos-latest, Python 3.11)": "success",
+    "hosted source at M (ubuntu-latest, Python 3.13)": "success",
+    "hosted source at M (macos-latest, Python 3.13)": "success",
+    "hosted Action at A (ubuntu-latest, Python 3.12)": "success",
+    "hosted published Release record": "skipped",
+    "hosted published artifacts (${{ matrix.os }}, Python ${{ matrix.python }})": "skipped",
+    "hosted corpus comparison": "success"
+  },
+  "annotations": [
+    {
+      "job": "141435376143",
+      "path": ".github",
+      "blob_href": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    },
+    {
+      "job": "141435376147",
+      "path": ".github",
+      "blob_href": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    },
+    {
+      "job": "141435376178",
+      "path": ".github",
+      "blob_href": "https://github.com/taipei49314/checkwash/blob/f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    }
+  ],
+  "source_legs": [
+    {
+      "runner_label": "ubuntu-latest",
+      "python": "3.11.18",
+      "matrix_python": "3.11",
+      "runner_image": "ubuntu26 20261122.9.1",
+      "system": "Linux 7.0.0-1020-azure x86_64",
+      "test_cases": 24209,
+      "subtests": 67,
+      "skipped": 15,
+      "passed_cases": 24194,
+      "same_tree_linux_test_cases": 24209,
+      "delta_from_same_tree_linux": 0,
+      "skips": [
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook",
+          "status": "known_prior_release"
+        }
+      ],
+      "same_tree_linux_skip_comparison": {
+        "pju_linux_python": "3.11.18",
+        "pju_linux_count": 15,
+        "hosted_only": [],
+        "pju_linux_only": []
+      },
+      "d170_budget_checks": {
+        "test_large_single_diff_within_budget": "ran and passed",
+        "test_many_files_within_budget": "ran and passed"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus": {
+        "bytes": 10061088,
+        "sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "case_count": 1241
+      }
+    },
+    {
+      "runner_label": "ubuntu-latest",
+      "python": "3.12.16",
+      "matrix_python": "3.12",
+      "runner_image": "ubuntu26 20261122.9.1",
+      "system": "Linux 7.0.0-1020-azure x86_64",
+      "test_cases": 24209,
+      "subtests": 67,
+      "skipped": 15,
+      "passed_cases": 24194,
+      "same_tree_linux_test_cases": 24209,
+      "delta_from_same_tree_linux": 0,
+      "skips": [
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook",
+          "status": "known_prior_release"
+        }
+      ],
+      "same_tree_linux_skip_comparison": {
+        "pju_linux_python": "3.12.16",
+        "pju_linux_count": 15,
+        "hosted_only": [],
+        "pju_linux_only": []
+      },
+      "d170_budget_checks": {
+        "test_large_single_diff_within_budget": "ran and passed",
+        "test_many_files_within_budget": "ran and passed"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus": {
+        "bytes": 10061088,
+        "sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "case_count": 1241
+      }
+    },
+    {
+      "runner_label": "ubuntu-latest",
+      "python": "3.13.18",
+      "matrix_python": "3.13",
+      "runner_image": "ubuntu26 20261122.9.1",
+      "system": "Linux 7.0.0-1020-azure x86_64",
+      "test_cases": 24209,
+      "subtests": 67,
+      "skipped": 15,
+      "passed_cases": 24194,
+      "same_tree_linux_test_cases": 24209,
+      "delta_from_same_tree_linux": 0,
+      "skips": [
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook",
+          "status": "known_prior_release"
+        }
+      ],
+      "same_tree_linux_skip_comparison": {
+        "pju_linux_python": "3.13.18",
+        "pju_linux_count": 15,
+        "hosted_only": [],
+        "pju_linux_only": []
+      },
+      "d170_budget_checks": {
+        "test_large_single_diff_within_budget": "ran and passed",
+        "test_many_files_within_budget": "ran and passed"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus": {
+        "bytes": 10061088,
+        "sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "case_count": 1241
+      }
+    },
+    {
+      "runner_label": "macos-latest",
+      "python": "3.11.9",
+      "matrix_python": "3.11",
+      "runner_image": "macos26 20261123.0526.1",
+      "system": "Darwin 25.6.0 arm64",
+      "test_cases": 24209,
+      "subtests": 67,
+      "skipped": 17,
+      "passed_cases": 24192,
+      "same_tree_linux_test_cases": 24209,
+      "delta_from_same_tree_linux": 0,
+      "skips": [
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_large_single_diff_within_budget",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_many_files_within_budget",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook",
+          "status": "known_prior_release"
+        }
+      ],
+      "same_tree_linux_skip_comparison": {
+        "pju_linux_python": "3.11.18",
+        "pju_linux_count": 15,
+        "hosted_only": [
+          [
+            "tests.gates.test_perf::test_large_single_diff_within_budget",
+            "budget checks paused on macOS (maintainer decision 2026-10-01)"
+          ],
+          [
+            "tests.gates.test_perf::test_many_files_within_budget",
+            "budget checks paused on macOS (maintainer decision 2026-10-01)"
+          ]
+        ],
+        "pju_linux_only": []
+      },
+      "d170_budget_checks": {
+        "test_large_single_diff_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)",
+        "test_many_files_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus": {
+        "bytes": 10061088,
+        "sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "case_count": 1241
+      }
+    },
+    {
+      "runner_label": "macos-latest",
+      "python": "3.12.10",
+      "matrix_python": "3.12",
+      "runner_image": "macos26 20261123.0526.1",
+      "system": "Darwin 25.6.0 arm64",
+      "test_cases": 24209,
+      "subtests": 67,
+      "skipped": 17,
+      "passed_cases": 24192,
+      "same_tree_linux_test_cases": 24209,
+      "delta_from_same_tree_linux": 0,
+      "skips": [
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_large_single_diff_within_budget",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_many_files_within_budget",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook",
+          "status": "known_prior_release"
+        }
+      ],
+      "same_tree_linux_skip_comparison": {
+        "pju_linux_python": "3.12.16",
+        "pju_linux_count": 15,
+        "hosted_only": [
+          [
+            "tests.gates.test_perf::test_large_single_diff_within_budget",
+            "budget checks paused on macOS (maintainer decision 2026-10-01)"
+          ],
+          [
+            "tests.gates.test_perf::test_many_files_within_budget",
+            "budget checks paused on macOS (maintainer decision 2026-10-01)"
+          ]
+        ],
+        "pju_linux_only": []
+      },
+      "d170_budget_checks": {
+        "test_large_single_diff_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)",
+        "test_many_files_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus": {
+        "bytes": 10061088,
+        "sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "case_count": 1241
+      }
+    },
+    {
+      "runner_label": "macos-latest",
+      "python": "3.13.17",
+      "matrix_python": "3.13",
+      "runner_image": "macos26 20261123.0526.1",
+      "system": "Darwin 25.6.0 arm64",
+      "test_cases": 24209,
+      "subtests": 67,
+      "skipped": 17,
+      "passed_cases": 24192,
+      "same_tree_linux_test_cases": 24209,
+      "delta_from_same_tree_linux": 0,
+      "skips": [
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_large_single_diff_within_budget",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_many_files_within_budget",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]",
+          "status": "known_prior_release"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook",
+          "status": "known_prior_release"
+        }
+      ],
+      "same_tree_linux_skip_comparison": {
+        "pju_linux_python": "3.13.18",
+        "pju_linux_count": 15,
+        "hosted_only": [
+          [
+            "tests.gates.test_perf::test_large_single_diff_within_budget",
+            "budget checks paused on macOS (maintainer decision 2026-10-01)"
+          ],
+          [
+            "tests.gates.test_perf::test_many_files_within_budget",
+            "budget checks paused on macOS (maintainer decision 2026-10-01)"
+          ]
+        ],
+        "pju_linux_only": []
+      },
+      "d170_budget_checks": {
+        "test_large_single_diff_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)",
+        "test_many_files_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus": {
+        "bytes": 10061088,
+        "sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "case_count": 1241
+      }
+    }
+  ],
+  "new_skip_occurrences": 0,
+  "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+  "same_tree_batch": {
+    "release_head": "1ef57d4ccaf3b80826f1f7fa691814c1da3c2ca3",
+    "action_commit": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+    "tree": "a09dffdbea8aeaa1e721da557aec7ba8f7c6602f",
+    "linux_test_cases": {
+      "3.11": 24209,
+      "3.12": 24209,
+      "3.13": 24209
+    },
+    "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+    "corpus_bytes": 10061088,
+    "corpus_path": "C:\\Users\\nelson\\Documents\\Codex\\2026-11-29\\checkwash-d-218-c-users-nelson\\work\\r014-sixleg\\r1ef57d4c\\win311-001\\corpus-findings.json",
+    "batch_path": "C:\\Users\\nelson\\Documents\\Codex\\2026-11-29\\checkwash-d-218-c-users-nelson\\work\\r014-sixleg\\r1ef57d4c",
+    "batch_summary_sha256": "751820b8d051d7866c239b8198852e1e42b3f78685977f12ddbf5f9a045ec79c",
+    "legs": [
+      {
+        "leg": "linux311",
+        "record_sha256": "93b5892f23a3281f9f893ac3ffcde1d13f6e24651679a30556c1107dec5d1fb1",
+        "junit_sha256": "bac457b51a517752f30694ce794e255590c9a98ffbe17c1a5b3c485f2c39959a",
+        "cases": 24209,
+        "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "corpus_bytes": 10061088,
+        "skips": 15
+      },
+      {
+        "leg": "linux312",
+        "record_sha256": "5ca60a00d83ccc38b0d1ea896605cc4230d8119fa258f91007386d037d7b91ca",
+        "junit_sha256": "042f3812bc7728545c53d25bd69c16ddc2bd6c49313b1a007eb0ee668d6381cc",
+        "cases": 24209,
+        "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "corpus_bytes": 10061088,
+        "skips": 15
+      },
+      {
+        "leg": "linux313",
+        "record_sha256": "14be35ec961e77f7f012e23de9d43495fb439f12db385bf83e75a45159a3c1ea",
+        "junit_sha256": "e7a1f3cf08474e12b89dc4e6b0d546979ad36cced0694f54498f2b3dd5d22ef7",
+        "cases": 24209,
+        "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "corpus_bytes": 10061088,
+        "skips": 15
+      },
+      {
+        "leg": "win311",
+        "record_sha256": "36c2b0a5daf0e7bafa1c9ef41eedf21077fbfb573c80733c9a681750bf229f04",
+        "junit_sha256": "04e1f60f190354c3552c8408f6a8a8fa0afdf81f56b7ffbe3a7200d6fc6deb19",
+        "cases": 24209,
+        "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "corpus_bytes": 10061088,
+        "skips": 81
+      },
+      {
+        "leg": "win312",
+        "record_sha256": "699aa3291fa43689e7ff9232cd2719505e9193e98bea894e759c0feb00c073a1",
+        "junit_sha256": "d09ce323e113624f52c82b0238859ee884110a312d03c7ac908fd98bf342368c",
+        "cases": 24209,
+        "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "corpus_bytes": 10061088,
+        "skips": 81
+      },
+      {
+        "leg": "win313",
+        "record_sha256": "1a7362fb203837b43dec58850c9b6bd1247c5b187bf8d3b03cae56c2297f92bf",
+        "junit_sha256": "3cd612cba8cbb5fe17ae2ca628f5ac8226d4178f9975f12cbf6d4403f664d435",
+        "cases": 24209,
+        "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+        "corpus_bytes": 10061088,
+        "skips": 81
+      }
+    ]
+  },
+  "action": {
+    "commit": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+    "identity": {
+      "base_python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+      "bytecode_writes_disabled": true,
+      "isolated": true,
+      "package_root": "/home/runner/work/_temp/checkwash-action-uil0viho/environment/lib/python3.12/site-packages/checkwash",
+      "python": "/home/runner/work/_temp/checkwash-action-uil0viho/environment/bin/python",
+      "python_version": "3.12.16",
+      "runtime_files": 248,
+      "source_digest": "a3e3585597a8dc824dd925f4d48168346c4662b89de999a2fa33560976d75084",
+      "source_root": "/home/runner/work/checkwash/checkwash/action-at-A",
+      "utf8": true,
+      "version": "0.14.0"
+    },
+    "base": "904da1af154186577739bb983e1abb6f73531c6e",
+    "head": "f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25",
+    "fail_on": "high",
+    "exit": 0,
+    "analysis_exit": 0,
+    "stdout": "✓ checkwash: no known tampering pattern detected\n\nsummary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d\n",
+    "stderr_sha256": "750e56176a76e0b1f4a5a96559fe95b40388ead6b113507a53fd190df2e5af74",
+    "action_yml_sha256": "94abd7b990e5611e9d091678247cece7fe51f28c19faad6b0d954efa45408e83"
+  },
+  "archives": {
+    "release-hosted-action-attempt-1": {
+      "id": 15321972929,
+      "bytes": 8040,
+      "sha256": "b2d88ea9e006ecc6ad8d79bcd12d399393d02d358b90c83414223be96fa1381f"
+    },
+    "release-hosted-identity-attempt-1": {
+      "id": 15322037686,
+      "bytes": 673,
+      "sha256": "e94ff03f28b646d57a524861d68655356f4804968336e93b6211fc971d45ddf0"
+    },
+    "release-hosted-source-macos-latest-py3.11-attempt-1": {
+      "id": 15323016252,
+      "bytes": 839026,
+      "sha256": "ac9eb1422ee191506af8b6884fe89a602ac6287a6e8022a3a70f80cc12609033"
+    },
+    "release-hosted-source-macos-latest-py3.12-attempt-1": {
+      "id": 15323126119,
+      "bytes": 843264,
+      "sha256": "701cdad0b68a06c1bb93b9edf2f7c8e0fa7a0488525691949005a6213edb83f9"
+    },
+    "release-hosted-source-macos-latest-py3.13-attempt-1": {
+      "id": 15322313364,
+      "bytes": 828234,
+      "sha256": "3002a64ac0269363d5b458c2b498dab5173262e74b493c68755a7cf9d13c7b6f"
+    },
+    "release-hosted-source-ubuntu-latest-py3.11-attempt-1": {
+      "id": 15322247189,
+      "bytes": 829074,
+      "sha256": "22249ad3125fb512606cbc8fc02b8aa0e8dcb43ce2aafd022c60c25e097d448c"
+    },
+    "release-hosted-source-ubuntu-latest-py3.12-attempt-1": {
+      "id": 15322446782,
+      "bytes": 828615,
+      "sha256": "e17cb92a199f00030dfa8332e36bb2b3145f594b3fdfd7b7a4c53ac79ee52f93"
+    },
+    "release-hosted-source-ubuntu-latest-py3.13-attempt-1": {
+      "id": 15322571893,
+      "bytes": 831985,
+      "sha256": "681322883f63a0344fde1e60a61034420c85dc53762a0ba6d9350b6a568c1e52"
+    }
+  },
+  "qualification_cases_sha256": "c1dcd5849a84a046ef3added1015e6eb8050451fc85ea0a7b00f9dfb71d4a741",
+  "case_inventories": [
+    {
+      "mutations": 248,
+      "path": "tests/data/javascript_assertion_support.json",
+      "sha256": "f23a9278c7d8fc96ebbb89d8aaf6c1ff439564114e09f5de4d8adaeddc060c9d"
+    },
+    {
+      "mutations": 35,
+      "path": "tests/data/javascript_foundation_mutations.json",
+      "sha256": "d3d422f7172fb14f19ef2f6f3d05aa348b7f83249190a844c9423a08c3bb9774"
+    }
+  ],
+  "macos_test_count_differences": []
+}
