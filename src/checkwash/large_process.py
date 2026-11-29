@@ -1,6 +1,7 @@
 """Contain each large-range worker and all Git processes it starts."""
 from __future__ import annotations
 
+import errno
 import os
 import signal
 import subprocess
@@ -43,15 +44,24 @@ class ProcessTree:
                 self.close()
                 raise
 
+    def _signal_group(self, signum):
+        """Return False only when the process group is confirmed gone."""
+        try:
+            os.killpg(self.process.pid, signum)
+        except ProcessLookupError:
+            return False
+        except PermissionError as exc:
+            if sys.platform != "darwin" or exc.errno != errno.EPERM:
+                raise
+            # XNU can find the group but no signalable member while processes
+            # are exiting. The supervisor keeps polling until ESRCH or timeout.
+        return True
+
     def alive(self):
         self.process.poll()
         if self.job is not None:
             return self.job.active()
-        try:
-            os.killpg(self.process.pid, 0)
-        except ProcessLookupError:
-            return False
-        return True
+        return self._signal_group(0)
 
     def stop(self, force):
         if self.job is not None:
@@ -60,10 +70,7 @@ class ProcessTree:
             elif self.process.poll() is None:
                 self.process.terminate()
         else:
-            try:
-                os.killpg(self.process.pid, signal.SIGKILL if force else signal.SIGTERM)
-            except ProcessLookupError:
-                pass
+            self._signal_group(signal.SIGKILL if force else signal.SIGTERM)
 
     def close(self):
         if self.closed:
