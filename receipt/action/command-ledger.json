@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "--noprofile",
+      "--norc",
+      "-e",
+      "-o",
+      "pipefail",
+      "C:/Users/nelson/dev/cw140p1/r/action/install.bash"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\014\\p1\\s\\action",
+    "duration_seconds": 21.735000000000582,
+    "exit_code": 0,
+    "finished_at": "2026-11-29T14:01:26.489213+00:00",
+    "name": "install",
+    "started_at": "2026-11-29T14:01:04.743177+00:00",
+    "stderr": "logs/install.stderr",
+    "stdout": "logs/install.stdout",
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "--noprofile",
+      "--norc",
+      "-e",
+      "-o",
+      "pipefail",
+      "C:/Users/nelson/dev/cw140p1/r/action/check.bash"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\014\\p1\\s\\action",
+    "duration_seconds": 2.422000000005937,
+    "exit_code": 0,
+    "finished_at": "2026-11-29T14:01:28.929534+00:00",
+    "name": "check",
+    "started_at": "2026-11-29T14:01:26.503074+00:00",
+    "stderr": "logs/check.stderr",
+    "stdout": "logs/check.stdout",
+    "timed_out": false
+  }
+]
