@@ -1,0 +1,6 @@
+exit_code=0
+analysis_exit_code=0
+receipt_path=C:\Users\nelson\AppData\Local\CodexScratch\014\t2\s\action\checkwash-action-osart25e\check-receipt.json
+base=904da1af154186577739bb983e1abb6f73531c6e
+head=f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25
+fail_on=high

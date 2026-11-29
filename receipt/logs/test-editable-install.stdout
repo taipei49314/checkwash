@@ -1,0 +1,13 @@
+Obtaining file:///C:/Users/nelson/AppData/Local/CodexScratch/014/t2/c
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: checkwash
+  Building editable for checkwash (pyproject.toml): started
+  Building editable for checkwash (pyproject.toml): finished with status 'done'
+  Created wheel for checkwash: filename=checkwash-0.14.0-py3-none-any.whl size=6193 sha256=7e655cdc13aacb7d39661c3cb8b9696356351bbccb431b1d470d2beeffdda6bf
+  Stored in directory: C:\Users\nelson\AppData\Local\CodexScratch\014\t2\s\pip-ephem-wheel-cache-ad_qwnss\wheels\3b\97\ec\f12c2c15b9df9c9d0c3f802aea3a29fb97bcb1d7bbb08d257c
+Successfully built checkwash
+Installing collected packages: checkwash
+Successfully installed checkwash-0.14.0

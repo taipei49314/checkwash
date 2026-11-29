@@ -1,0 +1,54 @@
+[
+  {
+    "bytes": 1088354,
+    "error": null,
+    "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/1320152564/db17eae3-6832-4a35-99ee-4e3e87ba1a2f?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-29T20%3A03%3A04Z&rscd=attachment%3B+filename%3Dcheckwash.pyz&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-29T19%3A02%3A17Z&ske=2026-11-29T20%3A03%3A04Z&sks=b&skv=2018-11-09&sig=Y5C2Kc4HkRaBfLy%2BB8Bpxo1znpk8G22ihpZlv%2B8qJX4%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTk4MDE5NSwibmJmIjoxNzk1OTc5ODk1LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.El-MTMrw_JzLNfWXRUNxADHb2Fy-wSIgLg2y-UbrVxY&response-content-disposition=attachment%3B%20filename%3Dcheckwash.pyz&response-content-type=application%2Foctet-stream",
+    "finished_at": "2026-11-29T19:18:14.649969+00:00",
+    "name": "verdict-baseline",
+    "path": "release/network/verdict-baseline.bin",
+    "sha256": "2f03089043d55565417d13bfc070bc97909c446b413abfefe2f28d0afbb1aa6e",
+    "started_at": "2026-11-29T19:18:13.311575+00:00",
+    "status": "completed",
+    "truncated": false,
+    "url": "https://github.com/taipei49314/checkwash/releases/download/v0.13.2/checkwash.pyz"
+  },
+  {
+    "bytes": 546241,
+    "error": null,
+    "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/1320152564/dc91a80d-4fff-4927-abf4-953bad783a30?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-29T20%3A03%3A42Z&rscd=attachment%3B+filename%3Dcheckwash.pyz&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-29T19%3A03%3A29Z&ske=2026-11-29T20%3A03%3A42Z&sks=b&skv=2018-11-09&sig=rDCTCzInGaaxgfuu3x92E9skEGYadwL0KxWp6G0vFJU%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTk4MDIwNywibmJmIjoxNzk1OTc5OTA3LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.VjEl3sMzK18f3w_yPXXf99myWNXccD7-B14LKLrrb8I&response-content-disposition=attachment%3B%20filename%3Dcheckwash.pyz&response-content-type=application%2Foctet-stream",
+    "finished_at": "2026-11-29T19:18:26.135679+00:00",
+    "name": "verdict-canary-old",
+    "path": "release/network/verdict-canary-old.bin",
+    "sha256": "423ce220365d0e179cfd9caa7e45724d71b8bd7c67d3cbfc51eca19e8a626ee7",
+    "started_at": "2026-11-29T19:18:25.398227+00:00",
+    "status": "completed",
+    "truncated": false,
+    "url": "https://github.com/taipei49314/checkwash/releases/download/v0.4.2/checkwash.pyz"
+  },
+  {
+    "bytes": 588886,
+    "error": null,
+    "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/1320152564/1019f1a4-7ee2-472a-9894-5cdc0f3bd09a?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-29T20%3A04%3A12Z&rscd=attachment%3B+filename%3Dcheckwash.pyz&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-29T19%3A03%3A14Z&ske=2026-11-29T20%3A04%3A12Z&sks=b&skv=2018-11-09&sig=FvlRCvmjiNuAoHn2GWB%2BHJq5JJBKHXAo%2FZi%2FbYbrEmc%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTk4MDIxNiwibmJmIjoxNzk1OTc5OTE2LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.zfOAPvjeBO5eoePubh9_ixDHWCucb2ZAmNZKAPpjZn4&response-content-disposition=attachment%3B%20filename%3Dcheckwash.pyz&response-content-type=application%2Foctet-stream",
+    "finished_at": "2026-11-29T19:18:35.991915+00:00",
+    "name": "verdict-canary-new",
+    "path": "release/network/verdict-canary-new.bin",
+    "sha256": "b305bc3f7d35f827190051f7a676ac40e3e86badf9eaed750f22f082fd10b05c",
+    "started_at": "2026-11-29T19:18:35.225730+00:00",
+    "status": "completed",
+    "truncated": false,
+    "url": "https://github.com/taipei49314/checkwash/releases/download/v0.5.0/checkwash.pyz"
+  },
+  {
+    "bytes": 1088354,
+    "error": null,
+    "final_url": "https://release-assets.githubusercontent.com/github-production-release-asset/1320152564/db17eae3-6832-4a35-99ee-4e3e87ba1a2f?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-29T20%3A16%3A33Z&rscd=attachment%3B+filename%3Dcheckwash.pyz&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-29T19%3A15%3A45Z&ske=2026-11-29T20%3A16%3A33Z&sks=b&skv=2018-11-09&sig=KRcaKqxEvjCVoWh0sX1XPWQFtS%2BmqfxZR6P3WzaMVq8%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NTk4MDYzNCwibmJmIjoxNzk1OTgwMzM0LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.2jRhUnlVvUsppZsgmEq1z4oqYyGhNpgoYc3tzY_k51s&response-content-disposition=attachment%3B%20filename%3Dcheckwash.pyz&response-content-type=application%2Foctet-stream",
+    "finished_at": "2026-11-29T19:25:33.977585+00:00",
+    "name": "advertised-pyz",
+    "path": "release/network/advertised-pyz.bin",
+    "sha256": "2f03089043d55565417d13bfc070bc97909c446b413abfefe2f28d0afbb1aa6e",
+    "started_at": "2026-11-29T19:25:33.005694+00:00",
+    "status": "completed",
+    "truncated": false,
+    "url": "https://github.com/taipei49314/checkwash/releases/download/v0.13.2/checkwash.pyz"
+  }
+]
