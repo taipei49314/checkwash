@@ -1,0 +1,13 @@
+{
+  "base_python": "C:\\Users\\nelson\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+  "bytecode_writes_disabled": true,
+  "isolated": true,
+  "package_root": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\014\\p2\\s\\candidate-action\\checkwash-action-rrmfc27a\\environment\\Lib\\site-packages\\checkwash",
+  "python": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\014\\p2\\s\\candidate-action\\checkwash-action-rrmfc27a\\environment\\Scripts\\python.exe",
+  "python_version": "3.11.9",
+  "runtime_files": 248,
+  "source_digest": "576a2d6f49f8eed483ade9c7260482462bb322875c0309c6383749c8a4f2bb3c",
+  "source_root": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\014\\p2\\a",
+  "utf8": true,
+  "version": "0.14.0"
+}

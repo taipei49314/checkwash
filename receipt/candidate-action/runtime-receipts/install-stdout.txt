@@ -1,0 +1,16 @@
+Using pip 24.0 from C:\Users\nelson\AppData\Local\CodexScratch\014\p2\s\candidate-action\checkwash-action-rrmfc27a\environment\Lib\site-packages\pip (python 3.11)
+Processing c:\users\nelson\appdata\local\codexscratch\014\p2\a
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: checkwash
+  Building wheel for checkwash (pyproject.toml): started
+  Building wheel for checkwash (pyproject.toml): finished with status 'done'
+  Created wheel for checkwash: filename=checkwash-0.14.0-py3-none-any.whl size=1151543 sha256=cd3e6e43d005995dfaa69af02bb2aec3612e6ea4d43a512c3233a7f7273eb16d
+  Stored in directory: C:\Users\nelson\AppData\Local\CodexScratch\014\p2\s\candidate-action\checkwash-action-rrmfc27a\pip-ephem-wheel-cache-4b66pama\wheels\53\0f\87\8fa7202b6d05dfb70cbf699aab9448df24d13c9bc5a94b7a6c
+Successfully built checkwash
+Installing collected packages: checkwash
+Successfully installed checkwash-0.14.0
