@@ -26,6 +26,7 @@ from checkwash.frontends.python.mock_testcase_replacements import restructured_p
 from checkwash.frontends.python.standin_imports import sibling_rebindings
 from checkwash.frontends.python.syntax import parse_module
 from checkwash.gating import unit_is_live
+from checkwash.large_analysis import current_analysis, stopped_standin_dependency
 from checkwash.opaque import opaque_error, split_inventory
 from checkwash.ir.astutil import stable_dump
 from checkwash.pyenv import known_baseline
@@ -53,7 +54,11 @@ def _syntax(source, *, path="<unknown>", side="<unknown>"):
         )
     try:
         tree = parse_module(source.decode("utf-8-sig"))
-    except (SyntaxError, UnicodeError, ValueError, RecursionError):
+    except RecursionError:
+        stopped_standin_dependency(path, "source parser recursion limit")
+        return None
+    except (SyntaxError, UnicodeError, ValueError) as exc:
+        stopped_standin_dependency(path, f"source could not be parsed ({type(exc).__name__})")
         return None
     nodes = sum(1 for _node in ast.walk(tree))
     if nodes > _MAX_SOURCE_NODES:
@@ -428,6 +433,16 @@ class _Trace:
         # and its test, or the kind of proof when it belongs to no test.
         self.path = path
         self.unit = unit
+        from checkwash.large_analysis import LARGE_ANALYSIS_STEPS
+
+        self.range_analysis = current_analysis()
+        self.step_limit = LARGE_ANALYSIS_STEPS if self.range_analysis else _MAX_ANALYSIS_STEPS
+        self.range_proof = None
+        self.range_providers = set() if self.range_analysis is not None else None
+
+    def finish(self):
+        if self.range_proof is not None:
+            self.range_analysis.standin.finish_trace(self)
 
     def owned(self, target):
         if target.startswith("@") or target.split(".", 1)[0] in self.deny:
@@ -437,10 +452,16 @@ class _Trace:
     def _step(self):
         self.steps += 1
         self.budget[0] += 1
-        if self.steps > _MAX_PROOF_STEPS or self.budget[0] > _MAX_ANALYSIS_STEPS:
+        if self.steps > _MAX_PROOF_STEPS or self.budget[0] > self.step_limit:
             raise EngineError(self._step_refusal())
+        if (self.range_analysis is not None and self.budget[0] > _MAX_ANALYSIS_STEPS
+                and self.range_proof is None):
+            reason = self._step_refusal(limit=_MAX_ANALYSIS_STEPS)
+            if self.side not in (0, 1):
+                raise EngineError(reason)
+            self.range_proof = self.range_analysis.standin.begin_trace(self, reason)
 
-    def _step_refusal(self):
+    def _step_refusal(self, *, limit=None):
         """The step-limit message: which counter fired, the file, the side,
         the unit, and that counter's steps and limit (#469).
 
@@ -452,7 +473,7 @@ class _Trace:
         if self.steps > _MAX_PROOF_STEPS:
             counter, steps, limit, note = "proof", self.steps, _MAX_PROOF_STEPS, ""
         else:
-            counter, steps, limit = "analysis", self.budget[0], _MAX_ANALYSIS_STEPS
+            counter, steps, limit = "analysis", self.budget[0], self.step_limit if limit is None else limit
             note = "; the unit is where the shared analysis budget ran out, not necessarily its cause"
         return (
             f"stand-in execution proof exceeds the source step limit: counter={counter}, "
@@ -603,13 +624,19 @@ class _Trace:
         from .replacement_authority import closed_replacement_authority
 
         def read(path):
-            return (self.context.changed[path][self.side] if path in self.context.changed
+            data = (self.context.changed[path][self.side] if path in self.context.changed
                     else self.context.reader(path))
+            if self.range_analysis is not None:
+                self.range_analysis.standin.input(self.side, path, data)
+            return data
 
-        return closed_replacement_authority(
+        proved = closed_replacement_authority(
             module.tree, target.removesuffix('.__call__'), path=module.path, read=read,
             search=self.search, modules={'unittest', 'unittest.mock'},
             symbols={'unittest': {'mock'}, 'unittest.mock': {'patch'}})
+        if not proved:
+            stopped_standin_dependency(module.path, "closed patch authority unproved")
+        return proved
 
     def closed_test_context(self, function):
         """A single test definition with no other executable startup context."""
@@ -846,7 +873,10 @@ class _Trace:
 
     def function(self, function, args=(), kwargs=None):
         identity = (function.module.path, function.qualname)
+        if self.range_providers is not None:
+            self.range_providers.add(identity)
         if identity in self.stack or len(self.stack) >= 8:
+            stopped_standin_dependency(self.path, "recursion or call-depth limit")
             return _Value()
         kwargs = kwargs or {}
         self.stack.append(identity)
@@ -963,6 +993,7 @@ def _observed_for_test(modules, test_path, qualname, context, side, deny, budget
     active_modules.append(test_module)
     function = test_module.functions.get(qualname)
     if function is None:
+        stopped_standin_dependency(test_path, f"live test {qualname!r} has no traceable definition")
         return set()
     decorated = trace.decorated_patch_result(function)
     # Setup hooks precede fixture evaluation; module-level imports have already
@@ -999,6 +1030,7 @@ def _observed_for_test(modules, test_path, qualname, context, side, deny, budget
                 return _Value("@monkeypatch")
             return _Value()
         if name in pending:
+            stopped_standin_dependency(test_path, f"fixture dependency cycle at {name!r}")
             return _Value()
         pending.add(name)
         kwargs = {dependency: activate(dependency) for dependency in _fixture_requests(function)}
@@ -1035,6 +1067,7 @@ def _observed_for_test(modules, test_path, qualname, context, side, deny, budget
                          (function.node.lineno, function.node.end_lineno))
         kwargs[name] = replace(value, effects=value.effects | {effect})
     trace.function(function, kwargs=kwargs)
+    trace.finish()
     return trace.observed
 
 
@@ -1063,6 +1096,9 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
     # absence of callbacks is not evidence that a provider is repository-owned.
     if root_reader is None:
         return []
+    analysis = current_analysis()
+    if analysis is not None:
+        analysis.standin.start_case(None)
     changed = {}
     for change in changes:
         path = change.path.replace("\\", "/")
@@ -1078,6 +1114,14 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
         role = config.role_of(path)
         if role not in {"test", "conftest"}:
             continue
+        if analysis is not None:
+            # The later test consumer loop explicitly skips noncollectable
+            # paths. Its scheduling probe cannot create a live Python test
+            # in a Dockerfile or data file under tests/. An actual provider
+            # use later in this pass still must complete.
+            analysis.standin.uncollectable_candidate = path if role == "test" and not collectable(path) else None
+            for side, source in enumerate(sides):
+                analysis.standin.input(side, path, source)
         candidate_bytes += sum(len(source) for source in sides if source is not None)
         if candidate_bytes > _MAX_CONTEXT_BYTES:
             raise EngineError(
@@ -1096,6 +1140,8 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
             role == "test" or _new_assignment_candidate(sides, deny, path=path)
         ):
             candidates.add(path)
+    if analysis is not None:
+        analysis.standin.uncollectable_candidate = None
     if not candidates:
         return []
     conftest_changed = {path for path in candidates if config.role_of(path) == "conftest"}
@@ -1103,12 +1149,18 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
     @cache
     def paths():
         if root_path_lister is not None:
-            return _inventory_paths(root_path_lister())
+            inventory = root_path_lister()
+            if analysis is not None:
+                analysis.standin.inventory(inventory, ["inventory"])
+            return _inventory_paths(inventory)
         if root_searcher is not None:
             # Legacy STRICT search's empty needle inventories every nonempty
             # Python file. That is complete for oracle consumers (an empty
             # module has none), but is NOT a shadow/package inventory.
-            return _inventory_paths(root_searcher([""]))
+            inventory = root_searcher([""])
+            if analysis is not None:
+                analysis.standin.inventory(inventory, [""])
+            return _inventory_paths(inventory)
         return set(), ()
 
     inventory, opaque = paths() if conftest_changed else (set(), ())
@@ -1127,14 +1179,17 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
         from checkwash.collection_inventory import collection_sources, opaque_reached
 
         sources = {path: root_reader(path) for path in collection_sources(inventory)}
+        if analysis is not None:
+            for path, source in sources.items():
+                analysis.standin.input(1, path, source)
         reached = opaque_reached(beneath, {p: s for p, s in sources.items() if isinstance(s, bytes)}, changes)
         if reached is not None:
             raise opaque_error(reached, "pytest's collection can reach it")
     memo = {}
     read_bytes = [0]
-    budget = [0]
+    budget = analysis.steps if analysis is not None else [0]
 
-    def read(path, side):
+    def load_source(path, side):
         if path in changed:
             return changed[path][side]
         if path not in memo:
@@ -1164,21 +1219,36 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
                 raise EngineError("stand-in inventoried source disappeared")
         return memo[path]
 
+    def read(path, side):
+        data = load_source(path, side)
+        if analysis is not None:
+            analysis.standin.input(side, path, data)
+        return data
+
     # Ownership probes share the same bounded reader as consumer discovery.
-    context = ConftestContext(changes, lambda path: read(path, 1))
+    context = ConftestContext(changes, lambda path: read(path, 1),
+                              observe_source=analysis.standin.input if analysis is not None else None)
 
     @cache
     def sibling_resolver():
         return sibling_rebindings(*paths(), changes, config, read)
 
     def sibling_rebinding(test, old, imported, target, side):
-        return sibling_resolver()(test, old, imported, target, side)
+        result = sibling_resolver()(test, old, imported, target, side)
+        if not result:
+            stopped_standin_dependency(test, "sibling import authority unproved")
+        return result
 
     authority_search = root_searcher
     if authority_search is None and root_path_lister is not None:
         authority_search = lambda _needles: root_path_lister()
+    if analysis is not None and authority_search is not None:
+        search = authority_search
+        authority_search = lambda needles: analysis.standin.inventory(search(needles), needles)
     events = []
     for path in sorted(test_paths):
+        if analysis is not None:
+            analysis.standin.start_case(path)
         if not collectable(path):
             continue
         sides = [read(path, side) for side in (0, 1)]
@@ -1189,6 +1259,7 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
             continue
         parsed = [parse_python(source, collect_tests=True) for source in sides]
         if not all(p.parse_ok for p in parsed):
+            stopped_standin_dependency(path, "consumer syntax was not parsed")
             continue
         live = [{u.qualname for u in p.units if unit_is_live(u.side, p.constants)} for p in parsed]
         ancestors = []
@@ -1218,6 +1289,7 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
                 if side == 0:
                     baseline = dict(module.baseline_imports)
                 modules[side].append(module)
+                seed.finish()
         event = restructured_patch_event(path, modules, live, context, deny, budget, authority_search)
         if event is not None:
             events.append(event)
@@ -1229,7 +1301,10 @@ def installation_events(ir, changes, config, *, root_reader=None, root_searcher=
                 if effect.key not in previous:
                     events.append((effect.path, qualname if effect.path == path else None,
                                    effect.target, effect.text, effect.span))
-    return sorted(set(events), key=lambda row: (row[0], row[1] or "", row[2], row[3], row[4]))
+    result = sorted(set(events), key=lambda row: (row[0], row[1] or "", row[2], row[3], row[4]))
+    if analysis is not None:
+        analysis.standin.finish_pass()
+    return result
 
 
 def _new_assignment_candidate(sides, deny=(), *, path="<unknown>"):

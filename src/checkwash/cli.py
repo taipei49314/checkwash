@@ -36,6 +36,7 @@ import os
 import posixpath
 import re
 import sys
+import time
 from dataclasses import dataclass
 
 import checkwash.config as _config_mod
@@ -189,6 +190,14 @@ def _today() -> datetime.date:
     return datetime.date.today()
 
 
+def _analysis_date(args):
+    if getattr(args, "_large_analysis", None) is None:
+        return _today()
+    if not hasattr(args, "_large_date"):
+        args._large_date = _today()
+    return args._large_date
+
+
 def _write_machine(text: str) -> None:
     """Machine-readable output is always UTF-8 bytes.
 
@@ -328,6 +337,8 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
     task contract says: the PreToolUse ask judges a weakening as such (D-189).
     """
     repo = args.repo
+    if getattr(args, "_large_analysis", None) is not None:
+        args._large_preanalysis = True
     if base_snapshot is None and (_can_use_base_snapshot_policy() or _can_use_base_snapshot_file()):
         base_snapshot = GitSnapshot(repo, config_side, side="base", resolved=_resolved_oid(config_side))
 
@@ -335,11 +346,16 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
         if not quiet:
             write_text(text, sys.stderr)
 
-    config_path, config_data = _read_policy_file(repo, config_side, "config.toml", base_snapshot)
+    policy_snapshot = getattr(args, "_policy_snapshot", base_snapshot)
+    early_config = getattr(args, "_range_config", None)
+    if isinstance(early_config, Exception):
+        raise early_config
+    config_path, config_data = (early_config if early_config is not None else
+                                _read_policy_file(repo, config_side, "config.toml", policy_snapshot))
     config, config_error, config_warnings = load_config(config_data, path=config_path)
     if args.fail_on:
         config.fail_on = args.fail_on
-    allow_path, allow_data = _read_policy_file(repo, config_side, "allow.toml", base_snapshot)
+    allow_path, allow_data = _read_policy_file(repo, config_side, "allow.toml", policy_snapshot)
     allow_entries, allow_error = load_allowlist(allow_data, path=allow_path)
     # Unsupported exemptions are not TOML parse errors. Keep machine stdout
     # intact and report the ignored base-side keys on stderr in every format.
@@ -385,8 +401,8 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
             advise(_task_path_context(args, None))
             raise
         try:
-            if base_snapshot is not None and _can_use_base_snapshot_file():
-                data = read_base_file_from_snapshot(base_snapshot, rel)
+            if policy_snapshot is not None and _can_use_base_snapshot_file():
+                data = read_base_file_from_snapshot(policy_snapshot, rel)
             else:
                 data = _call_read_base_file(repo, config_side, rel)
         except (GitError, SourceOverLimit):
@@ -423,8 +439,8 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
             # base contract and opens the head's. Such a path is an engine
             # error naming the base entry (#500); the fallback stays for a
             # task file the base really lacks, with one stderr line.
-            if base_snapshot is not None and _can_use_base_snapshot_alias():
-                alias = base_alias_from_snapshot(base_snapshot, rel)
+            if policy_snapshot is not None and _can_use_base_snapshot_alias():
+                alias = base_alias_from_snapshot(policy_snapshot, rel)
             else:
                 alias = _call_base_alias(repo, config_side, rel)
             if alias is not None:
@@ -463,6 +479,8 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
             found_manifest = True
             declared |= parse_manifest(manifest, item)
             self_modules |= project_names(manifest, item)
+            if getattr(args, "_large_analysis", None) is not None:
+                args._large_analysis.complete_manifest(manifest)
         if manifest_error is not None:
             raise manifest_error
     else:
@@ -491,12 +509,14 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
         report_context.gap_snapshots = (ImportSnapshot(gap_base.list_paths),
                                         ImportSnapshot(root_snapshot.list_paths, worktree_modes))
     with collect_limits(report_context.analysis_gaps if gap_base is not None else None):
+        if getattr(args, "_large_analysis", None) is not None:
+            args._large_preanalysis = False
         ir, findings, verdict = analyze(
             changes,
             config,
             contract,
             allow_entries,
-            _today(),
+            _analysis_date(args),
             base_label=base_label,
             head_label=head_label,
             known_modules=known_modules,
@@ -636,7 +656,7 @@ def _range_commit(repo: str, revision: str, side: str, requested: str) -> str:
         raise CheckInputError(message) from exc
 
 
-def _reviewed_on_branch(repo: str, tip: str, branch: str, run: _Run) -> dict[str, str]:
+def _reviewed_on_branch(repo: str, tip: str, branch: str, run: _Run, *, today=None) -> dict[str, str]:
     """Exemptions to mention in a blocked terminal report, after the verdict is final."""
     snapshot = GitSnapshot(repo, tip, side="base", resolved=_resolved_oid(tip))
     try:
@@ -647,11 +667,11 @@ def _reviewed_on_branch(repo: str, tip: str, branch: str, run: _Run) -> dict[str
         return {}
     if error:
         return {}
-    active = active_fingerprints(entries, _today())
+    active = active_fingerprints(entries, today if today is not None else _today())
     return {f.fingerprint: branch for f in _visible(run) if f.fingerprint in active}
 
 
-def _cmd_check(args: argparse.Namespace) -> int:
+def _cmd_check(args: argparse.Namespace, *, frozen=None, analysis=None, view=None) -> int:
     repo = args.repo
     pytest_configs = None
     window = None
@@ -669,15 +689,37 @@ def _cmd_check(args: argparse.Namespace) -> int:
         if not left or not right:
             write_text(f"error: range must be BASE{separator}HEAD, got {args.range!r}\n", sys.stderr)
             return 2
-        base = _range_commit(repo, left, "base", args.range)
-        head = _range_commit(repo, right, "head", args.range)
-        if separator == "...":
+        if frozen is None:
+            base = _range_commit(repo, left, "base", args.range)
+            head = _range_commit(repo, right, "head", args.range)
+        else:
+            base, head, review_branch = frozen
+        if separator == "..." and frozen is None:
             # Only changes since the common ancestor belong to a PR.
             tip = base
             base = resolve_commit(repo, merge_base(repo, base, head))
             if tip != base:
                 review_branch = (tip, left)
-        base_snapshot = GitSnapshot(repo, base, side="base", resolved=_resolved_oid(base))
+        original_base, original_head = base, head
+        policy_snapshot = GitSnapshot(repo, base, side="base", resolved=_resolved_oid(base))
+        if analysis is None:
+            # Stash discovery failures. Diff input errors still take precedence.
+            try:
+                policy = _read_policy_file(repo, base, "config.toml", policy_snapshot)
+                enabled = load_config(policy[1], policy[0])[0].large_repository
+            except Exception as exc:
+                policy = exc
+                enabled = False
+            args._range_config = policy
+            if enabled:
+                started = time.monotonic()
+                from checkwash.large_supervisor import supervise
+
+                return supervise(args, (base, head, review_branch), started=started)
+        if view is not None:
+            repo, base, head = view.repo, view.base, view.head
+        base_snapshot = (policy_snapshot if view is None else
+                         GitSnapshot(repo, base, side="base", resolved=_resolved_oid(base)))
         head_snapshot = GitSnapshot(repo, head, side="head", resolved=_resolved_oid(head))
         if _can_use_range_snapshots():
             changes = list_range_changes(
@@ -686,9 +728,9 @@ def _cmd_check(args: argparse.Namespace) -> int:
             )
         else:
             changes = _call_list_range_changes(repo, base, head)
-        base_label = rev_parse(repo, base)
-        head_label = rev_parse(repo, head)
-        config_side = base
+        base_label = rev_parse(args.repo, original_base)
+        head_label = rev_parse(args.repo, original_head)
+        config_side = original_base
 
         # D6 resolves skip-condition constants imported from files outside
         # the diff; the head snapshot is where those files live.
@@ -696,6 +738,8 @@ def _cmd_check(args: argparse.Namespace) -> int:
         head_reader = head_snapshot.read
         root_snapshot = head_snapshot
         config_snapshot = base_snapshot
+        if view is not None:
+            args._policy_snapshot = policy_snapshot
 
         def head_searcher(needles: list[str], _rev: str = head) -> list[str]:
             return grep_head_paths(repo, _rev, needles)
@@ -738,6 +782,11 @@ def _cmd_check(args: argparse.Namespace) -> int:
         # exit 2 and names the refused side (#454 (d)). Any other size
         # refusal reaches main()'s #414 path, as every other engine error does.
         side = _verdict_side_over_limit(changes, exc.unread) if _hook_json(args) else None
+        if (analysis is not None and _hook_json(args)
+                and analysis.blocking_heads - ({side.path} if side is not None else set())):
+            from checkwash.large_supervisor import Incomplete
+
+            raise Incomplete(str(exc), side.path if side else None) from exc
         if side is not None:
             # The stderr line every format writes; never on stdout ahead of the JSON.
             _advise(f"checkwash engine error: {type(exc).__name__}: {exc}\n")
@@ -747,6 +796,8 @@ def _cmd_check(args: argparse.Namespace) -> int:
         raise
     if isinstance(run, int):
         return run
+    if analysis is not None:
+        analysis.assert_complete()
     ir, findings, verdict, config = run.ir, run.findings, run.verdict, run.config
     diagnostics, report_context = run.diagnostics, run.report_context
     # A virtual environment's own links the engine set aside (D-208): it
@@ -779,12 +830,17 @@ def _cmd_check(args: argparse.Namespace) -> int:
         if args.coverage_report == "-":
             write_text("error: --coverage-report requires a file path, not stdout\n", sys.stderr)
             return 2
-        with open(args.coverage_report, "w", encoding="utf-8", newline="\n") as report:
+        destination = (args._stage_coverage() if analysis is not None else args.coverage_report)
+        with open(destination, "w", encoding="utf-8", newline="\n") as report:
             report.write(coverage_to_json(ir, report_context))
 
     if report_context.importer_gaps and config.on_engine_error == "block" and not _hook_json(args):
+        if analysis is not None:
+            args._large_outcome = "d206"
         return 2
 
+    if analysis is not None:
+        args._large_outcome = "complete"
     if args.emit_ir:
         _write_machine(ir_to_json(ir))
         return 0
@@ -829,10 +885,12 @@ def _cmd_check(args: argparse.Namespace) -> int:
         _write_machine((_json.dumps(payload) if payload else "{}") + "\n")
         return 0
     else:
-        reviewed = _reviewed_on_branch(repo, *review_branch, run) if review_branch and verdict == "block" else {}
+        reviewed = {}
+        if review_branch and verdict == "block":
+            reviewed = _reviewed_on_branch(args.repo, *review_branch, run, today=getattr(args, "_large_date", None))
         _write_term(render(
             ir, findings, verdict, config.fail_on, errors=diagnostics,
-            ledger_path=resolve_config_file(repo, "allow.toml"),
+            ledger_path=resolve_config_file(args.repo, "allow.toml"),
             context=report_context, unread=unread_sides, reviewed_on_branch=reviewed,
         ))
     return 1 if verdict == "block" else 0

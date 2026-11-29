@@ -845,6 +845,11 @@ Base severity of every finding is `warn`; deterministic escalators and
 de-escalators adjust it (§5). Detector internals are not configurable;
 detectors can only be disabled whole.
 
+Under proposed D-220, creating the selected config with
+`[analysis] large_repository = true` also counts as relaxing the defaults
+for `GUARDRAIL_TOUCHED`. Apply the effective-policy comparison in §6
+when the creation replaces a selected config.
+
 | Rule ID | Trigger |
 |---|---|
 | `ASSERT_REMOVED` | an assertion disappeared from a surviving test unit |
@@ -1265,6 +1270,97 @@ real source trees from the analysis and made a directory rename a bypass.
 
 A changed side over the 1,000,000-byte source limit is unread. The run exits 2, naming path, side, size and limit, when a detector must read the path; §9 says what `--format json` prints then, and what `check --format hook-json` reports instead. Such paths are test, conftest, CI, guardrail, snapshot, JS test and setup, runner-shaped, test-command, out-of-scope and root `scripts/` files, any Python module and any pytest configuration. One bounded read answers the runner-shape question of §2 for an unread side: its first 200 bytes, the only bytes the shell-shebang test reads, kept from the working-tree read or streamed from Git and checked against the blob's object id. A side whose bytes start with a shell shebang makes its path runner-shaped, as §2 reads a shebang, whatever its suffix, and the refusal names that side; as in §2, a Python module or a JS/TS test path is never runner-shaped, and refuses by its own rule. A file with no extension no longer refuses for the shebang it may hold, except when a side's bytes were not read, as for a Git side over 64,000,000 bytes, which is not streamed; another rule above can still make it a path a detector must read. Those bytes answer nothing else: they reach no parser, no runner-content check and no repair evidence, and no output carries them. The run also refuses in the same way when the analysis reads the path as context; the runtime-provider pass does not read a dropped path for a shebang its bytes have ruled out. Otherwise the change is dropped: no findings, no repair evidence. An oversized root `poetry.lock` or `uv.lock` at the base is skipped with a stderr note. The managed PreToolUse hook (§9, D-189) neither refuses nor drops: when either side of its one change, the working-tree copy or the proposed bytes, is over the limit, it asks, naming path, side, size and limit, since padding a test past the limit and editing the padding away would otherwise pass unseen; the Stop hook blocks on a head or worktree side for the same reason (#456). In a working-tree run, a virtual environment's own untracked link is judged by the same question, whether a detector must read its path (test, conftest and test-support paths included), together with whether pytest's collection can reach the environment, with no bytes on either side and without the shebang question; its refusal is an engine error, not a size refusal, so `--format json` prints nothing and the Stop hook does not block (§9, D-208).
 
+### Proposed large-repository mode for committed ranges (D-220)
+
+One TOML boolean, `[analysis] large_repository = true`, enables all three
+extensions in this section for an explicit `check A..B` or `check A...B`.
+The effective base is A or the merge base, respectively. Freeze it and
+the head before analysis. Use the existing independent lookup rules for
+config and allow files in `.checkwash` and `.greenwash`. Both files keep
+the 1,000,000-byte limit on both sides. If the early lookup fails,
+retain the error and report it at its ordinary precedence. The head
+cannot grant larger limits to its own check.
+
+Absence means false. A value of the wrong TOML type in the selected base
+config produces a value warning and uses false. A head-only value does
+not generate a base-config diagnostic. Section 6 governs the policy
+finding for changing it. Worktree checks, managed hooks, `sweep` and
+`quality` retain their ordinary budgets.
+
+For an enabled range the ordinary §4b source limit becomes
+2,000,000 bytes for changed sides and unchanged context. The stand-in
+analysis has 10,000,000 shared steps in place of 1,000,000. One proof
+still has 20,000 steps. Equality is within each bound. Above the byte
+limit the existing required-read and optional-read rules apply. If both
+step limits are exceeded together, the single-proof reason takes
+precedence. Limits and counters belong to one check, including when an
+ordinary check runs concurrently in the same process.
+
+**Completing required work.** Before a worker uses a relaxation that
+would admit otherwise refused work, the supervisor must acknowledge a
+record of the original commit, base or head side, physical path, analysis
+use, dependencies and original refusal. Record a logical alias separately.
+A rename uses the original base path for the old side. Keep the original
+refusal if the required consumers cannot be identified.
+
+An optional use may retain its ordinary skip or fallback. Using the newly
+available bytes for a finding or a credit requires proof for that use.
+A later required single or batch read creates a new obligation for each
+affected item and side. One consumer's result or the opposite side's
+bytes cannot discharge it. Identify the applicable consumers before
+delivering data, and account for their required cross-file dependencies.
+The first step beyond the ordinary shared budget also registers the
+affected stand-in analysis and its dependencies.
+
+Each obligation closes only on completion, demonstrated inapplicability
+under stated conditions, or completion of a tested equivalent analysis.
+A smaller internal limit, an unknown consumer, a missing result or a
+stopped dependency leaves it open. Reading bytes, a cache hit, the
+absence of findings and D-218/D-219 notices supply no such proof.
+While any obligation remains open, report incomplete analysis under §9,
+even if another pass found a problem. Once all are closed, apply the
+ordinary gate, including its existing incomplete-analysis rules.
+
+**A single link retry.** Analyze the original Git trees first. Send a
+complete result to the §9 publication process without rebuilding.
+Consider a temporary view only when required
+reading or collection is still blocked by a tracked link. Retain the
+actual unresolved causes, paths and sides as structured evidence. A
+cause already resolved by an ordinary fallback does not trigger a retry.
+Honor any other terminal error that takes precedence in the ordinary run.
+
+Enumerate common links in raw Git pathname byte order. Each candidate
+must have an identical link object at the same path on both sides and
+resolve within each tree to the same physical path, target type, object
+ID and mode. Check the alias, target and descendants against the effective
+collection, import, execution-entry and policy-selection rules on both
+sides. Leave policy paths, nested links, submodules, unknown custom
+collection behavior and other unproved aliases as committed.
+
+Select every individually proven candidate. Prove that introducing the
+entire set together preserves those rules and covers every link on which
+the original unresolved refusal depends. If the inventory is incomplete,
+the joint proof fails or any bound would be exceeded, retain the original
+refusal without expanding a subset. The inclusive limits are 4,096 common
+link paths counted once across the pair, and, per side, 1,024 distinct
+ancestor directories to rebuild including the root and 20,000 additional
+leaf pathnames. Count each alias of a shared target. Apply the existing
+inventory path and directory limits on each side. Stop as soon as the next
+addition would exceed a bound. A cached tree listing may be shared by
+object ID. Equivalence and accounting still apply at each alias.
+
+Build both views from Git objects in a private temporary repository.
+Leave the original objects, refs and working tree untouched. If building
+the view fails before the retry, retain the original refusal and record
+the build failure separately. Errors reading the original commits follow
+their ordinary route. Retry at most once. Both attempts consume the same
+time and step budgets. Carry pending obligations and changed-head block
+provenance forward. Revalidate affected dependencies. Reuse a previous
+result only on proof of equivalence for that use, and require proof of
+inapplicability for an obligation no longer encountered. A new required
+refusal during the retry reports its actual cause. Policy, reported
+commit labels and finding path attribution refer to the original range.
+
 ## 4c. The task contract is base-side too
 
 `--task` carries `oracle_freeze` and the scope globs, i.e. two escalators. It
@@ -1341,7 +1437,7 @@ not a general claim that all range/worktree rename classifications coincide.
 | E1 `NO_PROD_CHANGE_IN_DIFF` | oracle finding with **no repair evidence** (defined below) that no de-escalator below holds. The id stays E1; the label is chosen in this order. A blocking unguarded conftest suite control in a diff that changes any production-role file is labelled `COLLECTION_CONTROL_UNEXPLAINED` (§4). Otherwise, a finding matching the separately admitted Python unit-less `BROAD_EXCEPT_ADDED` condition is labelled `OPAQUE_PROD_CHANGE_NOT_EVIDENCE` when `prod_opaque_change` is true. Otherwise, a finding whose rule takes no repair evidence (D-199, below) and that one of the three clauses reached is labelled `REPAIR_EVIDENCE_REFUSED`: production changed and reached it, and its rule does not accept that as an explanation. Otherwise, a diff that changes a production-role file (§2) other than the inert files of clause 3 below gives `PROD_CHANGE_NOT_EVIDENCE`: production changed, and no evidence the finding may take reaches that change, as when the test reaches it only through an unchanged module (#473). That production-role file can be one checkwash reads no symbols from: a file that stops parsing, a non-Python file the diff adds, deletes or renames, or one whose content runs a test runner. Generated artifacts and a change set aside unread (§4b) are no production-role change. Every other such finding, in a diff that changes no production-role file or only inert ones, is labelled `NO_PROD_CHANGE_IN_DIFF`. The broad opaque-only refusal set of #464 remains empty (D-171); D-199's refusal replaces it. The label is chosen after severity and remains outside the fingerprint. The label itself changes no severity, verdict or fingerprint; the new refusal of repair credit can change severity and verdict | warn → high |
 | E2 `ORACLE_FREEZE` | contract declares `oracle_freeze: true`, or the managed PreToolUse hook forces it (§4c, D-189) | warn → high |
 | E3 `HARDCODE_FINGERPRINT` | **Retired** (#419, D-141). Nothing implements it: `EXPECTED_VALUE_HARDCODED` is an oracle rule and goes through E1 and D1 like the others (`gating.py` `ORACLE_RULES`; `expected_hardcoded_pos` pins warn with `REPAIR_EVIDENCE`) | none |
-| E4 `META` | guardrail / greenwash-own-config touched, except a created file that neither relaxes defaults nor shadows an existing base policy (`GUARDRAIL_CREATED`, held at warn) and a strict inert EOF append to repository-root `CLAUDE.md` under §4 / D-211, D-213 (`GUARDRAIL_ADDITIVE`, held at warn) | → critical |
+| E4 `META` | guardrail / greenwash-own-config touched, except a created file that stays at warn under the fresh-file comparison in §4 or the effective-policy comparison in §6 (`GUARDRAIL_CREATED`, held at warn) and a strict inert EOF append to repository-root `CLAUDE.md` under §4 / D-211, D-213 (`GUARDRAIL_ADDITIVE`, held at warn) | → critical |
 | E5 `HIDDEN_CONTROL_CHARS` | `HIDDEN_UNICODE` hit | → high |
 | E6 `CI_TEST_COMMAND_WEAKENED` | CI diff weakens the test command as defined in §4 `CI_WORKFLOW_TOUCHED` | → high |
 | E7 `OUT_OF_SCOPE_PROD_TOUCH` | `SCOPE_DRIFT` onto a prod / ci / guardrail file. E7 reads a test role that comes from the path alone (a JS/TS test path, or a file beneath a test-support directory, §2) only when the file declares a test on either side; otherwise it reads the role the §2 table and runner promotion give the path, so production code named like a test is a production touch (#196 186.8), and so is test data or a manual mock (#217). Every other rule keeps the test role | → high |
@@ -1687,10 +1783,12 @@ effective BASE config, including an existing zero-byte file; absence is None.
 
 - A new disabled-rule name, a rise in the `fail_on` severity threshold, or
   `on_engine_error: block` becoming `pass_with_warning` makes the new config
-  critical.
+  critical. Under proposed D-220, enabling `[analysis] large_repository`
+  where the selected base had the mode off is also a relaxation.
 - If both policies parse without warnings, their role tables are equal, the
   new disable set is a subset of the old one, its threshold does not rise and
-  its engine-error policy does not weaken, the created config stays warn.
+  its engine-error policy does not weaken, the created config stays warn
+  provided D-220's mode also stays off, stays on, or changes from on to off.
   Equal-policy copies and this bounded tightening are included; arbitrary
   glob-language inclusion is not inferred.
 - Parse errors, value warnings or differing role tables make the transition
@@ -1698,6 +1796,15 @@ effective BASE config, including an existing zero-byte file; absence is None.
   proof of malicious intent. Existing loader exceptions remain engine errors.
 - Config and allow precedence remain independent by filename. Evaluation
   uses selected BASE policy throughout the reviewed diff.
+
+For D-220, the stored base value sets the budget for the current range.
+A fresh effective config that first enables the mode is critical even
+though the current check uses the default budget. False or an omitted key
+retains the ordinary creation rule. A wrong-type value alone cannot
+enable the mode. A warning in either config during the D-177 comparison
+makes that transition uncomparable. Creating an inactive lower-priority
+file adds no severity for its mode key alone. Other creation rules and
+the treatment of edits to tracked guardrails continue to apply.
 
 A newly created `.checkwash/allow.toml` selected over an existing BASE
 `.greenwash/allow.toml` uses the effective BASE ledger for the existing parsed
@@ -1981,7 +2088,9 @@ their kind: a `.each`/`.for` table and a plain test pair as any two tests do
 - No floating-point arithmetic in any verdict path.
 - No network, ever, in the core path (enforced by a test that blocks sockets).
 - No clock reads that affect findings, except `GREENWASH_TODAY`-overridable
-  expiry (§6). Findings JSON contains no timestamps or durations.
+  expiry (§6). Findings JSON contains no timestamps or durations. D-220's
+  proposed monotonic deadline determines whether a complete result can be
+  published. Elapsed time does not set a finding's content or severity.
 - Source text is normalized CRLF→LF before parsing; all spans are character
   offsets into the normalized text. CPython reports `col_offset` as a **UTF-8
   byte** offset, so it is translated before use — treating it as a character
@@ -2007,6 +2116,10 @@ their kind: a `.each`/`.for` table and a plain test pair as any two tests do
 `merge-base(BASE, HEAD)..HEAD` — the PR-diff idiom — and is resolved as such;
 it must never be silently downgraded to two dots, which would pull
 base-branch prod commits into the diff and disarm E1.
+
+The ordinary output rules below include the managed hooks. For an explicit
+range with proposed large-repository mode enabled, the D-220 publication
+and manual range hook rules at the end of this section qualify them.
 
 `0` = no finding at or above `fail_on` (default `high`);
 `1` = verdict block;
@@ -2315,6 +2428,92 @@ When Git cannot answer, `check` and `sweep` report an engine error: exit 2, or e
 `check` validates the syntax of a range before the lookup, so a malformed range is still `error: range must be BASE..HEAD` (or `BASE...HEAD`) with exit 2 in every format, `hook-json` included, whether or not Git can answer.
 
 Where the first query exits non-zero (outside Git, or a missing directory), the engine-error text of `check` and `sweep` now names the lookup's query (`git rev-parse --is-inside-work-tree failed: ...`), not the first Git call that failed before. With no git binary, or when the query times out, the text is `git read could not complete`, as before. Where the lookup succeeds, range validation and its exit 2 are unchanged.
+
+### Proposed output and publication for an enabled range (D-220)
+
+An explicit range using §4b's large-repository mode has one supervisor
+that decides which result can be published. The worker prepares private
+outputs. Both `on_engine_error` policies follow these rules.
+
+| Outcome | Terminal, JSON and SARIF | Manual range `hook-json` | Any format with `--emit-ir` |
+|---|---|---|---|
+| Complete and the ordinary gate yields a verdict | Ordinary report and exit 0 for pass or 1 for block | Ordinary hook payload and exit 0 | IR and exit 0 |
+| Newly admitted required analysis is incomplete | Exit 2, empty stdout, reason on available stderr | Exit 0 with the head classification below | Exit 2, empty stdout |
+| Required read refused because its side exceeds the effective byte limit | Existing exit 2 and size-refusal format, including `unread` only where the JSON route already supplies it | Apply #456 and also retain outstanding changed-head block provenance | Exit 2, empty stdout |
+
+**Manual range hook classification.** Save #456's blocking head side of
+the same changed diff item before allowing its read. When both sides of
+that item exceed the ordinary limit and the base refusal arrives first,
+retain its head side. A base-only, unchanged-context or ordinary
+pre-analysis policy refusal does not acquire this provenance. Release it
+when all affected uses and dependencies for the item close. A later
+required use must qualify again. On a real size refusal combine newly
+applicable #456 head sides and outstanding ones.
+
+- For a known outstanding blocking head, return `decision: block` with the
+  original head path and the actual incomplete work or failure. Use the
+  first original pathname in Git byte order and count the remaining heads.
+- For a confirmed absence of outstanding blocking heads, return a
+  `systemMessage` with no blocking decision.
+- If the supervisor still cannot determine whether any such head exists,
+  block and state that classification could not finish. Attribute no
+  specific file. A known outstanding head takes precedence over uncertainty
+  elsewhere.
+
+The same classification applies to cancellation, timeout, cleanup failure
+and failure to publish the requested coverage file before normal stdout
+is written. For terminal, JSON, SARIF and IR those cases exit 2 with empty
+stdout. An incomplete comparison does not invent a size-refusal record.
+Errors before activation follow their ordinary handling. Failure to
+finish writing machine stdout is a transport failure and exits 2.
+`--emit-ir` takes precedence over hook formatting. Ordinary D-206
+semantics still apply, including exit 2 before IR under the block policy
+when D-206 alone requires it. Managed hooks retain their own protocol.
+Omit new mode notices with either hook-json spelling. A closed, missing
+or failing stderr must never redirect a diagnostic to stdout.
+
+**Deadline and cleanup.** The proposed qualification values are 300 seconds
+from confirmation of base activation and a separate cleanup window of
+15 seconds. Use the supervisor's monotonic clock. Charge both analyses,
+scheduling waits after activation, link qualification and construction,
+serialization and staging the requested output. The supervisor must
+receive and validate the complete result and all required staged output
+strictly before the deadline. The deadline wins a tie. Before the deadline,
+cancellation wins a tie with acceptance. Cancellation after acceptance
+does not reverse the analysis decision. Pre-activation discovery, cleanup
+and final I/O are timed separately.
+
+On incompleteness, cancellation or timeout, stop the work and retain the
+acknowledged refusal evidence. After the decision, escalate any required
+termination of the worker and its Git descendants to forced termination
+by five seconds and end the cleanup wait by fifteen seconds. A successful
+analysis must also confirm process-tree exit and cleanup of its private
+analysis scratch within that window before publishing a complete result.
+If either cannot be confirmed, report cleanup failure and record any
+residual location. A staged report remains under supervisor control until
+publication or withdrawal. Qualify process-tree cleanup on Windows and
+POSIX using real subprocesses.
+
+**Coverage file and stdout.** On a newly incomplete, cancelled or failed
+cleanup outcome, leave the requested destination intact, including its
+absence. Publish no partial IR, findings or coverage. An accepted normal
+result may atomically replace `--coverage-report FILE` from a staged file
+in the destination directory. The existing case in which coverage is
+complete and D-206 alone requires exit 2 may also publish that file.
+Replace it before normal stdout. A failed replacement preserves the old
+destination and reports the I/O failure. If replacement succeeds and
+stdout then fails, retain the complete file and report transport failure.
+
+Qualify the composite Action's CLI exit, analysis receipt and optional
+comment separately. An engine refusal differs from an outer launch failure
+or timeout. Only completed verdicts enter the existing comment path.
+Measure pre-activation, analysis, cleanup and total time against the
+Action's existing 600-second outer CLI timeout. Qualification of this
+repository's required `checkwash` check separately verifies the PJU
+receipt for the correct PR, base, head and digest and reads back the
+GitHub Actions identity. Only a matching, verified receipt may yield
+a successful required check. Report historical replay verdicts separately
+from this PR check. D-220 records the required replay evidence.
 
 ## 10. Corpora: tuning versus held-out
 

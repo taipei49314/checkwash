@@ -14,6 +14,8 @@ import threading
 import unicodedata
 
 from checkwash.change import SHEBANG_PREFIX_BYTES, EngineError, SearchHitLimit, UnreadSide
+from checkwash.large_analysis import LargeAnalysisIncomplete, current_analysis
+from checkwash.gitio.link_evidence import LinkRefusal, blocked_paths, refused_by
 from checkwash.opaque import SymlinkedDirectory, opaque_error, opaque_owner
 
 MAX_SOURCE_BYTES = 1_000_000
@@ -32,6 +34,10 @@ _STREAM_CHUNK = 65_536
 # Each streamed object gets the time `_run` gives one process.
 _STREAM_TIMEOUT_S = 60
 _SKIP = {".git", "__pycache__", "node_modules", "dist", "build", ".venv", "venv", ".tox", ".nox", ".eggs", "htmlcov"}
+
+
+class IncompleteInventory(EngineError):
+    """The Git listing could not establish a complete bounded inventory."""
 
 
 @dataclass(frozen=True)
@@ -255,7 +261,7 @@ class GitSnapshot:
         self._links = frozenset()
         self._link_asks = []
 
-    def list_paths(self):
+    def list_paths(self, *, objects=None):
         """Complete revision inventory, including empty modules and controls.
 
         Text-search results cannot stand in for this: empty __init__.py files
@@ -265,10 +271,11 @@ class GitSnapshot:
         A submodule is listed as its path with a trailing slash, a directory
         whose content is unknown (`split_inventory`, #335).
         """
-        if self._tree_entries is None:
+        if self._tree_entries is None or objects is not None:
+            inventory_error = EngineError if objects is None else IncompleteInventory
             raw = _run(self.repo, ["ls-tree", "-r", "-t", "-l", "-z", self._rev()])
             if len(raw) > 64_000_000 or (raw and not raw.endswith(b"\0")):
-                raise EngineError("strict snapshot inventory returned incomplete records")
+                raise inventory_error("strict snapshot inventory returned incomplete records")
             entries = {}
             trees = set()
             opaque = set()
@@ -276,37 +283,39 @@ class GitSnapshot:
                 metadata, separator, raw_path = record.partition(b"\t")
                 fields = metadata.split()
                 if not separator or len(fields) != 4:
-                    raise EngineError("strict snapshot inventory returned an invalid tree record")
+                    raise inventory_error("strict snapshot inventory returned an invalid tree record")
                 mode, kind, oid, size = fields
                 if not re.fullmatch(b"(?:[0-9a-f]{40}|[0-9a-f]{64})", oid):
-                    raise EngineError("strict snapshot inventory returned an invalid object identity")
+                    raise inventory_error("strict snapshot inventory returned an invalid object identity")
                 try:
                     path = raw_path.decode("utf-8")
                 except UnicodeError as exc:
-                    raise EngineError("strict snapshot inventory has an undecodable path") from exc
+                    raise inventory_error("strict snapshot inventory has an undecodable path") from exc
                 if not path or any(c in path for c in "\r\n\0"):
-                    raise EngineError("strict snapshot inventory returned an unsafe path")
+                    raise inventory_error("strict snapshot inventory returned an unsafe path")
                 if path in entries or path in opaque or path in trees:
-                    raise EngineError("strict snapshot inventory returned a duplicate path")
+                    raise inventory_error("strict snapshot inventory returned a duplicate path")
+                if objects is not None:
+                    objects[path] = (mode, kind, oid)
                 if kind == b"tree":
                     if mode != b"040000" or size != b"-":
-                        raise EngineError("strict snapshot inventory returned an invalid tree")
+                        raise inventory_error("strict snapshot inventory returned an invalid tree")
                     if len(trees) >= MAX_INVENTORY_PATHS:
-                        raise EngineError("strict snapshot inventory exceeds the path limit")
+                        raise inventory_error("strict snapshot inventory exceeds the path limit")
                     trees.add(path)
                     continue
                 if len(entries) + len(opaque) >= MAX_INVENTORY_PATHS:
-                    raise EngineError("strict snapshot inventory exceeds the path limit")
+                    raise inventory_error("strict snapshot inventory exceeds the path limit")
                 if kind == b"commit":
                     if mode != b"160000" or size != b"-":
-                        raise EngineError("strict snapshot inventory returned an invalid gitlink")
+                        raise inventory_error("strict snapshot inventory returned an invalid gitlink")
                     opaque.add(path)
                     continue
                 if kind != b"blob" or mode not in {b"100644", b"100755", b"120000"} or not size.isdigit():
-                    raise EngineError("strict snapshot inventory returned an invalid blob")
+                    raise inventory_error("strict snapshot inventory returned an invalid blob")
                 entries[path] = (mode, oid, int(size))
                 if len(entries) + len(opaque) > MAX_INVENTORY_PATHS:
-                    raise EngineError("strict snapshot inventory exceeds the path limit")
+                    raise inventory_error("strict snapshot inventory exceeds the path limit")
             self._tree_entries = entries
             self._trees = frozenset(trees)
             self._opaque = tuple(sorted(opaque))
@@ -400,6 +409,7 @@ class GitSnapshot:
         result = {}
         present = []
         streamed = []
+        deferred = []
         size_total = 0
         for path in selected:
             if any(c in path for c in "\r\n\0"):
@@ -419,10 +429,17 @@ class GitSnapshot:
                     # Named for the runtime-provider pass, which may read a
                     # committed range's unchanged links through a view (#551).
                     refusal.refused_link = path
+                    refused_by(refusal, *blocked_paths(self, selected, "batch"))
                     self._link_asks.append(path)
                 raise refusal
-            if size > MAX_SOURCE_BYTES:
-                unread = UnreadSide(path, self._side(), size, MAX_SOURCE_BYTES)
+            limit = MAX_SOURCE_BYTES
+            if size > limit and (analysis := current_analysis()) is not None:
+                limit = analysis.limit(path, self._side(), size, limit, unread_oversized,
+                                       deferred=deferred)
+                if deferred and deferred[-1].path == path:
+                    continue
+            if size > limit:
+                unread = UnreadSide(path, self._side(), size, limit)
                 if not unread_oversized:
                     raise unread.refusal()
                 result[path] = unread
@@ -433,11 +450,14 @@ class GitSnapshot:
             if size_total > MAX_BATCH_BYTES:
                 raise _batch_over_limit(path, self._side(), size_total)
             present.append((path, oid, size))
+        if deferred:
+            raise LargeAnalysisIncomplete(f"required snapshot batch incomplete: "
+                                          f"consumer coverage unproved ({deferred[0].message()})")
         result.update(self._read_objects(present))
         # Two paths that hold one blob stream it once.
         prefixes = _stream_prefixes(self.repo, sorted({(oid, size) for _path, oid, size in streamed}))
         for path, oid, size in streamed:
-            result[path] = UnreadSide(path, self._side(), size, MAX_SOURCE_BYTES, prefix=prefixes[oid])
+            result[path] = UnreadSide(path, self._side(), size, result[path].limit, prefix=prefixes[oid])
         return result
 
     def _read_objects(self, present):
@@ -660,19 +680,25 @@ class GitSnapshot:
             raise EngineError("strict snapshot returned an invalid blob header")
         size = int(parts[2])
         unread = None
-        if size > MAX_SOURCE_BYTES:
-            unread = UnreadSide(path, self._side(), size, MAX_SOURCE_BYTES)
+        limit = MAX_SOURCE_BYTES
+        if size > limit and (analysis := current_analysis()) is not None:
+            limit = analysis.limit(path, self._side(), size, limit, unread_oversized)
+        if size > limit:
+            unread = UnreadSide(path, self._side(), size, limit)
             if not unread_oversized:
                 raise unread.refusal()
         self.list_paths()
         entry = self._tree_entries.get(path)
         if entry is None or entry[0] not in {b"100644", b"100755"} or entry[1:] != (parts[0], size):
             self._asked_through_a_link(path)
-            raise EngineError("strict snapshot blob header does not match its regular tree entry")
+            refusal = EngineError("strict snapshot blob header does not match its regular tree entry")
+            if entry == (b"120000", parts[0], size):
+                refused_by(refusal, LinkRefusal(self._side(), path, path, "read"))
+            raise refusal
         if unread is not None:
             if stream_prefix and size <= MAX_PREFIX_STREAM_BYTES:
                 prefix = _stream_prefixes(self.repo, [(parts[0], size)])[parts[0]]
-                return UnreadSide(path, self._side(), size, MAX_SOURCE_BYTES, prefix=prefix)
+                return UnreadSide(path, self._side(), size, limit, prefix=prefix)
             return unread
         raw = _run(self.repo, ["cat-file", "--batch"], data=spec + b"\n")
         actual_header, separator, body = raw.partition(b"\n")
@@ -1115,7 +1141,9 @@ class LinkedTreeView:
         through the view is left as it is.
         """
         if self._refusal is not None and self.asked():
-            raise self._refusal
+            head_paths = (*self._asked, *self._snapshot._link_asks)
+            raise refused_by(self._refusal, *blocked_paths(self._snapshot, head_paths, "unresolved read"),
+                             *blocked_paths(self._base, self._base._link_asks, "unresolved read"))
 
     def unreadable(self):
         """The links that keep the view from being used, in path order."""

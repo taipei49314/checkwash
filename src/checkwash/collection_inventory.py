@@ -322,7 +322,12 @@ def collection_sources(paths):
 
 
 def opaque_reached(opaque, head, changes):
-    """The first submodule a pytest run could collect from, on either side (#335).
+    """The first opaque directory either side's pytest collection can reach."""
+    return next((directory for _, directory in reached_directories(opaque, head, changes)), None)
+
+
+def reached_directories(opaque, head, changes):
+    """Each side and opaque directory pytest's known or possible collection reaches (#335).
 
     `head` maps the root configs and runner files present at head to their
     bytes (`collection_sources`); the diff's changes to them are applied for
@@ -339,7 +344,7 @@ def opaque_reached(opaque, head, changes):
     `${tests[@]}`. A Markdown runner contributes no command (`_prose`).
     """
     if not opaque:
-        return None
+        return
     from checkwash.shadow import _pytest_config_path, _runner_invocations
 
     for side in ("before", "after"):
@@ -362,9 +367,11 @@ def opaque_reached(opaque, head, changes):
         try:
             readings = resolved_collection_settings(source.decode("utf-8-sig") if source else "")
         except UnicodeError:
-            return opaque[0]
+            yield from ((side, directory) for directory in opaque)
+            continue
         targets = []
         runs = targetless = False
+        unknown_config = False
         for path in sorted(contents):
             if not _runner(path) or _prose(path) or not _runs_tests(contents[path], path):
                 continue
@@ -372,8 +379,13 @@ def opaque_reached(opaque, head, changes):
             found = _runner_invocations(path, contents[path])
             targetless = targetless or not found or any(not item.targets for item in found)
             if any(item.config_path for item in found):
-                return opaque[0]
+                unknown_config = True
+                break
             targets.extend(target for item in found for target in item.targets)
+        if unknown_config:
+            # An invocation selected a config whose reach is unknown.
+            yield from ((side, directory) for directory in opaque)
+            continue
         targetless = targetless or not runs
         # A setting the reader resolves two ways is read both ways; a config's
         # norecursedirs replaces pytest's default list.
@@ -381,11 +393,9 @@ def opaque_reached(opaque, head, changes):
             roots = tuple(posixpath.normpath(root.replace("\\", "/")) for root in testpaths) or (".",)
             for skipped in readings.get("norecursedirs", {_DEFAULTS["norecursedirs"]}):
                 for directory in opaque:
-                    if any(_reaches(target, directory, skipped) for target in targets):
-                        return directory
-                    if targetless and any(_reaches(root, directory, skipped) for root in roots):
-                        return directory
-    return None
+                    if (any(_reaches(target, directory, skipped) for target in targets)
+                            or (targetless and any(_reaches(root, directory, skipped) for root in roots))):
+                        yield side, directory
 
 
 # A wildcard pytest or the shell expands: `*`, `?` or a bracket set such as

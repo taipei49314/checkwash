@@ -465,23 +465,36 @@ def _guard_unread_reads(reader, unread_changes: list[FileChange], *, batch: bool
     """
     if reader is None or not unread_changes:
         return reader
+    from checkwash.large_analysis import current_analysis
+
+    analysis = current_analysis()
     set_aside: dict[str, UnreadSide] = {}
+    by_path = {}
     for change in unread_changes:
         for path in (change.path, change.old_path):
             if path:
                 key = path.replace("\\", "/")
                 named = [side for side in change.unread if side.path.replace("\\", "/") == key]
                 set_aside.setdefault(key, (named or list(change.unread))[0])
+                if analysis is not None:
+                    by_path.setdefault(key, change)
 
     def refuse(path) -> None:
         if isinstance(path, str):
-            side = set_aside.get(path.replace("\\", "/"))
+            key = path.replace("\\", "/")
+            side = set_aside.get(key)
             if side is not None:
+                if analysis is not None and not batch:
+                    analysis.later_required([by_path[key]], "required read")
                 raise side.refusal()
 
     if batch:
         def read_many(paths):
             paths = list(paths)
+            if analysis is not None:
+                selected = (path.replace("\\", "/") for path in paths if isinstance(path, str))
+                analysis.later_required([by_path[path] for path in selected if path in by_path],
+                                        "required batch read")
             for path in paths:
                 refuse(path)
             return reader(paths)
@@ -609,7 +622,7 @@ def _scan_hidden_unicode(g: DiffGlobals, path: str, before: bytes | None, after:
 _OWN_CONFIG_PATHS = (".checkwash/config.toml", ".greenwash/config.toml")
 
 
-def _created_config_loosens(after: bytes | None) -> bool:
+def _created_config_loosens(after: bytes | None, *, selected: bool | None = True) -> bool:
     """A checkwash config that did not exist was the defaults. A new one that
     disables a detector or raises `fail_on` above the default relaxes them:
     the two-commit plant of issue #79 (create the config at warn, weaken the
@@ -623,8 +636,10 @@ def _created_config_loosens(after: bytes | None) -> bool:
     cfg, err, _warnings = load_config(after)
     if err:
         return False
-    if cfg.disabled_detectors:
+    if cfg.disabled_detectors or (selected and cfg.large_repository):
         return True
+    if cfg.large_repository and selected is None:
+        raise EngineError("new large-repository config needs selected BASE policy provenance")
     return SEVERITY_ORDER[cfg.fail_on] > SEVERITY_ORDER["high"]
 
 

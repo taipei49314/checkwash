@@ -84,7 +84,22 @@ def config_transition(before, after):
     if old_error or new_error or old_warnings or new_warnings or old.roles != new.roles:
         return "config_uncomparable"
     if (not set(new.disabled_detectors).issubset(old.disabled_detectors)
+            or (new.large_repository and not old.large_repository)
             or SEVERITY_ORDER[new.fail_on] > SEVERITY_ORDER[old.fail_on]
             or (old.on_engine_error == "block" and new.on_engine_error != "block")):
         return "config_relaxation"
     return "config_nonweakening"
+
+
+def config_selected_at_head(path, policy_base, changed_sides, rename_destinations):
+    """The new key in a lower-priority creation matters only if it takes effect."""
+    preferred = ".checkwash/config.toml"
+    if path == preferred:
+        return True
+    if preferred in changed_sides:
+        return changed_sides[preferred][1] is None
+    if preferred in rename_destinations:
+        return rename_destinations[preferred] != preferred
+    if policy_base is None or "config.toml" not in policy_base.known_names:
+        return None
+    return policy_base.config_path != preferred or policy_base.config_data is None
