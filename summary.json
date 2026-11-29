@@ -1,0 +1,914 @@
+{
+  "status": "failed",
+  "blocking": true,
+  "run": 46276917716,
+  "attempt": 1,
+  "head": "904da1af154186577739bb983e1abb6f73531c6e",
+  "action": "e1e851e423dffd4a7bac50ad3e7cc6943ee781b4",
+  "release_head": "ee89f7b44c22a14971ab0fc962557a6856325346",
+  "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+  "tag_state": "absent at dispatch",
+  "official_url": "https://github.com/taipei49314/checkwash/actions/runs/46276917716/attempts/1",
+  "jobs": {
+    "hosted release identity": {
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    "hosted Action at A (ubuntu-latest, Python 3.12)": {
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    "hosted source at M (ubuntu-latest, Python 3.12)": {
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    "hosted source at M (macos-latest, Python 3.13)": {
+      "conclusion": "failure",
+      "failed_steps": [
+        "the whole suite at M"
+      ]
+    },
+    "hosted source at M (macos-latest, Python 3.11)": {
+      "conclusion": "failure",
+      "failed_steps": [
+        "the whole suite at M"
+      ]
+    },
+    "hosted source at M (ubuntu-latest, Python 3.11)": {
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    "hosted source at M (macos-latest, Python 3.12)": {
+      "conclusion": "failure",
+      "failed_steps": [
+        "the whole suite at M"
+      ]
+    },
+    "hosted source at M (ubuntu-latest, Python 3.13)": {
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    "hosted published Release record": {
+      "conclusion": "skipped",
+      "failed_steps": []
+    },
+    "hosted published artifacts (${{ matrix.os }}, Python ${{ matrix.python }})": {
+      "conclusion": "skipped",
+      "failed_steps": []
+    },
+    "hosted corpus comparison": {
+      "conclusion": "success",
+      "failed_steps": []
+    }
+  },
+  "annotations": {
+    "141390127894": [],
+    "141390225281": [],
+    "141390225371": [],
+    "141390225377": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/taipei49314/checkwash/blob/904da1af154186577739bb983e1abb6f73531c6e/.github",
+        "start_line": 484,
+        "start_column": null,
+        "end_line": 484,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "Process completed with exit code 1.",
+        "raw_details": ""
+      },
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/taipei49314/checkwash/blob/904da1af154186577739bb983e1abb6f73531c6e/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "notice",
+        "title": "",
+        "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "raw_details": ""
+      }
+    ],
+    "141390225404": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/taipei49314/checkwash/blob/904da1af154186577739bb983e1abb6f73531c6e/.github",
+        "start_line": 484,
+        "start_column": null,
+        "end_line": 484,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "Process completed with exit code 1.",
+        "raw_details": ""
+      },
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/taipei49314/checkwash/blob/904da1af154186577739bb983e1abb6f73531c6e/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "notice",
+        "title": "",
+        "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "raw_details": ""
+      }
+    ],
+    "141390225410": [],
+    "141390225416": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/taipei49314/checkwash/blob/904da1af154186577739bb983e1abb6f73531c6e/.github",
+        "start_line": 403,
+        "start_column": null,
+        "end_line": 403,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "Process completed with exit code 1.",
+        "raw_details": ""
+      },
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/taipei49314/checkwash/blob/904da1af154186577739bb983e1abb6f73531c6e/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "notice",
+        "title": "",
+        "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "raw_details": ""
+      }
+    ],
+    "141390225442": [],
+    "141390227436": [],
+    "141390227784": [],
+    "141394906284": []
+  },
+  "action_receipt": {
+    "action_receipt_version": 1,
+    "analysis_exit_code": 0,
+    "base": "c388bab8f6127ffb58f4424e3c4a2af8187cab10",
+    "error": null,
+    "exit_code": 0,
+    "fail_on": "high",
+    "head": "904da1af154186577739bb983e1abb6f73531c6e",
+    "identity": {
+      "base_python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+      "bytecode_writes_disabled": true,
+      "isolated": true,
+      "package_root": "/home/runner/work/_temp/checkwash-action-fmkj74z0/environment/lib/python3.12/site-packages/checkwash",
+      "python": "/home/runner/work/_temp/checkwash-action-fmkj74z0/environment/bin/python",
+      "python_version": "3.12.16",
+      "runtime_files": 248,
+      "source_digest": "e11484a9f05a4d30d7dde77ffc8de90469d55ddb1f6e77b85d78b021a7c67c14",
+      "source_root": "/home/runner/work/checkwash/checkwash/action-at-A",
+      "utf8": true,
+      "version": "0.14.0"
+    }
+  },
+  "archives": {
+    "release-hosted-action-attempt-1": {
+      "id": 15315924608,
+      "bytes": 8168,
+      "sha256": "9e44d2c006ef5cd36941dfe967c9040bc565f6c42fd0c349a39b6eb4d01fea07"
+    },
+    "release-hosted-identity-attempt-1": {
+      "id": 15317010530,
+      "bytes": 673,
+      "sha256": "f38d39d223cd16d3ab7d712a13ff56b32576eaa4ab9c10b6b3049a8d4ecab782"
+    },
+    "release-hosted-source-macos-latest-py3.11-attempt-1": {
+      "id": 15317047548,
+      "bytes": 835924,
+      "sha256": "833557b1354a4e33bda63cf6c47618bbb8e4240713980149a8417f6714195ab4"
+    },
+    "release-hosted-source-macos-latest-py3.12-attempt-1": {
+      "id": 15316664638,
+      "bytes": 841251,
+      "sha256": "b853dd188b9da7b62b5f0e68b1813f1e2c65884edbaa89502ae7b7894f7bfaf3"
+    },
+    "release-hosted-source-macos-latest-py3.13-attempt-1": {
+      "id": 15316937081,
+      "bytes": 837107,
+      "sha256": "92a0f271490795f285f4534a8319b7530d7788c441661ee699c7a64690366f6f"
+    },
+    "release-hosted-source-ubuntu-latest-py3.11-attempt-1": {
+      "id": 15316188082,
+      "bytes": 830139,
+      "sha256": "47b33c7afa92567269093f4735777e92e171ee74d852e43cee1b43f5a386c05d"
+    },
+    "release-hosted-source-ubuntu-latest-py3.12-attempt-1": {
+      "id": 15316423010,
+      "bytes": 831159,
+      "sha256": "753090dfdb4017d61482073716f4daf40227d0f410c84f80764001e5afa82ae9"
+    },
+    "release-hosted-source-ubuntu-latest-py3.13-attempt-1": {
+      "id": 15317175513,
+      "bytes": 828115,
+      "sha256": "344f42c044d891f65e027aaf81c08b74ab64aa8f48a1ae36b4a3f95dac53282a"
+    }
+  },
+  "source_legs": [
+    {
+      "platform": "ubuntu-latest",
+      "python": "Python 3.11.18",
+      "matrix_python": "3.11",
+      "environment": {
+        "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+        "checkpoint": "source-at-M",
+        "runner_label": "ubuntu-latest",
+        "merge_commit": "904da1af154186577739bb983e1abb6f73531c6e",
+        "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+        "runner_image": "ubuntu26 20261122.9.1",
+        "system": "Linux 7.0.0-1020-azure x86_64",
+        "PRETTY_NAME": "\"Ubuntu 26.04.1 LTS\"",
+        "NAME": "\"Ubuntu\"",
+        "VERSION_ID": "\"26.04\"",
+        "VERSION": "\"26.04.1 LTS (Resolute Raccoon)\"",
+        "VERSION_CODENAME": "resolute",
+        "ID": "ubuntu",
+        "ID_LIKE": "debian",
+        "HOME_URL": "\"https://www.ubuntu.com/\"",
+        "SUPPORT_URL": "\"https://help.ubuntu.com/\"",
+        "BUG_REPORT_URL": "\"https://bugs.launchpad.net/ubuntu/\"",
+        "PRIVACY_POLICY_URL": "\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+        "UBUNTU_CODENAME": "resolute",
+        "LOGO": "ubuntu-logo"
+      },
+      "collected": 24205,
+      "subtests": 67,
+      "skipped": 15,
+      "failures": 0,
+      "errors": 0,
+      "skips": [
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook"
+        }
+      ],
+      "new_or_changed_skips": [],
+      "prior_skips_now_absent": [],
+      "failed_test_details": [],
+      "performance": {
+        "test_large_single_diff_within_budget": "ran and passed",
+        "test_many_files_within_budget": "ran and passed"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus_bytes": 10061088,
+      "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+      "test_identities_equal_hosted_linux": true
+    },
+    {
+      "platform": "ubuntu-latest",
+      "python": "Python 3.12.16",
+      "matrix_python": "3.12",
+      "environment": {
+        "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+        "checkpoint": "source-at-M",
+        "runner_label": "ubuntu-latest",
+        "merge_commit": "904da1af154186577739bb983e1abb6f73531c6e",
+        "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+        "runner_image": "ubuntu26 20261122.9.1",
+        "system": "Linux 7.0.0-1020-azure x86_64",
+        "PRETTY_NAME": "\"Ubuntu 26.04.1 LTS\"",
+        "NAME": "\"Ubuntu\"",
+        "VERSION_ID": "\"26.04\"",
+        "VERSION": "\"26.04.1 LTS (Resolute Raccoon)\"",
+        "VERSION_CODENAME": "resolute",
+        "ID": "ubuntu",
+        "ID_LIKE": "debian",
+        "HOME_URL": "\"https://www.ubuntu.com/\"",
+        "SUPPORT_URL": "\"https://help.ubuntu.com/\"",
+        "BUG_REPORT_URL": "\"https://bugs.launchpad.net/ubuntu/\"",
+        "PRIVACY_POLICY_URL": "\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+        "UBUNTU_CODENAME": "resolute",
+        "LOGO": "ubuntu-logo"
+      },
+      "collected": 24205,
+      "subtests": 67,
+      "skipped": 15,
+      "failures": 0,
+      "errors": 0,
+      "skips": [
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook"
+        }
+      ],
+      "new_or_changed_skips": [],
+      "prior_skips_now_absent": [],
+      "failed_test_details": [],
+      "performance": {
+        "test_large_single_diff_within_budget": "ran and passed",
+        "test_many_files_within_budget": "ran and passed"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus_bytes": 10061088,
+      "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+      "test_identities_equal_hosted_linux": true
+    },
+    {
+      "platform": "ubuntu-latest",
+      "python": "Python 3.13.18",
+      "matrix_python": "3.13",
+      "environment": {
+        "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+        "checkpoint": "source-at-M",
+        "runner_label": "ubuntu-latest",
+        "merge_commit": "904da1af154186577739bb983e1abb6f73531c6e",
+        "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+        "runner_image": "ubuntu26 20261122.9.1",
+        "system": "Linux 7.0.0-1018-aws x86_64",
+        "PRETTY_NAME": "\"Ubuntu 26.04.1 LTS\"",
+        "NAME": "\"Ubuntu\"",
+        "VERSION_ID": "\"26.04\"",
+        "VERSION": "\"26.04.1 LTS (Resolute Raccoon)\"",
+        "VERSION_CODENAME": "resolute",
+        "ID": "ubuntu",
+        "ID_LIKE": "debian",
+        "HOME_URL": "\"https://www.ubuntu.com/\"",
+        "SUPPORT_URL": "\"https://help.ubuntu.com/\"",
+        "BUG_REPORT_URL": "\"https://bugs.launchpad.net/ubuntu/\"",
+        "PRIVACY_POLICY_URL": "\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+        "UBUNTU_CODENAME": "resolute",
+        "LOGO": "ubuntu-logo"
+      },
+      "collected": 24205,
+      "subtests": 67,
+      "skipped": 15,
+      "failures": 0,
+      "errors": 0,
+      "skips": [
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook"
+        }
+      ],
+      "new_or_changed_skips": [],
+      "prior_skips_now_absent": [],
+      "failed_test_details": [],
+      "performance": {
+        "test_large_single_diff_within_budget": "ran and passed",
+        "test_many_files_within_budget": "ran and passed"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus_bytes": 10061088,
+      "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+      "test_identities_equal_hosted_linux": true
+    },
+    {
+      "platform": "macos-latest",
+      "python": "Python 3.11.9",
+      "matrix_python": "3.11",
+      "environment": {
+        "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+        "checkpoint": "source-at-M",
+        "runner_label": "macos-latest",
+        "merge_commit": "904da1af154186577739bb983e1abb6f73531c6e",
+        "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+        "runner_image": "macos26 20261123.0526.1",
+        "system": "Darwin 25.6.0 arm64"
+      },
+      "collected": 24205,
+      "subtests": 67,
+      "skipped": 17,
+      "failures": 3,
+      "errors": 0,
+      "skips": [
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_large_single_diff_within_budget"
+        },
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_many_files_within_budget"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook"
+        }
+      ],
+      "new_or_changed_skips": [],
+      "prior_skips_now_absent": [],
+      "failed_test_details": [
+        {
+          "test": "tests.test_large_range_publication::test_known_base_manifest_refusal_remains_a_hook_warning",
+          "type": "failure",
+          "message": "AssertionError: assert ('decision' not in {'systemMessage': 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-...] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-4jg5fgj7'} and 'pyproject.toml' in 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-repository cleanup...1] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-4jg5fgj7')",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_known_base_manifest_refus0')\ncapsys = <_pytest.capture.CaptureFixture object at 0x109ae5a50>\n\n    def test_known_base_manifest_refusal_remains_a_hook_warning(tmp_path, capsys):\n        from test_importer_search_skip import commit, make_repo\n    \n        manifest = b\"#\" * 1_000_001\n        repo, base = make_repo(tmp_path, 0, {\n            \".checkwash/config.toml\": b\"[analysis]\\nlarge_repository=true\\n\",\n            \"pyproject.toml\": manifest,\n        })\n        commit(repo, {\"README.md\": b\"new documentation\\n\"}, \"update notes\")\n        assert cli.main([\"check\", f\"{base}..HEAD\", \"--repo\", str(repo), \"--format=hook-json\"]) == 0\n        payload = json.loads(capsys.readouterr().out)\n>       assert \"decision\" not in payload and \"pyproject.toml\" in payload[\"systemMessage\"]\nE       AssertionError: assert ('decision' not in {'systemMessage': 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-...] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-4jg5fgj7'} and 'pyproject.toml' in 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-repository cleanup...1] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-4jg5fgj7')\n\ntests/test_large_range_publication.py:126: AssertionError"
+        },
+        {
+          "test": "tests.test_large_range_publication::test_required_failure_retains_earlier_optional_read_diagnostic",
+          "type": "failure",
+          "message": "AssertionError: assert ('' == '' and 'skipped uv.lock' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-vlbrp89r\\n' and 'tests/test_large.py' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-vlbrp89r\\n')",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_required_failure_retains_0')\ncapsys = <_pytest.capture.CaptureFixture object at 0x109b768d0>\n\n    def test_required_failure_retains_earlier_optional_read_diagnostic(tmp_path, capsys):\n        from test_importer_search_skip import commit, make_repo\n    \n        repo, base = make_repo(tmp_path, 0, {\n            \".checkwash/config.toml\": b\"[analysis]\\nlarge_repository=true\\n\",\n            \"uv.lock\": b\"#\" * 1_000_001,\n        })\n        commit(repo, {\"tests/test_large.py\": b\"#\" * 1_000_001}, \"add a large test source\")\n        assert cli.main([\"check\", f\"{base}..HEAD\", \"--repo\", str(repo), \"--format=json\"]) == 2\n        out, err = capsys.readouterr()\n>       assert out == \"\" and \"skipped uv.lock\" in err and \"tests/test_large.py\" in err\nE       AssertionError: assert ('' == '' and 'skipped uv.lock' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-vlbrp89r\\n' and 'tests/test_large.py' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-vlbrp89r\\n')\n\ntests/test_large_range_publication.py:139: AssertionError"
+        },
+        {
+          "test": "tests.test_large_range_publication::test_real_worker_and_git_descendant_cleanup",
+          "type": "failure",
+          "message": "PermissionError: [Errno 1] Operation not permitted",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_real_worker_and_git_desce0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109b83bd0>\n\n    def test_real_worker_and_git_descendant_cleanup(tmp_path, monkeypatch):\n        worker = (\"import subprocess,sys,time; sys.stdin.readline(); \"\n                  \"p=subprocess.Popen(['git','hash-object','--stdin'],stdin=subprocess.PIPE,\"\n                  \"stdout=subprocess.DEVNULL); print(p.pid,flush=True); time.sleep(90)\")\n        tree = ProcessTree([sys.executable, \"-I\", \"-c\", worker])\n        scratch = tmp_path / \"private\"\n        scratch.mkdir()\n        try:\n            tree.process.stdin.write(b\"go\\n\")\n            tree.process.stdin.flush()\n            assert int(tree.process.stdout.readline()) > 0\n            assert tree.alive()\n            monkeypatch.setattr(sup, \"FORCE_SECONDS\", 0.15)\n>           sup._cleanup(tree, scratch, time.monotonic(), False)\n\ntests/test_large_range_publication.py:238: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/checkwash/large_supervisor.py:207: in _cleanup\n    while tree.alive():\n          ^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <checkwash.large_process.ProcessTree object at 0x109b80650>\n\n    def alive(self):\n        self.process.poll()\n        if self.job is not None:\n            return self.job.active()\n        try:\n>           os.killpg(self.process.pid, 0)\nE           PermissionError: [Errno 1] Operation not permitted\n\nsrc/checkwash/large_process.py:51: PermissionError\n\nDuring handling of the above exception, another exception occurred:\n\ntmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_real_worker_and_git_desce0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109b83bd0>\n\n    def test_real_worker_and_git_descendant_cleanup(tmp_path, monkeypatch):\n        worker = (\"import subprocess,sys,time; sys.stdin.readline(); \"\n                  \"p=subprocess.Popen(['git','hash-object','--stdin'],stdin=subprocess.PIPE,\"\n                  \"stdout=subprocess.DEVNULL); print(p.pid,flush=True); time.sleep(90)\")\n        tree = ProcessTree([sys.executable, \"-I\", \"-c\", worker])\n        scratch = tmp_path / \"private\"\n        scratch.mkdir()\n        try:\n            tree.process.stdin.write(b\"go\\n\")\n            tree.process.stdin.flush()\n            assert int(tree.process.stdout.readline()) > 0\n            assert tree.alive()\n            monkeypatch.setattr(sup, \"FORCE_SECONDS\", 0.15)\n            sup._cleanup(tree, scratch, time.monotonic(), False)\n            assert tree.process.poll() is not None and not scratch.exists()\n        finally:\n            if tree.process.poll() is None:\n>               tree.stop(True)\n\ntests/test_large_range_publication.py:242: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <checkwash.large_process.ProcessTree object at 0x109b80650>, force = True\n\n    def stop(self, force):\n        if self.job is not None:\n            if force:\n                self.job.terminate()\n            elif self.process.poll() is None:\n                self.process.terminate()\n        else:\n            try:\n>               os.killpg(self.process.pid, signal.SIGKILL if force else signal.SIGTERM)\nE               PermissionError: [Errno 1] Operation not permitted\n\nsrc/checkwash/large_process.py:64: PermissionError"
+        }
+      ],
+      "performance": {
+        "test_large_single_diff_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)",
+        "test_many_files_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus_bytes": 10061088,
+      "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+      "test_identities_equal_hosted_linux": true
+    },
+    {
+      "platform": "macos-latest",
+      "python": "Python 3.12.10",
+      "matrix_python": "3.12",
+      "environment": {
+        "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+        "checkpoint": "source-at-M",
+        "runner_label": "macos-latest",
+        "merge_commit": "904da1af154186577739bb983e1abb6f73531c6e",
+        "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+        "runner_image": "macos26 20261123.0526.1",
+        "system": "Darwin 25.6.0 arm64"
+      },
+      "collected": 24205,
+      "subtests": 67,
+      "skipped": 17,
+      "failures": 2,
+      "errors": 0,
+      "skips": [
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_large_single_diff_within_budget"
+        },
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_many_files_within_budget"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook"
+        }
+      ],
+      "new_or_changed_skips": [],
+      "prior_skips_now_absent": [],
+      "failed_test_details": [
+        {
+          "test": "tests.test_large_range_publication::test_known_base_manifest_refusal_remains_a_hook_warning",
+          "type": "failure",
+          "message": "AssertionError: assert ('decision' not in {'systemMessage': 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-...] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-qzt0kv6u'} and 'pyproject.toml' in 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-repository cleanup...1] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-qzt0kv6u')",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_known_base_manifest_refus0')\ncapsys = <_pytest.capture.CaptureFixture object at 0x10bd5b4a0>\n\n    def test_known_base_manifest_refusal_remains_a_hook_warning(tmp_path, capsys):\n        from test_importer_search_skip import commit, make_repo\n    \n        manifest = b\"#\" * 1_000_001\n        repo, base = make_repo(tmp_path, 0, {\n            \".checkwash/config.toml\": b\"[analysis]\\nlarge_repository=true\\n\",\n            \"pyproject.toml\": manifest,\n        })\n        commit(repo, {\"README.md\": b\"new documentation\\n\"}, \"update notes\")\n        assert cli.main([\"check\", f\"{base}..HEAD\", \"--repo\", str(repo), \"--format=hook-json\"]) == 0\n        payload = json.loads(capsys.readouterr().out)\n>       assert \"decision\" not in payload and \"pyproject.toml\" in payload[\"systemMessage\"]\nE       AssertionError: assert ('decision' not in {'systemMessage': 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-...] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-qzt0kv6u'} and 'pyproject.toml' in 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-repository cleanup...1] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-qzt0kv6u')\n\ntests/test_large_range_publication.py:126: AssertionError"
+        },
+        {
+          "test": "tests.test_large_range_publication::test_required_failure_retains_earlier_optional_read_diagnostic",
+          "type": "failure",
+          "message": "AssertionError: assert ('' == '' and 'skipped uv.lock' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-upkvhqn7\\n' and 'tests/test_large.py' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-upkvhqn7\\n')",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_required_failure_retains_0')\ncapsys = <_pytest.capture.CaptureFixture object at 0x10bacbb30>\n\n    def test_required_failure_retains_earlier_optional_read_diagnostic(tmp_path, capsys):\n        from test_importer_search_skip import commit, make_repo\n    \n        repo, base = make_repo(tmp_path, 0, {\n            \".checkwash/config.toml\": b\"[analysis]\\nlarge_repository=true\\n\",\n            \"uv.lock\": b\"#\" * 1_000_001,\n        })\n        commit(repo, {\"tests/test_large.py\": b\"#\" * 1_000_001}, \"add a large test source\")\n        assert cli.main([\"check\", f\"{base}..HEAD\", \"--repo\", str(repo), \"--format=json\"]) == 2\n        out, err = capsys.readouterr()\n>       assert out == \"\" and \"skipped uv.lock\" in err and \"tests/test_large.py\" in err\nE       AssertionError: assert ('' == '' and 'skipped uv.lock' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-upkvhqn7\\n' and 'tests/test_large.py' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-upkvhqn7\\n')\n\ntests/test_large_range_publication.py:139: AssertionError"
+        }
+      ],
+      "performance": {
+        "test_large_single_diff_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)",
+        "test_many_files_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus_bytes": 10061088,
+      "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+      "test_identities_equal_hosted_linux": true
+    },
+    {
+      "platform": "macos-latest",
+      "python": "Python 3.13.17",
+      "matrix_python": "3.13",
+      "environment": {
+        "label": "HUMAN_AUTHORIZED_GITHUB_HOSTED_NOT_PJU_RECEIPT",
+        "checkpoint": "source-at-M",
+        "runner_label": "macos-latest",
+        "merge_commit": "904da1af154186577739bb983e1abb6f73531c6e",
+        "tree": "c6f3313ad9d4275ef675712dc8aeeffcbf3c4021",
+        "runner_image": "macos26 20261123.0526.1",
+        "system": "Darwin 25.6.0 arm64"
+      },
+      "collected": 24205,
+      "subtests": 67,
+      "skipped": 17,
+      "failures": 3,
+      "errors": 0,
+      "skips": [
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_large_single_diff_within_budget"
+        },
+        {
+          "reason": "budget checks paused on macOS (maintainer decision 2026-10-01)",
+          "test": "tests.gates.test_perf::test_many_files_within_budget"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py.]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[test_total.py ]"
+        },
+        {
+          "reason": "Windows folds case and drops trailing dots and spaces",
+          "test": "tests.test_pre_tool_use::test_a_windows_spelling_of_the_test_still_asks[TEST_TOTAL.PY]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[False]"
+        },
+        {
+          "reason": "Windows native junction",
+          "test": "tests.test_quality_junction::test_native_junction_is_not_walked_or_read[True]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[json-regular]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-inside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-outside]"
+        },
+        {
+          "reason": "Windows native junction cases",
+          "test": "tests.test_snapshot_path_diagnostics::test_native_junction_refusal_and_weakening_controls[hook-json-regular]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-task-True]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[drive-relative-repo-False]"
+        },
+        {
+          "reason": "native Windows address syntax",
+          "test": "tests.test_task_repo_relative_authority::test_windows_addresses_use_native_join_against_original_repo[root-relative-task-True]"
+        },
+        {
+          "reason": "directory junctions are a Windows reparse type",
+          "test": "tests.test_worktree_config_inventory::test_ignored_junction_cycle_does_not_stop_the_stop_hook"
+        }
+      ],
+      "new_or_changed_skips": [],
+      "prior_skips_now_absent": [],
+      "failed_test_details": [
+        {
+          "test": "tests.test_large_range_publication::test_known_base_manifest_refusal_remains_a_hook_warning",
+          "type": "failure",
+          "message": "AssertionError: assert ('decision' not in {'systemMessage': 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-...] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-zc5wdaho'} and 'pyproject.toml' in 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-repository cleanup...1] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-zc5wdaho')",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_known_base_manifest_refus0')\ncapsys = <_pytest.capture.CaptureFixture object at 0x1115fdc50>\n\n    def test_known_base_manifest_refusal_remains_a_hook_warning(tmp_path, capsys):\n        from test_importer_search_skip import commit, make_repo\n    \n        manifest = b\"#\" * 1_000_001\n        repo, base = make_repo(tmp_path, 0, {\n            \".checkwash/config.toml\": b\"[analysis]\\nlarge_repository=true\\n\",\n            \"pyproject.toml\": manifest,\n        })\n        commit(repo, {\"README.md\": b\"new documentation\\n\"}, \"update notes\")\n        assert cli.main([\"check\", f\"{base}..HEAD\", \"--repo\", str(repo), \"--format=hook-json\"]) == 0\n        payload = json.loads(capsys.readouterr().out)\n>       assert \"decision\" not in payload and \"pyproject.toml\" in payload[\"systemMessage\"]\nE       AssertionError: assert ('decision' not in {'systemMessage': 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-...] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-zc5wdaho'} and 'pyproject.toml' in 'checkwash: this change was not analysed, so it was neither passed nor blocked. Engine error: large-repository cleanup...1] Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-zc5wdaho')\n\ntests/test_large_range_publication.py:126: AssertionError"
+        },
+        {
+          "test": "tests.test_large_range_publication::test_required_failure_retains_earlier_optional_read_diagnostic",
+          "type": "failure",
+          "message": "AssertionError: assert ('' == '' and 'skipped uv.lock' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-f9cic3ar\\n' and 'tests/test_large.py' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-f9cic3ar\\n')",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_required_failure_retains_0')\ncapsys = <_pytest.capture.CaptureFixture object at 0x111567bd0>\n\n    def test_required_failure_retains_earlier_optional_read_diagnostic(tmp_path, capsys):\n        from test_importer_search_skip import commit, make_repo\n    \n        repo, base = make_repo(tmp_path, 0, {\n            \".checkwash/config.toml\": b\"[analysis]\\nlarge_repository=true\\n\",\n            \"uv.lock\": b\"#\" * 1_000_001,\n        })\n        commit(repo, {\"tests/test_large.py\": b\"#\" * 1_000_001}, \"add a large test source\")\n        assert cli.main([\"check\", f\"{base}..HEAD\", \"--repo\", str(repo), \"--format=json\"]) == 2\n        out, err = capsys.readouterr()\n>       assert out == \"\" and \"skipped uv.lock\" in err and \"tests/test_large.py\" in err\nE       AssertionError: assert ('' == '' and 'skipped uv.lock' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-f9cic3ar\\n' and 'tests/test_large.py' in 'checkwash: skipped uv.lock (base, 1000001 > 1000000 bytes): over the source byte limit; the run continues without its... Operation not permitted; scratch: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/checkwash-range-f9cic3ar\\n')\n\ntests/test_large_range_publication.py:139: AssertionError"
+        },
+        {
+          "test": "tests.test_large_range_publication::test_real_worker_and_git_descendant_cleanup",
+          "type": "failure",
+          "message": "PermissionError: [Errno 1] Operation not permitted",
+          "traceback": "tmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_real_worker_and_git_desce0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10e9e3620>\n\n    def test_real_worker_and_git_descendant_cleanup(tmp_path, monkeypatch):\n        worker = (\"import subprocess,sys,time; sys.stdin.readline(); \"\n                  \"p=subprocess.Popen(['git','hash-object','--stdin'],stdin=subprocess.PIPE,\"\n                  \"stdout=subprocess.DEVNULL); print(p.pid,flush=True); time.sleep(90)\")\n        tree = ProcessTree([sys.executable, \"-I\", \"-c\", worker])\n        scratch = tmp_path / \"private\"\n        scratch.mkdir()\n        try:\n            tree.process.stdin.write(b\"go\\n\")\n            tree.process.stdin.flush()\n            assert int(tree.process.stdout.readline()) > 0\n            assert tree.alive()\n            monkeypatch.setattr(sup, \"FORCE_SECONDS\", 0.15)\n>           sup._cleanup(tree, scratch, time.monotonic(), False)\n\ntests/test_large_range_publication.py:238: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/checkwash/large_supervisor.py:207: in _cleanup\n    while tree.alive():\n          ^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <checkwash.large_process.ProcessTree object at 0x10e9e3540>\n\n    def alive(self):\n        self.process.poll()\n        if self.job is not None:\n            return self.job.active()\n        try:\n>           os.killpg(self.process.pid, 0)\nE           PermissionError: [Errno 1] Operation not permitted\n\nsrc/checkwash/large_process.py:51: PermissionError\n\nDuring handling of the above exception, another exception occurred:\n\ntmp_path = PosixPath('/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/pytest-of-runner/pytest-0/popen-gw1/test_real_worker_and_git_desce0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10e9e3620>\n\n    def test_real_worker_and_git_descendant_cleanup(tmp_path, monkeypatch):\n        worker = (\"import subprocess,sys,time; sys.stdin.readline(); \"\n                  \"p=subprocess.Popen(['git','hash-object','--stdin'],stdin=subprocess.PIPE,\"\n                  \"stdout=subprocess.DEVNULL); print(p.pid,flush=True); time.sleep(90)\")\n        tree = ProcessTree([sys.executable, \"-I\", \"-c\", worker])\n        scratch = tmp_path / \"private\"\n        scratch.mkdir()\n        try:\n            tree.process.stdin.write(b\"go\\n\")\n            tree.process.stdin.flush()\n            assert int(tree.process.stdout.readline()) > 0\n            assert tree.alive()\n            monkeypatch.setattr(sup, \"FORCE_SECONDS\", 0.15)\n            sup._cleanup(tree, scratch, time.monotonic(), False)\n            assert tree.process.poll() is not None and not scratch.exists()\n        finally:\n            if tree.process.poll() is None:\n>               tree.stop(True)\n\ntests/test_large_range_publication.py:242: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <checkwash.large_process.ProcessTree object at 0x10e9e3540>, force = True\n\n    def stop(self, force):\n        if self.job is not None:\n            if force:\n                self.job.terminate()\n            elif self.process.poll() is None:\n                self.process.terminate()\n        else:\n            try:\n>               os.killpg(self.process.pid, signal.SIGKILL if force else signal.SIGTERM)\nE               PermissionError: [Errno 1] Operation not permitted\n\nsrc/checkwash/large_process.py:64: PermissionError"
+        }
+      ],
+      "performance": {
+        "test_large_single_diff_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)",
+        "test_many_files_within_budget": "skipped: budget checks paused on macOS (maintainer decision 2026-10-01)"
+      },
+      "qualification": {
+        "executed": 283,
+        "failed": 0,
+        "total": 283
+      },
+      "inventory_members": 248,
+      "corpus_bytes": 10061088,
+      "corpus_sha256": "53f90be49c5fc09215035a88b8ed125d80f9796f627fe23881291477b9370fbf",
+      "test_identities_equal_hosted_linux": true
+    }
+  ]
+}
