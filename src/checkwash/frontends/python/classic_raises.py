@@ -10,6 +10,7 @@ import ast
 import copy
 from dataclasses import replace
 
+from checkwash.analysis_limits import note_limit
 from checkwash.frontends.python.oracle_purity import _literal, primitive_literal_result, pure_imported_calls
 from checkwash.frontends.python.snapshot_context import inert_test_execution_context
 from checkwash.frontends.python.table_oracles import (_args, _bounded_tree, _context_snapshots,
@@ -25,12 +26,14 @@ _IMPORTED_CONTROLS = _CONTROL_NAMES | _IMPLICIT_HOOKS | {'setUpModule', 'tearDow
 
 def _module(data):
     if len(data) > 65536:
+        note_limit("expected-exception analysis skipped a module over its source byte limit")
         return None
     try:
         tree = ast.parse(data)
     except (SyntaxError, ValueError, TypeError, MemoryError, RecursionError):
         return None
     if sum(1 for _ in ast.walk(tree)) > 4096:
+        note_limit("expected-exception analysis skipped a module over its syntax node limit")
         return None
     body = [node for node in tree.body if not (isinstance(node, ast.Expr)
             and isinstance(node.value, ast.Constant) and type(node.value.value) is str)]

@@ -95,6 +95,10 @@ def prepare_diff_intake(
     changes, _linked = eng._set_aside_links(
         changes, config, allowed, root_reader, root_path_lister, root_batch_reader,
     )
+    if report_context is not None and report_context.gap_snapshots is not None:
+        # Preserve physical paths before unchanged importers are added to the diff.
+        report_context.gap_base_paths = {c.path.replace("\\", "/"): (c.old_path or c.path).replace("\\", "/")
+                                         for c in changes if c.synthetic is None}
     importer_changes, importer_reads, reviewed_root_modules = eng._root_importer_changes(
         changes, config, root_reader, root_searcher, root_path_lister,
     )

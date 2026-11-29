@@ -30,6 +30,8 @@ import json
 import posixpath
 from dataclasses import dataclass
 
+from checkwash.analysis_limits import note_limit
+
 ALIAS_PREFIXES = ("@/", "~/")
 MAX_TSCONFIG_BYTES = 256 * 1024
 MAX_PATTERNS = 256
@@ -97,7 +99,10 @@ class TsconfigPaths:
 
 def tsconfig_paths(data: bytes | None) -> TsconfigPaths | None:
     """The `compilerOptions.paths` a root tsconfig.json states; None when it states none or cannot be read."""
-    if data is None or len(data) > MAX_TSCONFIG_BYTES:
+    if data is None:
+        return None
+    if len(data) > MAX_TSCONFIG_BYTES:
+        note_limit("JavaScript alias analysis skipped the root tsconfig.json because it exceeds the byte limit")
         return None
     try:
         config = json.loads(_without_comments(data.decode("utf-8-sig")))
@@ -112,6 +117,8 @@ def tsconfig_paths(data: bytes | None) -> TsconfigPaths | None:
         return None
     exact: dict[str, str] = {}
     wildcards: list[tuple[str, str, str]] = []
+    if len(paths) > MAX_PATTERNS:
+        note_limit("JavaScript alias analysis stopped reading tsconfig.json path mappings at its pattern limit")
     for pattern, targets in list(paths.items())[:MAX_PATTERNS]:
         if not isinstance(targets, list) or not targets or not isinstance(targets[0], str):
             continue

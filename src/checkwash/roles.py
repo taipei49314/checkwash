@@ -6,7 +6,8 @@ import re
 import tomllib
 from collections import Counter
 
-from checkwash.change import SHEBANG_PREFIX_BYTES, FileChange
+from checkwash.analysis_limits import note_limit
+from checkwash.change import SHEBANG_PREFIX_BYTES, FileChange, SourceOverLimit
 from checkwash.config import Config
 
 
@@ -631,11 +632,17 @@ def _one_hop_runners(
         nonlocal reads
         if ref in after_by_path:
             return after_by_path[ref]
-        if head_reader is None or reads >= _MAX_ONE_HOP_READS:
+        if head_reader is None:
+            return None
+        if reads >= _MAX_ONE_HOP_READS:
+            note_limit("runner role analysis skipped a referenced script after reaching its head-read limit")
             return None
         reads += 1
         try:
             return head_reader(ref)
+        except SourceOverLimit:
+            note_limit("runner role analysis could not read a referenced script because it exceeds the source byte limit")
+            return None
         except Exception:  # pragma: no cover - a missing path is not an error
             return None
 

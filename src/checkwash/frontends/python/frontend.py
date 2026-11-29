@@ -263,6 +263,8 @@ class ParsedFile:
     # inventory from reading them as calls the scan does not represent.
     unreachable_assertion_spans: tuple[tuple[int, int], ...] = ()
     unreachable_unjudged_assertion_spans: tuple[tuple[int, int], ...] = ()
+    # Diagnostic evidence from the ordinary parse, outside the IR.
+    has_requested_table_fixture: bool = field(default=False, compare=False, repr=False)
 
 
 # One parse's walks of a subtree (#344). A unit's tree is walked by several

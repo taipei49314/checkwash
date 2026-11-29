@@ -16,6 +16,7 @@ from .neutralizing_aliases import _assertion
 from .oracle_purity import primitive_literal_result, pure_imported_calls
 from .snapshot_context import inert_test_execution_context
 from .table_oracles import _args, _bounded_tree, _context_snapshots, _pytest_unshadowed
+from checkwash.analysis_limits import note_limit
 from checkwash.ir.astutil import stable_dump
 
 
@@ -50,7 +51,10 @@ def _module(source, *, after):
         exception = alias.targets[0].id
         names += [framework, exception]
         functions = body[3:]
-    if not 1 <= len(functions) <= 64:
+    if not functions:
+        return None
+    if len(functions) > 64:
+        note_limit("Python exception alias analysis skipped a module with too many top-level statements to check as test functions")
         return None
     identities, calls, contexts = [], [], []
     for function in functions:

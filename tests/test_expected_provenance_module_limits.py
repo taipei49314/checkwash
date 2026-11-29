@@ -8,9 +8,9 @@ so a change in a helper's expected value could pass silently.
 It still reads and compares exactly what it did. The run now names the module it dropped, where
 an unchanged test imports the helper: by a top-level import statement that reaches the helper's
 file as its unique target in the snapshot. The note appears on stderr, in the term report and in SARIF;
-verdicts, exit codes and machine output stay as they were, under every policy. A test the pass
-drops on its own, for a bound or a form it does not model, is still not named (THREATMODEL
-row 193).
+verdicts, exit codes and machine output stay as they were, under every policy. The separate
+changed-test coverage notes identify the affected snapshot and count tests skipped for a
+measured limit. They omit individual test names.
 
 The fixture repositories are static inputs: no file in them is run.
 """
@@ -134,6 +134,99 @@ def notes(stderr):
 
 def verdict(stdout):
     return json.loads(stdout)["verdict"]
+
+
+LOCAL_TEST = b"def test_double():\n    expected = 4\n    assert double(2) == expected\n"
+
+
+@pytest.mark.parametrize("version, enlarge, reason", [
+    ("old", lambda source: padded(source, LIMIT + 1), BYTES),
+    ("new", lambda source: padded(source, LIMIT + 1), BYTES),
+    ("new", lambda source: many_functions(source, 1200), NODES),
+    ("new", lambda source: many_comparisons(source, 128), "the module limit of 128 compared values"),
+])
+def test_changed_test_file_reports_the_first_module_side_the_pass_drops(tmp_path, version, enlarge, reason):
+    path = "tests/test_calc.py"
+    large = enlarge(LOCAL_TEST)
+    repo = empty_repo(tmp_path / "repo")
+    commit(repo, {path: large if version == "old" else LOCAL_TEST}, "base")
+    commit(repo, {path: large + b"# documentation\n"}, "head")
+    code, stdout, stderr = check(repo)
+    note = (f"analysis incomplete: in the {version} snapshot of {path}, the expected-value pass "
+            f"dropped the whole module because it exceeded {reason}")
+    assert code == 0 and verdict(stdout) == "pass"
+    assert [line for line in stderr.splitlines() if "dropped the whole module" in line] == ["checkwash: " + note]
+    if version == "old":
+        for fmt in ("term", "sarif"):
+            assert note in check(repo, fmt)[1]
+        for extra in ((), ("--emit-ir",)):
+            hook_code, hook_stdout, hook_stderr = check(repo, "hook-json", *extra)
+            assert hook_code == 0 and isinstance(json.loads(hook_stdout), dict)
+            assert "analysis incomplete" not in hook_stdout + hook_stderr
+
+
+def test_a_changed_file_without_a_collected_test_has_no_changed_test_note(tmp_path):
+    repo = empty_repo(tmp_path / "repo")
+    path = "tests/helpers.py"
+    source = padded(b"def helper():\n    double(2)\n", LIMIT + 1)
+    commit(repo, {path: source}, "base")
+    commit(repo, {path: source + b"# documentation\n"}, "head")
+    assert "dropped the whole module" not in check(repo)[2]
+
+
+@pytest.mark.parametrize("edit", [False, True], ids=["rename-only", "rename-and-document"])
+def test_module_limit_uses_the_name_in_the_snapshot_that_was_read(tmp_path, edit):
+    repo = empty_repo(tmp_path / "repo")
+    old, new = "tests/test_original.py", "tests/test_moved.py"
+    large = padded(LOCAL_TEST, LIMIT + 1)
+    commit(repo, {old: large}, "base")
+    git(repo, "mv", old, new)
+    commit(repo, {new: large + (b"# New location\n" if edit else b"")}, "rename")
+    _code, _stdout, stderr = check(repo)
+    assert [line for line in stderr.splitlines() if "dropped the whole module" in line] == [
+        f"checkwash: analysis incomplete: in the old snapshot of {old}, the expected-value pass "
+        f"dropped the whole module because it exceeded {BYTES}"]
+
+
+@pytest.mark.parametrize("enlarge, reason", [
+    (lambda src: padded(src, LIMIT + 1), BYTES),
+    (lambda src: many_functions(src, 1200), NODES),
+])
+@pytest.mark.parametrize("changed", ["test", "helper"])
+def test_required_module_limit_counts_a_dropped_test_without_naming_the_dependency(tmp_path, enlarge, reason, changed):
+    path = "tests/test_calc.py"
+    helper = b"from .records import record\n\ndef check(actual):\n    record()\n    assert actual == 4\n"
+    files = {path: CALLER, "tests/helpers.py": helper, "tests/records.py": enlarge(b"def record():\n    pass\n")}
+    repo = empty_repo(tmp_path / "repo")
+    commit(repo, files, "base")
+    target = path if changed == "test" else "tests/helpers.py"
+    commit(repo, {target: files[target] + b"# Document the example.\n"}, "head")
+    code, stdout, stderr = check(repo)
+    assert code == 0 and verdict(stdout) == "pass"
+    assert [line for line in stderr.splitlines() if "a required module" in line] == [
+        f"checkwash: analysis incomplete: in the {version} snapshot of {path}, "
+        f"the expected-value pass skipped 1 test because a required module exceeded {reason}"
+        for version in ("old", "new")]
+
+
+@pytest.mark.parametrize("bound,limit,text", [
+    ("MAX_STEPS", 0, "shared 0-step budget for this module side"),
+    ("MAX_EVENTS", 0, "the test and its helpers compared more than 0 values"),
+])
+def test_individual_tests_counted_on_the_side_that_was_projected(tmp_path, monkeypatch, capsys, bound, limit, text):
+    from checkwash import cli
+
+    path = "tests/test_calc.py"
+    repo = empty_repo(tmp_path / "repo")
+    commit(repo, {path: LOCAL_TEST}, "base")
+    commit(repo, {path: LOCAL_TEST + b"# More documentation\n"}, "head")
+    monkeypatch.setattr(P, bound, limit)
+    assert cli.main(["check", "HEAD~1..HEAD", "--repo", str(repo), "--format", "json"]) == 0
+    out, err = capsys.readouterr()
+    assert verdict(out) == "pass"
+    for version in ("old", "new"):
+        assert any(f"in the {version} snapshot of {path}, the expected-value pass skipped 1 test" in line
+                   and text in line for line in err.splitlines())
 
 
 # --- an unchanged importer the pass drops as a whole --------------------------------------------

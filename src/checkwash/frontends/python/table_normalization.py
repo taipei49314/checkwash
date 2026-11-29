@@ -14,6 +14,7 @@ import copy
 from collections import Counter
 from dataclasses import dataclass
 
+from checkwash.analysis_limits import note_limit
 from checkwash.frontends.python.frontend import _Offsets, normalize_source
 from checkwash.frontends.python.snapshot_context import inert_test_execution_context
 from checkwash.frontends.python.table_oracles import (
@@ -100,10 +101,12 @@ def _comparison(assertion, original, unit, offsets, imports, *, after):
 
 def _module(source, *, after):
     if len(source) > MAX_SOURCE_BYTES:
+        note_limit("table normalization skipped a Python module over its source byte limit")
         raise _Unsupported
     text = normalize_source(source)
     tree, offsets = ast.parse(text), _Offsets(text)
     if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
+        note_limit("table normalization skipped a Python module over its syntax node limit")
         raise _Unsupported
     occupied, imports, functions, helpers = set(), {}, [], {}
     pytest = False
@@ -199,6 +202,7 @@ def _module(source, *, after):
                 result.append(_comparison(assertion, body[0], function.name, offsets, imports, after=True))
             table_seen = True
         if len(result) > MAX_CASES:
+            note_limit("table normalization stopped collecting comparisons at its per-module limit")
             raise _Unsupported
     if after and not table_seen:
         raise _Unsupported

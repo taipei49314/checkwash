@@ -10,6 +10,7 @@ import ast
 import copy
 import math
 
+from checkwash.analysis_limits import note_limit
 from checkwash.frontends.python.expected_constants import folded_expected
 from checkwash.frontends.python.frontend import _Offsets, normalize_source
 from checkwash.frontends.python.oracle_purity import pure_imported_calls
@@ -50,10 +51,16 @@ def _numeric(node, names):
 
 
 def _tree(source):
-    if not isinstance(source, bytes) or len(source) > 65_536:
+    if not isinstance(source, bytes):
+        return None
+    if len(source) > 65_536:
+        note_limit("the fixture module parser skipped a module over its source byte limit")
         return None
     tree = ast.parse(normalize_source(source))
-    return tree if sum(1 for _ in ast.walk(tree)) <= 4096 else None
+    if sum(1 for _ in ast.walk(tree)) > 4096:
+        note_limit("the fixture module parser skipped a module over its syntax node limit")
+        return None
+    return tree
 
 
 def _module(source, after, *, fixture_factory=False):

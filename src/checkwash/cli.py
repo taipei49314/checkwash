@@ -42,6 +42,7 @@ import checkwash.config as _config_mod
 import checkwash.gitio as _gitio_pkg
 import checkwash.gitio.git as _git_mod
 from checkwash import __version__
+from checkwash.analysis_limits import collect_limits
 from checkwash.allowlist import AllowEntry, MAX_EXPIRY_DAYS, active_fingerprints, fingerprint_diagnostics, fingerprint_issue, load_allowlist, namespace_diagnostics
 from checkwash.change import EngineError, SourceOverLimit, UnreadSide
 from checkwash.config import CONFIG_DIRS, DEFAULT_CONFIG_DIR, SEVERITY_ORDER, load_config, read_base_config_file, resolve_config_file
@@ -489,29 +490,30 @@ def _analyse(args: argparse.Namespace, changes, config_side: str, *, base_label:
         worktree_modes = root_snapshot.config_modes if isinstance(root_snapshot, WorkingTreeSnapshot) else None
         report_context.gap_snapshots = (ImportSnapshot(gap_base.list_paths),
                                         ImportSnapshot(root_snapshot.list_paths, worktree_modes))
-    ir, findings, verdict = analyze(
-        changes,
-        config,
-        contract,
-        allow_entries,
-        _today(),
-        base_label=base_label,
-        head_label=head_label,
-        known_modules=known_modules,
-        self_modules=self_modules,
-        base_module_exists=base_snapshot.has_python_module if found_manifest and base_snapshot is not None else None,
-        head_reader=head_reader,
-        head_searcher=head_searcher,
-        report_context=report_context,
-        root_reader=root_snapshot.read,
-        root_searcher=root_snapshot.search,
-        root_path_lister=root_snapshot.list_paths,
-        root_batch_reader=root_snapshot.read_many,
-        pytest_configs=pytest_configs,
-        policy_base=PolicyBase(config_path, config_data, allow_path, allow_data),
-        # A committed range's link view, for the runtime-provider pass (#551); the working tree has none.
-        root_links=link_view_of(root_snapshot, base_snapshot),
-    )
+    with collect_limits(report_context.analysis_gaps if gap_base is not None else None):
+        ir, findings, verdict = analyze(
+            changes,
+            config,
+            contract,
+            allow_entries,
+            _today(),
+            base_label=base_label,
+            head_label=head_label,
+            known_modules=known_modules,
+            self_modules=self_modules,
+            base_module_exists=base_snapshot.has_python_module if found_manifest and base_snapshot is not None else None,
+            head_reader=head_reader,
+            head_searcher=head_searcher,
+            report_context=report_context,
+            root_reader=root_snapshot.read,
+            root_searcher=root_snapshot.search,
+            root_path_lister=root_snapshot.list_paths,
+            root_batch_reader=root_snapshot.read_many,
+            pytest_configs=pytest_configs,
+            policy_base=PolicyBase(config_path, config_data, allow_path, allow_data),
+            # A committed range's link view, for the runtime-provider pass (#551); the working tree has none.
+            root_links=link_view_of(root_snapshot, base_snapshot),
+        )
     return _Run(ir, findings, verdict, config, diagnostics, report_context, changes)
 
 
@@ -768,11 +770,11 @@ def _cmd_check(args: argparse.Namespace) -> int:
         write_text(f"checkwash: {gap}\n", sys.stderr)
     # What a pass did not read for its own limits (D-218): notes only, as B6's below.
     for gap in report_context.analysis_gaps:
-        write_text(f"checkwash: {gap}\n", sys.stderr)
-    if report_context.unanalysed_test_files:
+        _advise(f"checkwash: {gap}\n")
+    if args.format != "hook-json" and report_context.unanalysed_test_files:
         from checkwash.unanalysed_test_files import unanalysed_test_note
 
-        write_text(f"checkwash: {unanalysed_test_note(report_context.unanalysed_test_files)}\n", sys.stderr)
+        _advise(f"checkwash: {unanalysed_test_note(report_context.unanalysed_test_files)}\n")
     if args.coverage_report:
         if args.coverage_report == "-":
             write_text("error: --coverage-report requires a file path, not stdout\n", sys.stderr)

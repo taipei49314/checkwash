@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 
+from checkwash.analysis_limits import note_limit
 from checkwash.ir.astutil import stable_dump
 
 
@@ -114,6 +115,7 @@ def _first_calls(trees, path, context, deny, search):
         for index, (old_statement, new_statement) in enumerate(zip(before.body, after.body)):
             rows += 1
             if rows > 128:
+                note_limit("parameterized subject replacement analysis stopped at its comparison row limit")
                 return None
             old = _comparison(old_statement)
             call = new_statement.value if isinstance(new_statement, ast.Expr) else None

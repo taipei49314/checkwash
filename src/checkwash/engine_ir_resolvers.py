@@ -7,6 +7,7 @@ import sys
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
+from checkwash.analysis_limits import note_limit
 from checkwash.change import EngineError, FileChange
 from checkwash.config import Config
 from checkwash.frontends.python.frontend import ParsedFile, parse_conftest_level
@@ -265,7 +266,8 @@ class CrossfileOracleResolver:
             self.oracle_head_reads[0] += 1
             data = reader(opath)
         else:
-            data = None
+            if reader is not None:
+                note_limit("cross-file oracle analysis skipped a candidate module after reaching its head-read limit")
             # Exhausting the read budget is unknown, not an absent sibling.
             self.oracle_memo[key] = None
             return None

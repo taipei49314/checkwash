@@ -2240,6 +2240,41 @@ The diagnostic can also omit an import its scan or snapshot cannot
 confirm. A changed test file's own tests and a call from a changed test
 to an unchanged over-limit helper are covered by row 192.
 
+**Analysis limits observed during a check (D-219).** When the Python
+expected-value pass compares an eligible changed test module, it can report
+which version it dropped at a module limit. Both source versions must be
+available, the file must have parsed as a test, and the side being reported
+must contain a test function in the IR. The pass attempts the old side first.
+If that side stops the module comparison, the report covers only that side.
+For a renamed test the old snapshot uses the old path.
+
+The pass can also report how many individual test functions it skipped for
+a measured reason on one module side. Reasons include a required module
+over its byte or node limit, a test over the comparison limit, a projection
+over its depth, expression-size or loop-size limit, or a shared step or read
+budget that stopped work on the test. The count groups distinct test names
+in the IR by file, side and reason once projection of that side returns.
+For an unchanged importer, this count requires the same snapshot confirmation
+as a D-218 importer note. A note about a changed test can refer to a required
+module without identifying a helper or asserting an import.
+
+Other analyses report selected limits on Python oracle and replacement
+checks, JavaScript and TypeScript imports and aliases, CI configuration,
+runner scripts and cross-file reads. Each message describes the work that
+stopped or the fallback used. For example, a provider comparison can use a
+byte digest when a module exceeds its syntax parsing byte limit. The primary
+analysis of the range or working-tree diff collects each distinct fixed
+message once and emits these messages in sorted order. Counts of affected
+files or tests cannot be inferred from the number of fixed messages.
+
+These notes use the D-218 report channels. They appear on stderr and in
+terminal and SARIF reports. Both forms of `--format hook-json`, with and
+without `--emit-ir`, omit them. The JSON findings document, emitted IR,
+hook answers, verdict and exit code retain their existing semantics under
+every `on_engine_error` policy. Session-commit analysis and the PreToolUse
+hook do not collect these notes. Unsupported constructs and limits that
+yield no measured reason can still leave work unreported.
+
 **Test-shaped files left unparsed (B6, 0.13).** In a `check` run with a
 report context, any changed, added, deleted or renamed Python or JS/TS file
 outside `conftest`, `guardrail`, `ci`, `snapshot` and `lockfile` roles,

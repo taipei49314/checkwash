@@ -58,6 +58,13 @@ run (the [v0.9.0 notes](#v080-to-v090) list the exceptions).
   It appears on stderr except under `--format hook-json`, and in term and
   SARIF reports. Exit codes and JSON stdout retain their existing behavior.
   [D-218](../DECISIONS.md)
+  A changed test module can also produce a note naming the snapshot side
+  where its expected-value comparison stopped, or counting tests skipped
+  on that side for the same reason. Other passes can add a fixed note
+  describing a limit or fallback, once per distinct message in the primary
+  analysis. These notes use the same channels as D-218. B6 also omits its
+  stderr note under `--format hook-json`, including with `--emit-ir`.
+  [SPEC §9](../SPEC.md)
   An expired exemption is
   dropped without a message; `checkwash doctor` counts it.
 - Configuration and exemptions are read from the base side of the range, so a

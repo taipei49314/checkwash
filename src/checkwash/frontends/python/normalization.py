@@ -15,8 +15,9 @@ from pathlib import PurePosixPath
 
 from checkwash.ir.astutil import argument_wraps
 from checkwash.ir.model import judged_as_test
-from checkwash.change import EngineError
-from checkwash.frontends.python.snapshot_context import inert_test_execution_context
+from checkwash.analysis_limits import note_limit
+from checkwash.change import EngineError, SearchHitLimit
+from checkwash.frontends.python.snapshot_context import INVENTORY_LIMIT_NOTE, inert_test_execution_context
 
 _METHODS = frozenset({"strip", "lstrip", "rstrip", "lower", "upper", "casefold"})
 _MAX_READS = 64
@@ -28,13 +29,17 @@ class _Unproved(Exception):
 
 
 def _tree(source):
-    if source is None or len(source) > _MAX_SOURCE:
+    if source is None:
+        raise _Unproved
+    if len(source) > _MAX_SOURCE:
+        note_limit("the normalization module parser skipped a module over its source byte limit")
         raise _Unproved
     try:
         tree = ast.parse(source.decode("utf-8-sig"))
     except (UnicodeError, SyntaxError, ValueError, RecursionError, MemoryError):
         raise _Unproved from None
     if sum(1 for _ in ast.walk(tree)) > 4096:
+        note_limit("the normalization module parser skipped a module over its syntax node limit")
         raise _Unproved
     return tree
 
@@ -242,6 +247,9 @@ def mark_normalization_equivalence(ir, raw_by_path, root_reader, root_searcher=N
         if not inventory:
             try:
                 paths = root_searcher(needles) if root_searcher is not None else None
+            except SearchHitLimit:
+                note_limit(INVENTORY_LIMIT_NOTE)
+                paths = None
             except (EngineError, OSError, ValueError, TypeError):
                 paths = None
             inventory.append(paths)

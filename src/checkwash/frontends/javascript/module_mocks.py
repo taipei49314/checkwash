@@ -457,11 +457,7 @@ class _Side:
             if (token != "import" or not self.code[start] or bindings.scope_at[index] != 0
                     or bindings.token(index + 1) in {"(", ".", "type"}):
                 continue
-            end = index + 1
-            while end < len(bindings.tokens) and bindings.token(end) not in {"from", ";"}:
-                if bindings.tokens[end][1] - start > 1000:
-                    break
-                end += 1
+            end = bindings.import_source_index(index)
             specifier = bindings.token(end + 1)
             if bindings.token(end) != "from" or specifier[:1] not in {"'", '"'}:
                 continue

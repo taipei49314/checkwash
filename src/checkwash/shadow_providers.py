@@ -6,6 +6,7 @@ import ast
 import hashlib
 from typing import Callable, Iterable, Mapping, Sequence
 
+from checkwash.analysis_limits import note_limit
 from checkwash.change import EngineError, FileChange
 from checkwash.ir.astutil import stable_dump
 from checkwash.opaque import opaque_error
@@ -266,6 +267,7 @@ def _source_key(data: bytes | None) -> tuple[str, str] | None:
         return None
     limit = _live_shadow_attr("_MAX_SOURCE_KEY_PARSE_BYTES", _MAX_SOURCE_KEY_PARSE_BYTES)
     if len(data) > limit:
+        note_limit("provider comparison used a byte digest for a module over its syntax parsing byte limit")
         return _bytes_source_key(data)
     try:
         # Python's bytes parser honors an encoding cookie. Lossy UTF-8

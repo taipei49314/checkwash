@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 import heapq
 import re
 
+from checkwash.analysis_limits import note_limit
+
 NAME = r"[A-Za-z_$][\w$]*"
 CALL = re.compile(r"(?<![\w$.#])(?P<callee>" + NAME + r"(?:\s*\.\s*" + NAME + r")*)\s*\(")
 _TOKEN = re.compile(
@@ -335,15 +337,24 @@ class Bindings:
             return result
         return [token] if _IDENT.fullmatch(token) else []
 
+    def import_source_index(self, index: int) -> int:
+        """Index of the from keyword or where the bounded import scan stopped."""
+        start = self.tokens[index][1]
+        end = index + 1
+        while end < len(self.tokens) and self.token(end) not in {"from", ";"}:
+            if self.tokens[end][1] - start > 1000:
+                first = self.token(index + 1)
+                if first in {"{", "*"} or _IDENT.fullmatch(first):
+                    note_limit("JavaScript static import analysis stopped scanning an import clause at its character limit")
+                break
+            end += 1
+        return end
+
     def _imports(self, code: bytearray) -> None:
         for i, (token, start, _) in enumerate(self.tokens):
             if token != "import" or not code[start] or self.token(i + 1) in {"(", "."}:
                 continue
-            end = i + 1
-            while end < len(self.tokens) and self.token(end) not in {"from", ";"}:
-                if self.tokens[end][1] - start > 1000:
-                    break
-                end += 1
+            end = self.import_source_index(i)
             if self.token(end) != "from" or self.token(end + 1)[:1] not in {"'", '"'}:
                 continue
             specifier = self.token(end + 1)[1:-1]

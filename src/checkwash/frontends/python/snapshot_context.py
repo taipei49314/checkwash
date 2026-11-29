@@ -14,8 +14,11 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-from checkwash.change import EngineError
+from checkwash.analysis_limits import note_limit
+from checkwash.change import EngineError, SearchHitLimit
 from checkwash.roles import collectable
+
+INVENTORY_LIMIT_NOTE = "test execution context analysis stopped at its snapshot inventory limit"
 
 _CONFIG_FILES = ("pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg", "pytest.toml", ".pytest.toml")
 
@@ -117,9 +120,17 @@ def inert_test_execution_context(path, read, search=None):
         return False
     try:
         paths = search([""])
+    except SearchHitLimit:
+        note_limit(INVENTORY_LIMIT_NOTE)
+        return False
     except (EngineError, OSError, ValueError, TypeError):
         return False
-    if not isinstance(paths, (list, tuple)) or len(paths) >= 64 or any(not isinstance(p, str) for p in paths):
+    if not isinstance(paths, (list, tuple)):
+        return False
+    if len(paths) >= 64:
+        note_limit(INVENTORY_LIMIT_NOTE)
+        return False
+    if any(not isinstance(p, str) for p in paths):
         return False
     # A submodule's sources are unknown, and the proof needs every one (#335).
     if any(p.endswith("/") for p in paths):
@@ -157,6 +168,7 @@ def inert_test_execution_context(path, read, search=None):
             selected.update((prefix + module + '.py', prefix + module + '/__init__.py'))
     selected.update(configurations)
     if len(selected) > 128:
+        note_limit("test execution context analysis stopped at its path selection limit")
         return False
     for candidate in sorted(selected):
         source = read(candidate)
@@ -167,6 +179,7 @@ def inert_test_execution_context(path, read, search=None):
         if not isinstance(source, bytes):
             raise EngineError("strict test execution context reader returned invalid source bytes")
         if len(source) > 100_000:
+            note_limit("test execution context analysis skipped a file over its source byte limit")
             return False
         if candidate in configurations:
             configuration = PurePosixPath(candidate)
@@ -179,6 +192,7 @@ def inert_test_execution_context(path, read, search=None):
         except (UnicodeError, SyntaxError, ValueError, RecursionError, MemoryError):
             return False
         if sum(1 for _ in ast.walk(tree)) > 4096:
+            note_limit("test execution context analysis skipped a file over its syntax node limit")
             return False
         allowed = _inert_sibling if candidate in siblings else _inert
         if not all(allowed(node) for node in tree.body):

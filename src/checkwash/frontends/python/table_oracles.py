@@ -27,6 +27,7 @@ threshold, assertion strength, detector severity, or exemption policy.
 from __future__ import annotations
 
 import ast
+from checkwash.analysis_limits import note_limit
 from checkwash.frontends.python.boolean_comparison_pairs import pair_boolean_comparisons, primitive_boolean_result
 import copy
 import hashlib
@@ -843,8 +844,8 @@ def _test(node, fixtures, tables, imports, helpers, table_helpers, constants, us
     )
 
 
-def _module(source, *, baseline):
-    parsed = parse_and_validate_module_ast(source, _SELF)
+def _module(source, *, baseline, report_limit=note_limit):
+    parsed = parse_and_validate_module_ast(source, _SELF, report_limit)
     if parsed is None:
         return None
     lowered = lower_module_carriers(parsed[0], parsed[1], source, _SELF)
@@ -984,13 +985,19 @@ def _pair_approximate_identity(old, new):
 def _bounded_tree(source):
     if source is None:
         return ast.Module(body=[], type_ignores=[])
-    if not isinstance(source, bytes) or len(source) > MAX_SOURCE_BYTES:
+    if not isinstance(source, bytes):
+        return None
+    if len(source) > MAX_SOURCE_BYTES:
+        note_limit("a Python syntax tree was skipped at the source byte limit for supplemental analysis")
         return None
     try:
         tree = ast.parse(normalize_source(source))
     except (SyntaxError, ValueError, TypeError, MemoryError, RecursionError):
         return None
-    return tree if sum(1 for _ in ast.walk(tree)) <= MAX_AST_NODES else None
+    if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
+        note_limit("a Python syntax tree was skipped at the syntax node limit for supplemental analysis")
+        return None
+    return tree
 
 
 def _inert_module(tree):
