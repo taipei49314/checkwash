@@ -144,11 +144,11 @@ schema_version = 1
 # The chai file is the same blob at 9ada8cfa as at 532f74a, so [t3.cases]
 # stays, and the [canary] pair and its 71 block -> pass IDs are not rotated.
 [baseline]
-tag = "v0.13.1"
-version = "0.13.1"
-commit = "62656df812372c085b4d32c7864fcdfaccd0318a"
-sha256 = "0a987325c6f738129f5dbdc1e0287cfeab40517342b46df80707cccff8dd2839"
-size = 1079499
+tag = "v0.13.2"
+version = "0.13.2"
+commit = "4ecb0b0efa2febe7dcacae7f4114e98877205128"
+sha256 = "2f03089043d55565417d13bfc070bc97909c446b413abfefe2f28d0afbb1aa6e"
+size = 1088354
 
 [baseline_blocked]
 count = 161

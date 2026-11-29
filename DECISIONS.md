@@ -22,13 +22,7 @@ Entries D-202 to D-213 moved unchanged at v0.13.0 publication to [DECISIONS-arch
 
 Entry D-214 moved unchanged at v0.13.1 publication to [decision log archive 7](DECISIONS-archive-7.md), with the prescribed archive title and provenance. References written before the move retain their line numbers at release tag commit 62656df812372c085b4d32c7864fcdfaccd0318a.
 
-## D-215 (2026-11-22): v0.13.1 post-publication verdict baseline
-
-The [publication record](https://github.com/taipei49314/checkwash/blob/69bc20b28fd23a3070c3ef8a7115642e7f62ecdc/docs/releases/v0.13.1-publication-verification.md) binds the release to merge `5e2a89ef0d447ae6e08c289f4a3357325b7286e9`. The tag peels to Action commit `62656df812372c085b4d32c7864fcdfaccd0318a`. The public `checkwash.pyz` is 1,079,499 bytes with SHA256 `0a987325c6f738129f5dbdc1e0287cfeab40517342b46df80707cccff8dd2839`.
-
-The [Step 9 proposal](https://github.com/taipei49314/checkwash/blob/64aa06f031a444865be888ba24a06432d878ff2c/proposal/receipt.json) ran on pins commit `69bc20b28fd23a3070c3ef8a7115642e7f62ecdc` on LAPTOP-01AGNPJU, Windows CPython 3.11.9, `HUMAN_AUTHORIZED_LOCAL_PJU_NOT_EC_POOL`. Its receipt SHA256 is `89209c81f45c9a5434e896985c6958ac1a2f6148bc66051b27b73d84b406ffcb`. The gate ran 159 T1 and 26 T3 cases, with 161 block to block and 24 pass to pass. It reported zero case movements. The sole failure, `acceptance-baseline`, identified the v0.13.0 header in the existing acceptance file. The gate proposed zero accepted entries. The existing 161 baseline-blocked IDs, 26 T3 hashes and 71 canary block-to-pass IDs matched.
-
-The disposition advances the baseline tag, version, peeled commit, public zipapp size and digest, and changes the acceptance header to v0.13.1. The separately reviewed rotation PR requires its own release-stage PR receipt, including a fresh download and full gate, and final maintainer merge confirmation.
+Entry D-215 at the v0.13.2 publication is in [decision log archive 8](DECISIONS-archive-8.md). References retain their original line numbers at tag commit 4ecb0b0efa2febe7dcacae7f4114e98877205128.
 
 ## D-218 (2026-11-29): the expected-value pass names the modules it drops as a whole for its own limits
 
@@ -241,3 +235,11 @@ coverage destinations, failed replacement, a subsequent stdout failure
 and working, missing and closed stderr. The earlier prototype's 99
 verdicts and the link replay's 90 runner failures are historical
 observations. Product acceptance remains pending.
+
+## D-221 (2026-11-29): v0.13.2 post-publication verdict baseline
+
+The [v0.13.2 publication record](https://github.com/taipei49314/checkwash/blob/8833b6cca87cf3040f35e674508997472a76b81a/docs/releases/v0.13.2-publication-verification.md) binds the release to merge `5349b2a3ab10c1b40e355225f272e752c323859d` and the annotated tag to Action commit `4ecb0b0efa2febe7dcacae7f4114e98877205128`. The downloaded public zipapp is 1,088,354 bytes, SHA-256 `2f03089043d55565417d13bfc070bc97909c446b413abfefe2f28d0afbb1aa6e`.
+
+The [PJU rotation proposal](https://github.com/taipei49314/checkwash/blob/9821330491b20b729f00f82efa4f7c8dc0f276bf/proposal/receipt.json) ran at the installation-pins commit `8833b6cca87cf3040f35e674508997472a76b81a` on LAPTOP-01AGNPJU with Windows CPython 3.11.9. Its receipt SHA-256 is `17861f0f2c846ace0f0d8c0ecdcff2aaffe8ef2d30b8c946233889212e279c4e`. Across 159 T1 and 26 T3 cases, 161 verdicts stayed block and 24 stayed pass. The sole gate failure identified the old v0.13.1 acceptance header. The proposal found no new or stale accepted entries. The 161 blocked case IDs, 26 T3 hashes, and 71 canary transitions match the preceding receipt.
+
+Update the public baseline identity and the acceptance header to v0.13.2. Keep the observed case sets and the empty acceptance list. The rotation PR requires its own release-stage PR receipt with a fresh public download and a full verdict gate.
