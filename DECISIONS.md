@@ -132,3 +132,28 @@ multiple helpers, bounded searches and shared reads, the block policy,
 term and SARIF rendering, JSON stdout, `hook-json` with and without
 `--emit-ir`, and the PreToolUse hook. The fifth draft also tested the scan
 on 28 spellings and timed four inputs of about 1 MB.
+
+## D-219 (2026-11-29): report observed analysis limits in ordinary check reports
+
+D-218 identifies whole modules the expected-value pass dropped while
+examining unchanged importers of changed helpers. A changed test's own
+comparison could also stop early. The report now distinguishes a whole
+module the pass dropped on the old or new side from individual tests whose
+projection stopped for a measured reason. The individual-test note counts
+the affected tests on that side for that reason. An unchanged importer's
+relationship to a changed helper still requires a unique target in both
+snapshots (SPEC §9).
+
+Other passes can contribute a fixed message when they reach a limit during
+ordinary `check` analysis. One message per distinct reason keeps repeated
+attempts from filling the report. It describes what the pass did, including
+a fallback when one exists. A note supplies no new finding and does not
+estimate how many findings the skipped work would have produced.
+
+The existing report context carries these notes to stderr, the terminal
+report and SARIF. JSON and IR consumers retain their existing output and
+exit behavior, including under the block policy. `--format hook-json` and the hooks
+keep their existing payloads. The B6 stderr path now honors the existing
+SPEC §9 exception for hook-json, including when it is combined with
+`--emit-ir`. THREATMODEL rows 192–193 retain the remaining expected-value
+coverage limits.
