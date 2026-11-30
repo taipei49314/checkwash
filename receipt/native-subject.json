@@ -1,0 +1,21 @@
+{
+  "base_sha": "90a2bac11e380becb6bfd583cb4e974b74b0d9c0",
+  "event": {
+    "created_at": "2026-11-30T15:43:09Z",
+    "name": "workflow_dispatch",
+    "payload_sha256": "fa67c388dab61abeae950be170e09927229eba21cfda738a8d6c786fd4c79135",
+    "run_attempt": 1,
+    "run_id": 46453541894,
+    "workflow_sha": "90a2bac11e380becb6bfd583cb4e974b74b0d9c0"
+  },
+  "head_sha": "b1daf63a76724e0ebbb07b675c727716470707bf",
+  "kind": "checkwash.pju-release-subject.v1",
+  "pr_number": 670,
+  "release_id": null,
+  "repository": "taipei49314/checkwash",
+  "schema_version": 1,
+  "source_tree": "a72fb6bcd423a82d2b9f5a556dda0c81621d05ed",
+  "stage": "pr",
+  "tag": null,
+  "tag_object": null
+}
