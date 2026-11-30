@@ -50,14 +50,14 @@ run (the [v0.9.0 notes](#v080-to-v090) list the exceptions).
   [D-212](../DECISIONS-archive-6.md)), and changed test-shaped files outside the Python
   and JS/TS test parse gates
   (`checkwash: analysis incomplete: <N> test-shaped file(s) not analysed: <paths>`).
-  From the next release, a D-218 note identifies a module the expected-value
+  Since 0.14.0, a D-218 note identifies a module the expected-value
   pass dropped at a module limit. It names an unchanged test's import of a
   changed helper only when the snapshot confirms a unique target. It can also
   report a limit or failure in the search for such imports. The note begins
   with `checkwash: analysis incomplete: the expected-value pass did not ...`.
   It appears on stderr except under `--format hook-json`, and in term and
   SARIF reports. Exit codes and JSON stdout retain their existing behavior.
-  [D-218](../DECISIONS.md)
+  [D-218](../DECISIONS-archive-9.md)
   A changed test module can also produce a note naming the snapshot side
   where its expected-value comparison stopped, or counting tests skipped
   on that side for the same reason. Other passes can add a fixed note
