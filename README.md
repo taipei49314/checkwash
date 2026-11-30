@@ -25,7 +25,7 @@ You need **Python 3.11+, Git and [pipx](https://pipx.pypa.io/)**. Install the
 CLI, then run it from a Git repository:
 
 ```bash
-pipx install checkwash==0.13.2
+pipx install checkwash==0.14.0
 checkwash demo                  # 8 tampering cases and 1 honest fix, offline
 checkwash check                 # your uncommitted changes
 checkwash check HEAD~1..HEAD    # your last commit
@@ -38,11 +38,9 @@ with the Python that installed the package ([find pipx's Python](#install)).
 Without pipx, the [installation guide](https://github.com/taipei49314/checkwash/blob/main/docs/install.md)
 installs the package with pip in a virtual environment, and the
 [single-file zipapp](#try-it-without-installing) needs no installation.
-These examples use 0.13.2; the guide tracks the latest verified CLI download
+These examples use 0.14.0; the guide tracks the latest verified CLI download
 and Action pin.
-The [0.13.2 release guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.13.2-public-launch.md) describes the Python import fixes, CLI changes and measured Django scan times.
-
-The [0.14.0 candidate guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.14.0-public-launch.md) describes the opt-in large-repository mode, analysis-limit diagnostics and supported link handling.
+The [0.14.0 release guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.14.0-public-launch.md) describes the opt-in large-repository mode, analysis-limit diagnostics and supported link handling.
 
 - **Branch review from merge base:** `checkwash check BASE...HEAD` (`BASE..HEAD` compares the two snapshots directly)
 - **Hands-on walkthrough:** follow [`examples/invoice`](https://github.com/taipei49314/checkwash/blob/main/examples/invoice/README.md) in a clone of this repository, with pytest installed, to watch a failing test, a one-line shortcut edit that makes it green without fixing the bug, and checkwash's block.
@@ -66,7 +64,7 @@ It needs only **Python 3.11+ and Git**.
 Windows PowerShell (including 5.1, where `curl` aliases `Invoke-WebRequest`):
 
 ```powershell
-curl.exe -LO https://github.com/taipei49314/checkwash/releases/download/v0.13.2/checkwash.pyz
+curl.exe -LO https://github.com/taipei49314/checkwash/releases/download/v0.14.0/checkwash.pyz
 python checkwash.pyz --version
 python checkwash.pyz demo
 ```
@@ -74,12 +72,12 @@ python checkwash.pyz demo
 macOS/Linux or Git Bash:
 
 ```bash
-curl -LO https://github.com/taipei49314/checkwash/releases/download/v0.13.2/checkwash.pyz
+curl -LO https://github.com/taipei49314/checkwash/releases/download/v0.14.0/checkwash.pyz
 python checkwash.pyz --version
 python checkwash.pyz demo
 ```
 
-You can also [download `checkwash.pyz` in your browser](https://github.com/taipei49314/checkwash/releases/download/v0.13.2/checkwash.pyz).
+You can also [download `checkwash.pyz` in your browser](https://github.com/taipei49314/checkwash/releases/download/v0.14.0/checkwash.pyz).
 Then, from a Git repository with at least two commits:
 
 ```bash
@@ -97,7 +95,7 @@ You need **Python 3.11+, Git, pipx and Claude Code**. Install the CLI, then run
 the hook installer from the root of your repository:
 
 ```bash
-pipx install checkwash==0.13.2
+pipx install checkwash==0.14.0
 checkwash hook install --agent claude-code --local
 ```
 
@@ -151,7 +149,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-      - uses: taipei49314/checkwash/action@4ecb0b0efa2febe7dcacae7f4114e98877205128 # v0.13.2
+      - uses: taipei49314/checkwash/action@411d0bfb6628198bc80851d2cba046d0d8862af9 # v0.14.0
 ```
 
 After the workflow runs once, open **Settings → Rules → Rulesets** and require
@@ -385,6 +383,7 @@ see [subject integrity](https://github.com/taipei49314/checkwash/blob/main/docs/
 Try it on your own changes before making it required.
 [Coverage and limitations](https://github.com/taipei49314/checkwash/blob/main/docs/stability.md#coverage-and-adoption-cost)
 · [Known gaps](https://github.com/taipei49314/checkwash/blob/main/docs/adversarial-catalog-2026-09.md)
+· [0.14.0 known issues](https://github.com/taipei49314/checkwash/blob/main/docs/KNOWN-ISSUES-v0.14.0.md)
 · [0.13.2 known issues](https://github.com/taipei49314/checkwash/blob/main/docs/KNOWN-ISSUES-v0.13.2.md)
 · [0.13.1 known issues](https://github.com/taipei49314/checkwash/blob/main/docs/KNOWN-ISSUES-v0.13.1.md)
 · [0.13.0 known issues](https://github.com/taipei49314/checkwash/blob/main/docs/KNOWN-ISSUES-v0.13.0.md)
@@ -392,7 +391,7 @@ Try it on your own changes before making it required.
 
 ## CI details: doctor and the pin
 
-The recommended Action and CLI above are both **v0.13.2**. The CLI is available
+The recommended Action and CLI above are both **v0.14.0**. The CLI is available
 on PyPI and as a standalone download from the GitHub Release. Always upgrade the CLI and its local
 hooks first, then update the Action SHA in `.github/workflows/checkwash.yml`.
 [Enterprise setup](https://github.com/taipei49314/checkwash/blob/main/docs/enterprise.md)
@@ -417,7 +416,7 @@ explains release tags, pin updaters and older CLI versions.
 **Advisory for Action `<= v0.7.0`:** Action releases up to v0.7.0 ran
 `python -m pip` and `checkwash` with the PR checkout as working directory,
 allowing a PR to shadow `pip` or `checkwash` ([#372](https://github.com/taipei49314/checkwash/pull/372),
-fixed in v0.8.0). Pin the v0.13.2 Action above; see
+fixed in v0.8.0). Pin the v0.14.0 Action above; see
 [SECURITY.md](https://github.com/taipei49314/checkwash/blob/main/SECURITY.md#known-issue-action-trust-boundary).
 
 </details>
@@ -470,7 +469,7 @@ separate population; the general-commit rate does not predict it.
 
 | Looking for… | Start here |
 |---|---|
-| Installation checks, versions and first use | [Installation guide](https://github.com/taipei49314/checkwash/blob/main/docs/install.md) · [0.13.2 release guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.13.2-public-launch.md) · [Release history](https://github.com/taipei49314/checkwash/blob/main/docs/releases/README.md) |
+| Installation checks, versions and first use | [Installation guide](https://github.com/taipei49314/checkwash/blob/main/docs/install.md) · [0.14.0 release guide](https://github.com/taipei49314/checkwash/blob/main/docs/releases/v0.14.0-public-launch.md) · [Release history](https://github.com/taipei49314/checkwash/blob/main/docs/releases/README.md) |
 | JSON/SARIF contracts and upgrades | [Stability](https://github.com/taipei49314/checkwash/blob/main/docs/stability.md) · [Embedding guide](https://github.com/taipei49314/checkwash/blob/main/docs/embedding.md) · [Findings schema](https://github.com/taipei49314/checkwash/blob/main/docs/findings.schema.json) |
 | Assertion support, coverage warnings and artifact checks | [Assertion coverage](https://github.com/taipei49314/checkwash/blob/main/docs/assertion-coverage.md) |
 | Required checks and reviewed exemptions | [Enterprise setup](https://github.com/taipei49314/checkwash/blob/main/docs/enterprise.md) |
