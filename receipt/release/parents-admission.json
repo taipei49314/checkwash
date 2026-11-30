@@ -1,0 +1,7 @@
+{
+  "release-event": {
+    "report": "parents/release-event.json",
+    "sha256": "efe841dcd9ca09bdf1447fb3c7e161fcf8f4ac1b07b36cc132c3ce8315f34765",
+    "check_run_id": 141487048849
+  }
+}

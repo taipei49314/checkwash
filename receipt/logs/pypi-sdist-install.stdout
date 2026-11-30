@@ -1,0 +1,15 @@
+Processing c:\users\nelson\appdata\local\codexscratch\014\v17i8kkrz\s\public-pypi\checkwash-0.14.0.tar.gz
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: checkwash
+  Building wheel for checkwash (pyproject.toml): started
+  Building wheel for checkwash (pyproject.toml): finished with status 'done'
+  Created wheel for checkwash: filename=checkwash-0.14.0-py3-none-any.whl size=1151543 sha256=cd3e6e43d005995dfaa69af02bb2aec3612e6ea4d43a512c3233a7f7273eb16d
+  Stored in directory: C:\Users\nelson\AppData\Local\CodexScratch\014\v17i8kkrz\s\pip-ephem-wheel-cache-p75ozqw9\wheels\1f\8c\cf\d6f10bec59321dc003e3988aa9a40a9a326515d56161d9401c
+Successfully built checkwash
+Installing collected packages: checkwash
+Successfully installed checkwash-0.14.0
