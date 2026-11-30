@@ -9,11 +9,11 @@ has the current install commands and Action pin, and the
 version, commit and download bytes behind them. A new publication record
 starts from the [publication record template](publication-record-template.md).
 
-## v0.14.0 candidate
+## v0.14.0
 
-The candidate adds opt-in limits for large-repository range checks, reports
+CheckWash 0.14.0 adds opt-in limits for large-repository range checks, reports
 where comparisons stop, and narrows when committed links prevent a verdict.
-[Candidate guide](v0.14.0-public-launch.md) · [Known limits](../KNOWN-ISSUES-v0.14.0.md)
+[Release guide](v0.14.0-public-launch.md) · [Publication record](v0.14.0-publication-verification.md) · [Known limits](../KNOWN-ISSUES-v0.14.0.md)
 
 ## v0.13.2
 

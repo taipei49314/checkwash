@@ -32,7 +32,7 @@ _ROUTE = importlib.util.module_from_spec(_ROUTE_SPEC)
 _ROUTE_SPEC.loader.exec_module(_ROUTE)
 HOST, PROVENANCE = _ROUTE.HOST, _ROUTE.PROVENANCE
 receipt_route = _ROUTE.receipt_route
-ACTION_SHA = "4ecb0b0efa2febe7dcacae7f4114e98877205128"
+ACTION_SHA = "411d0bfb6628198bc80851d2cba046d0d8862af9"
 CONTEXTS = ("checkwash", *(f"candidate assertion contract ({d})" for d in ("source", "wheel", "pyz")))
 CONTRACTS = ("tests/data/javascript_assertion_support.json", "tests/data/javascript_foundation_mutations.json")
 UTILITIES = ("tools/assertion_contract.py", "tools/qualify_assertions.py", "tools/release_inventory.py")

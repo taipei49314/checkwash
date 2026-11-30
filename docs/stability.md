@@ -1,11 +1,11 @@
 # What is stable, what is not, and how you will be told
 
-checkwash **is alpha**, including the 0.14.0 candidate. Its versioned interfaces and
+checkwash **is alpha**, including version 0.14.0. Its versioned interfaces and
 release checks support deliberate adoption, but its coverage, false-positive
 cost and adoption evidence do not meet a 1.0 claim. This page separates those
 contracts from the work still required. The
 [v0.8.0 public-launch brief](releases/v0.8.0-public-launch.md) records that historical
-release's evidence and limitations; it does not certify the current candidate.
+release's evidence and limitations. The [0.14.0 publication record](releases/v0.14.0-publication-verification.md) covers the current release.
 
 **v0.3.0 (2026-09-07):** five file-wide rules have content-bound v2
 fingerprints and retire their old path-only exemptions. This intentionally

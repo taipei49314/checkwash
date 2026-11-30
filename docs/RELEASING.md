@@ -1,11 +1,15 @@
 # Releasing
 
+## 0.14.0 publication and pin promotion
+
+The published CLI and advertised Action are version 0.14.0. Tag object `1f37f84bfecc9cd7dfdd27173b5099afc27f10e4` peels to A `411d0bfb6628198bc80851d2cba046d0d8862af9` and identifies release merge M `f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25`. [Publication evidence and platform scope](releases/v0.14.0-publication-verification.md) · [Installation guide](install.md)
+
 ## 0.14.0 release authorization and scope
 
 On 2026-11-29 (Asia/Taipei), Nelson authorized this release with
 “那不用了 這邊夠用 給你跑剩下的 發0.14.0”. Preparation starts from
 `354b4e0070aa2cd63042f36dc207f683bc0cbe09`, the merge of #665.
-The advertised public baseline is v0.13.2, Action commit
+The advertised public baseline at authorization was v0.13.2, Action commit
 `4ecb0b0efa2febe7dcacae7f4114e98877205128`.
 
 ### First candidate

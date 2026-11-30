@@ -8,16 +8,16 @@ targets can still prevent a verdict. A data link with a filename the entry
 scanner cannot read as a complete name can also be refused. In the fixed
 103-range feature qualification, 67 enabled runs ended without a verdict.
 The two newly completed ranges both benefited from the shared step budget.
-[Large-repository mode](../SPEC.md) · [Candidate guide](releases/v0.14.0-public-launch.md)
+[Large-repository mode](../SPEC.md) · [Release guide](releases/v0.14.0-public-launch.md)
 
 On macOS, a process-group probe or termination signal can return
-`EPERM` during cleanup. The corrected candidate continues checking for
+`EPERM` during cleanup. CheckWash 0.14.0 continues checking for
 the group's exit. If it cannot confirm exit and remove its scratch
 directory within 15 seconds, the run reports a cleanup failure with the
 scratch location and withholds the staged result. The first candidate
 reported failure at its first `EPERM` on all three hosted macOS Python
 versions.
-[Hosted failure record](RELEASING.md#macos-cleanup-correction)
+[First hosted failure](RELEASING.md#macos-cleanup-correction) · [Corrected hosted source](https://github.com/taipei49314/checkwash/actions/runs/46291298584/attempts/1)
 
 The Python expected-value pass reports a subset of comparisons that stop
 at known limits. Dynamic imports, ambiguous module names, unsupported

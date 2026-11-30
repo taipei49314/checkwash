@@ -1,20 +1,10 @@
 # STATE — read this first when taking over
 
-Updated: 2026-11-30 (0.14.0 release candidate, 0.13.2 verified for public installation).
+Updated: 2026-11-30 (0.14.0 verified for public installation).
 
-## CheckWash 0.14.0 candidate
+## CheckWash 0.14.0 published
 
-Nelson authorized a release from the merge of #665. The candidate adds
-opt-in large-repository range checks, reports more analysis limits and
-narrows when links affect range checks. The public installation guide
-continues to identify the verified 0.13.2 artifacts. The first candidate
-stopped at the pre-tag macOS source check on merge `904da1af`. Nelson
-authorized a local correction and requalification of large-repository
-process cleanup. The corrected source at `b0585c7e` matched the public
-engine's exit code on every one of the 3,600 fixed comparisons and passed
-all three known uvloop cases. Its native macOS checkpoint follows the
-corrected merge.
-[Corrected comparison](docs/RELEASING.md#corrected-candidate-comparison) · [Candidate guide](docs/releases/v0.14.0-public-launch.md) · [Release authorization](docs/RELEASING.md)
+The CLI, standalone download and GitHub Action are available for 0.14.0. Tag object `1f37f84bfecc9cd7dfdd27173b5099afc27f10e4` peels to Action commit `411d0bfb6628198bc80851d2cba046d0d8862af9`. The distributions were built from release merge `f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25`. [Installation guide](docs/install.md) · [Publication evidence](docs/releases/v0.14.0-publication-verification.md) · [Corrected comparison](docs/RELEASING.md#corrected-candidate-comparison)
 
 ## CheckWash 0.13.2 published
 
@@ -6206,8 +6196,8 @@ how the measurements moved; their original dates and values remain history.
 | authoritative number | value |
 |---|---|
 | version | v0.14.0 |
-| last published CLI | v0.13.2 |
-| last published CLI commit | 4ecb0b0efa2febe7dcacae7f4114e98877205128 |
+| last published CLI | v0.14.0 |
+| last published CLI commit | 411d0bfb6628198bc80851d2cba046d0d8862af9 |
 | detectors | 22 |
 | human-commit block rate | 46/1800 = 2.56% |
 | adjudicated false positive | 31/1800 = 1.72% |
