@@ -93,3 +93,6 @@ registered detectors. [Registry](../src/checkwash/detectors/__init__.py) ·
    change. Existing registry-wide fixture checks cover each detector across
    the corpus, without establishing each language pairing.
    [Fixture runner](../tests/test_cases_runner.py) · [Registry checks](../tests/test_detector_coverage.py)
+5. Record corpus class, repositories, immutable windows and any prior
+   exposure before measuring. Carry the registered engine identity and
+   class into published results. [Frontend corpus registration](../benchmarks/frontend-corpora.md)

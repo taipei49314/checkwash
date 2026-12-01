@@ -49,20 +49,14 @@ so its rule ID and severity fit the frozen model.
 
 ## Adding a language
 
-The IR (`SPEC.md`) is language-neutral by design. A new frontend that emits
-IR inherits every existing detector. Python was the first frontend and a
-JS/TS one with bounded coverage followed; both are in
-`src/checkwash/frontends/`. Until a language has a frontend, its tests are
-not analysed. In the development version after 0.14.0, changed paths that
-match the [language coverage](docs/language-coverage.md) table count
-toward one `analysis incomplete` note. Its scope is independent of
-the file's role and the project's actual test collection.
-A new frontend takes over the rows it reads. Adding a reporting row does
-not extend the two Go and RSpec path conventions that assign the test role.
-[Language coverage and roles](docs/language-coverage.md#roles)
-
-Document the evidence supplied by each frontend and cite a witness for each claimed
-rule in the [rule-by-language matrix and admission guide](docs/frontend-admission.md).
+The detector registry consumes a shared IR. Document the evidence supplied by
+each frontend and cite a witness for every claimed rule in the
+[rule-by-language matrix and admission guide](docs/frontend-admission.md).
+Python and JS/TS have test frontends. The [language coverage table](docs/language-coverage.md)
+counts candidate paths in other languages. Its advisory rows and the two
+role conventions for Go and RSpec have separate scopes. Register development
+corpora and any independent draw before the first engine run using the
+[corpus registration guide](benchmarks/frontend-corpora.md).
 
 For assertion syntax changes, update the independently reviewed API inventory,
 add weakening/removal and preserving controls, and qualify the actual CLI
