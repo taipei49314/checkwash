@@ -1347,8 +1347,8 @@ def _declaration(text: str, code: bytearray, bindings: Bindings,
         elif effect == "fails":
             markers.append(Marker(name="test.fails", text=source, span=where))
         else:
-            name = "test.skip" if truth else f"test.skipIf({normalize_text(value.strip())})"
-            markers.append(Marker(name=name, text=source, span=where))
+            marker_name = "test.skip" if truth else f"test.skipIf({normalize_text(value.strip())})"
+            markers.append(Marker(name=marker_name, text=source, span=where))
     return _Declaration(
         start=match.start(), unit=unit, table=table, opening=opening,
         name=name, name_end=name_end,
