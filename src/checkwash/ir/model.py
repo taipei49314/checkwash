@@ -291,6 +291,8 @@ class UnitSide:
     # assertion entries include their execution/definition context.
     oracle_context: str = ""
     oracle_assertion_contexts: dict[str, str] = field(default_factory=dict)
+    # Changed exports directly called through an explicit relative JS import on this side.
+    js_changed_exports: list[dict[str, str]] | None = field(default=None, metadata={"omit_if_none": True})
 
     @property
     def disabled(self) -> bool:
@@ -379,7 +381,7 @@ class ChangeEvidence:
 @dataclass
 class FileIR:
     path: str
-    language: str  # "python" | "unknown"
+    language: str  # "python", recognised production "javascript"/"typescript", or "unknown"
     role: str
     status: str  # added | modified | deleted
     units: list[Unit] = field(default_factory=list)
@@ -464,6 +466,8 @@ class FileIR:
     # How changed JS runner selectors match tracked names. Warning evidence,
     # independent of any conclusion about which tests a CI command ran.
     js_collection_note: str | None = field(default=None, metadata={"omit_if_none": True})
+    # JS/TS production declarations and static exports, separate from gate inputs.
+    js_production_symbols: list[dict[str, Any]] | None = field(default=None, metadata={"omit_if_none": True})
 
 
 def judged_as_test(file: FileIR) -> bool:

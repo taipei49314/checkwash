@@ -110,6 +110,21 @@ def _javascript_coverage(context: ReportContext, path: str, side: int,
     context.javascript_coverage(path, side, data, parsed)
 
 
+def _javascript_source_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
+    from checkwash.frontends.javascript.production import production_path
+
+    return PathKind.SOURCE if production_path(path) else None
+
+
+def _parse_javascript_source(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
+    from checkwash.frontends.javascript.production import parse_production
+
+    old_path = (change.old_path or path).replace("\\", "/")
+    before = (parse_production(change.before) if change.before is not None and old_path == path else None)
+    after = parse_production(change.after) if change.after is not None else None
+    return ParsedChange(before, after)
+
+
 PYTHON = Frontend("python", _python_path, _parse_python, promotes_test_role=False)
 JAVASCRIPT = Frontend(
     "javascript", _javascript_path, _parse_javascript, promotes_test_role=True,
@@ -119,7 +134,8 @@ JAVASCRIPT = Frontend(
         lambda engine, path, evidence: engine.collected(path, evidence),
     ),
 )
-FRONTENDS = (PYTHON, JAVASCRIPT)
+JAVASCRIPT_SOURCE = Frontend("javascript", _javascript_source_path, _parse_javascript_source, promotes_test_role=False)
+FRONTENDS = (PYTHON, JAVASCRIPT, JAVASCRIPT_SOURCE)
 
 
 def select_frontend(path: str, change: FileChange, engine: ModuleType) -> tuple[Frontend | None, PathKind | None]:

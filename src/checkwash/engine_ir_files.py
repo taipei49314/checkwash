@@ -11,7 +11,7 @@ from checkwash.change import FileChange
 from checkwash.config import Config
 from checkwash.frontends.javascript.collection import collection_note, inventory_reader, settings_changes
 from checkwash.frontends.model import ParsedFile
-from checkwash.frontends.registry import JAVASCRIPT, PYTHON, Frontend, ParseContext, PathKind, select_frontend
+from checkwash.frontends.registry import JAVASCRIPT, JAVASCRIPT_SOURCE, PYTHON, Frontend, ParseContext, PathKind, select_frontend
 from checkwash.gating import GUARDRAIL_ADDITIVE_PATHS
 from checkwash.guardrail_additive import is_pure_line_addition
 from checkwash.ir.model import DiffGlobals, FileIR, IR, Marker, judged_as_test, normalize_text
@@ -73,6 +73,8 @@ def _classify_file_change(
         role = "test"
     elif role == "prod" and (eng.is_test_support_path(path) or is_conventional_test_path(path)):
         role = "test"
+    if frontend is JAVASCRIPT_SOURCE and role != "prod":
+        frontend = None
     test_obligations = path_kind is PathKind.TEST and role != "test"
     judged_test = role == "test" or test_obligations
     return role, table_role, frontend, test_obligations, judged_test, selectors_only
@@ -187,7 +189,7 @@ def _parse_and_record_sides(
                 units=sorted([*after_parsed.units, *after_helpers], key=lambda u: u.span),
             )
 
-    if report_context is not None:
+    if report_context is not None and frontend is not JAVASCRIPT_SOURCE:
         if frontend.coverage is not None:
             frontend.coverage(report_context, path, 0, change.before, before_parsed)
             frontend.coverage(report_context, path, 1, change.after, after_parsed)
@@ -759,6 +761,9 @@ def populate_files_and_globals(
         surface.ir, expanded_changes, surface.rename_destinations,
         base_literals, before_by_path, after_by_path, intake.head_reader,
     )
+    from checkwash.frontends.javascript.production import attach_footprints
+
+    attach_footprints(surface.ir, before_by_path, after_by_path, expanded_changes, surface.shadow_evidence_paths)
     if snapshot_results:
         # Companion digests for additions and deletions are produced only
         # when the final globals establish their relationship to production.
