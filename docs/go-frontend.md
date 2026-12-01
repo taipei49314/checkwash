@@ -22,6 +22,12 @@ Whole-file gaps include invalid UTF-8, an unreadable package/declaration boundar
 
 A whole-file gap withdraws both sides' units from comparison. A valid file reduced to its package declaration can establish test removal. A rename out of the Go test layout can establish disappearance of readable units even under a configured role. If the old side has no identifiable unit, the existing role-based rename policy applies and the report retains any old-side coverage gap. If snapshot intake sets a change aside for its source size, the coverage report can identify the affected sides without opening the file.
 
+For a Git rename that ports a Go file into Python, JavaScript or TypeScript,
+the destination frontend reads the new source. The Go coverage entry keeps
+the original test path and its `before` side. In the reverse direction, Go
+reads the new Go test path, and the previous language keeps any test units
+identified by the existing rename rules.
+
 A conditional outside the single failure-guard form, a computed subtest name, an indirect testing helper, a locally shadowed testing binding, an unsupported Testify function or an unmodelled loop records a gap for the containing top-level test. CheckWash withdraws that root and its descendants on both sides, including any assertions or skip parsed elsewhere in that root. Independently readable top-level tests in the same file still contribute findings. Dynamic helper bodies, suite fixtures, type resolution, runtime row generation, conditional collection, and assertions expressed without a recognized testing binding have no general coverage.
 
 On ordinary reports, a diagnostic is shown once per path and reason. The coverage data retains the side on which each gap was observed. A gap itself adds no finding or repair credit. The golden fixtures `go_frontend_guard_loss`, `go_frontend_skip`, `go_frontend_table` and `go_frontend_preserve` exercise the semantic rules through the engine. The Go frontend tests also compare a committed range through `check` and inspect its emitted IR.

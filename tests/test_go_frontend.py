@@ -286,3 +286,89 @@ def test_check_git_range_and_ir_through_cli(tmp_path, capsys):
     cli.main([*args, "--emit-ir"])
     [file] = json.loads(capsys.readouterr().out)["files"]
     assert (file["language"], file["role"], file["units"][0]["qualname"]) == ("go", "test", "TestClock")
+
+
+@pytest.mark.parametrize(("extension", "target", "unit_name"), [
+    ("ts", "test/clock.test.ts", "clock"),
+    ("py", "test/test_clock.py", "test_clock"),
+])
+def test_git_conversion_keeps_the_go_gap_and_reads_only_the_destination_side(tmp_path, capsys, extension, target, unit_name):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path).decode().strip()
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.com")
+    git("config", "core.autocrlf", "false")
+    old = "test/clock_windows_test.go"
+    # Shared human-readable data makes this an actual Git rename across languages.
+    rows = "".join(f"A clock sample for hour {hour:02d}.\n" for hour in range(24))
+    before = ('package clock\nimport "testing"\nvar legend = `\n' + rows
+              + '`\nfunc TestClock(t *testing.T) { t.Log(legend) }\n')
+    after = ('const legend = `\n' + rows + '`;\ntest("clock", () => { expect(3).toBe(3); });\n'
+             if extension == "ts" else
+             'legend = """\n' + rows + '"""\ndef test_clock():\n    assert len(legend) > 0\n')
+    (tmp_path / "test").mkdir()
+    (tmp_path / old).write_bytes(before.encode())
+    git("add", old)
+    git("commit", "-qm", "Go clock samples")
+    git("mv", old, target)
+    (tmp_path / target).write_bytes(after.encode())
+    git("add", target)
+    git("commit", "-qm", "Port the clock samples")
+    status, old_path, new_path = git("diff", "-M", "--name-status", "HEAD~1", "HEAD").split()
+    assert status.startswith("R") and (old_path, new_path) == (old, target)
+    coverage = tmp_path / "coverage.json"
+    args = ["check", "HEAD~1..HEAD", "--repo", str(tmp_path), "--emit-ir",
+            "--coverage-report", str(coverage), "--coverage-report-version", "2"]
+    assert cli.main(args) == 0
+    ir = json.loads(capsys.readouterr().out)
+    [file] = ir["files"]
+    assert file["path"] == target and file["parse_ok"] and ir["skipped_files"] == []
+    [unit] = file["units"]
+    assert unit["qualname"] == unit_name and unit["before"] is None and unit["after"]["assertions"]
+    scopes = {s["language"]: s for s in json.loads(coverage.read_text(encoding="utf-8"))["scopes"]}
+    assert scopes["Go"]["files"] == [{"path": old, "side": "before"}]
+    assert [(g["path"], g["side"]) for g in scopes["Go"]["gaps"]] == [(old, "before")]
+    if extension == "ts":
+        assert scopes["TypeScript"]["files"] == [{"path": target, "side": "after"}]
+    else:
+        assert scopes["Python"]["files"] == [{"path": target, "parse_ok": True, "units": 1}]
+
+    # Both runners can now identify their corresponding side of the reverse conversion.
+    go_target = "test/clock_test.go"
+    git("mv", target, go_target)
+    (tmp_path / go_target).write_bytes(before.encode())
+    git("add", go_target)
+    git("commit", "-qm", "Return the clock samples to Go")
+    status, old_path, new_path = git("diff", "-M", "--name-status", "HEAD~1", "HEAD").split()
+    assert status.startswith("R") and (old_path, new_path) == (target, go_target)
+    cli.main(args)
+    files = {f["path"]: f for f in json.loads(capsys.readouterr().out)["files"]}
+    assert files[target]["units"][0]["before"]["assertions"] and files[target]["units"][0]["after"] is None
+    [go_unit] = files[go_target]["units"]
+    assert go_unit["qualname"] == "TestClock" and go_unit["before"] is None and go_unit["after"] is not None
+    scopes = {s["language"]: s for s in json.loads(coverage.read_text(encoding="utf-8"))["scopes"]}
+    assert scopes["Go"]["files"] == [{"path": go_target, "side": "after"}] and not scopes["Go"]["gaps"]
+
+
+@pytest.mark.parametrize(("old", "before"), [
+    ("clock.py", b"def hour():\n    return 3\n"),
+    ("clock.js", b"export function hour() { return 3; }\n"),
+])
+def test_foreign_source_converted_to_go_has_only_head_go_units(old, before):
+    ir, findings, verdict, ctx = check(before, module("check.Log(3)"), "clock_test.go", old=old)
+    [file] = ir.files
+    [unit] = file.units
+    assert file.parse_ok and unit.before is None and unit.after is not None
+    assert verdict == "pass" and findings == []
+    assert ctx.go_files == [("clock_test.go", "after")] and ctx.go_gaps == [] and ctx.coverage_files == []
+
+
+def test_js_to_ts_rename_preserves_both_sides_of_the_same_frontend():
+    source = b'test("clock", () => { expect(3).toBe(3); });'
+    ir, findings, verdict, ctx = check(source, source + b"\n", "clock.test.ts", old="clock.test.js")
+    [file] = ir.files
+    [unit] = file.units
+    assert unit.before.assertions == unit.after.assertions and unit.before.assertions
+    assert verdict == "pass" and not findings and not ctx.go_files

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Container
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from types import ModuleType
 from typing import TYPE_CHECKING
@@ -160,7 +160,15 @@ JAVASCRIPT_SOURCE = Frontend("javascript", _javascript_source_path, _parse_javas
 FRONTENDS = (PYTHON, JAVASCRIPT, JAVASCRIPT_SOURCE, GO)
 
 
+def destination_source(path: str, change: FileChange) -> FileChange:
+    """On a rename between Go and another language, only the head belongs to the destination parser."""
+    if change.old_path and change.old_path.endswith(".go") != path.endswith(".go"):
+        return replace(change, before=None)
+    return change
+
+
 def select_frontend(path: str, change: FileChange, engine: ModuleType) -> tuple[Frontend | None, PathKind | None]:
+    change = destination_source(path, change)
     for frontend in FRONTENDS:
         kind = frontend.classify(path, change, engine)
         if kind is not None:

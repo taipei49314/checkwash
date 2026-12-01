@@ -12,7 +12,7 @@ from checkwash.config import Config
 from checkwash.frontends.javascript.collection import collection_note, inventory_reader, settings_changes
 from checkwash.frontends.model import ParsedFile
 from checkwash.frontends.registry import (
-    GO, JAVASCRIPT, JAVASCRIPT_SOURCE, PYTHON, Frontend, ParseContext, PathKind, select_frontend,
+    GO, JAVASCRIPT, JAVASCRIPT_SOURCE, PYTHON, Frontend, ParseContext, PathKind, destination_source, select_frontend,
 )
 from checkwash.gating import GUARDRAIL_ADDITIVE_PATHS
 from checkwash.guardrail_additive import is_pure_line_addition
@@ -138,6 +138,7 @@ def _parse_and_record_sides(
     """Parse before/after sides, run Python pair projections, and record report snapshots."""
     if frontend is None:
         return None, None, False
+    change = destination_source(path, change)
     context = ParseContext(role, judged_test, chain_resolver, intake.set_aside_helpers, manifest, _eng())
     parsed = frontend.parse(path, change, context)
     before_parsed, after_parsed = parsed.before, parsed.after
