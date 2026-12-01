@@ -4,6 +4,17 @@ The [0.14.0 known limits](KNOWN-ISSUES-v0.14.0.md) cover unresolved
 comparisons and the opt-in large-repository mode. The dated entries below
 record the behavior of the released CLI and the development revisions.
 
+# After 0.14.0 — 2026-12-01
+
+Reproduced with the 0.14.0 source at `f4829bd5` on throwaway repositories
+([#671](https://github.com/taipei49314/checkwash/issues/671)). 0.14.0 has
+this limit, and [KNOWN-ISSUES-v0.14.0](KNOWN-ISSUES-v0.14.0.md) does not list
+it. The note is not released.
+
+| Scope | Known limit and what it means for you |
+| --- | --- |
+| Tests in a language other than Python and JS/TS ([#671](https://github.com/taipei49314/checkwash/issues/671)) | **0.14.0:** a Go test with `t.Skip` added, its comparison loosened and a second test deleted passes with no finding and no note, and so did a weakened test in each of the eighteen other layouts tried, across Go, Java, Kotlin, Scala, Ruby, Rust, PHP, C#, Swift, C++, Elixir, Dart and Bats. **From the next release:** a changed test file in a default layout of Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP, Swift, Elixir or Dart prints `analysis incomplete: <N> test file(s) in an unsupported language (<languages>) not analysed: <paths>` on standard error and in the terminal and SARIF reports. The verdict, exit code, JSON output and hook answers are unchanged, so the weakened test still passes. Tests of .NET, C and C++, tests inside a Rust source file and layouts a project configures get no note ([language coverage](language-coverage.md)). **Still open:** such a file keeps the role SPEC §2 gives it. Where that is `prod`, as it is for `pkg/calc/calc_test.go`, `crates/calc/tests/calc.rs`, `spec/calc_spec.rb` and `app/src/androidTest/java/CalcTest.java`, a comment added to it can count as production repair evidence: it held a removed Jest assertion at `warn`, where the removal alone blocks. It did not when the file's text held one of the runner names checkwash searches for (`RSpec.describe`, `go test` in a comment, or the word "perspective", which holds `rspec`); JUnit, PHPUnit, XCTest, xUnit and GoogleTest are not among those names. A removed or weakened Python assertion still blocked beside the same comment. |
+
 # After 0.13.2 — 2026-11-27
 
 Found by running the 0.13.2 CLI as `check <sha>~1..<sha>` over sampled commits

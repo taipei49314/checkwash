@@ -127,7 +127,8 @@ omitted there. Since v0.9.0 (#454), each unread side is
 a `warning` tool execution notification after any coverage gaps (and, from
 0.13.0, after any importer-gap notes from [D-206](../DECISIONS-archive-6.md)/[D-212](../DECISIONS-archive-6.md) and changed
 test-shaped file notes from #610/#616, which are also `warning` tool execution
-notifications), never a
+notifications, as is the note that follows them after 0.14.0 for changed test
+files in [unsupported languages](language-coverage.md)), never a
 result: the stderr note as its text, and `checkwash.path`, `checkwash.side`,
 `checkwash.size` and `checkwash.limit` as its properties. A head or
 worktree side names the file as its location; a base side has none.

@@ -16,6 +16,7 @@ from checkwash.report.context import ReportContext
 from checkwash.report.unread import sorted_unread
 from checkwash.report.textio import unicode_decoration
 from checkwash.unanalysed_test_files import unanalysed_test_note
+from checkwash.unsupported_language_tests import unsupported_language_test_note
 
 _SEV_COLOR = {"critical": "35", "high": "31", "warn": "33", "info": "36"}
 _REVIEW_HINTS = {
@@ -85,6 +86,7 @@ def render(
     importer_gaps = context.importer_gaps if context is not None else []
     unanalysed_test_files = context.unanalysed_test_files if context is not None else []
     analysis_gaps = context.analysis_gaps if context is not None else []
+    unsupported_language_tests = context.unsupported_language_tests if context is not None else []
     unread_sides = sorted_unread(unread)
 
     if not visible and not suppressed:
@@ -92,10 +94,12 @@ def render(
         # A pass that did not read a changed file must not look like one
         # that read every file (#454): an unread side switches the head as a
         # coverage gap does, and so do importers left unread (D-206) and
-        # changed test-shaped files outside the parse gates (B6), and modules
-        # a pass did not read for its own limits (D-218). With findings the
-        # head is unchanged.
-        if coverage_gaps or importer_gaps or analysis_gaps or unanalysed_test_files or unread_sides:
+        # changed test-shaped files outside the parse gates (B6), modules a
+        # pass did not read for its own limits (D-218), and changed test
+        # files in languages with no frontend (#671). With findings the head
+        # is unchanged.
+        if (coverage_gaps or importer_gaps or analysis_gaps or unanalysed_test_files
+                or unsupported_language_tests or unread_sides):
             head = "checkwash: analysis incomplete; no known tampering pattern detected"
             lines.append(_c("33", sym["warn"] + " " + head, color))
         else:
@@ -190,6 +194,8 @@ def render(
         lines.append(_c("33", "! " + gap, color))
     if unanalysed_test_files:
         lines.append(_c("33", "! " + unanalysed_test_note(unanalysed_test_files), color))
+    if unsupported_language_tests:
+        lines.append(_c("33", "! " + unsupported_language_test_note(unsupported_language_tests), color))
     for side in unread_sides:
         lines.append(_c("33", "! " + side.note(), color))
     if ir.skipped_files:

@@ -17,6 +17,7 @@ from checkwash.ir.model import IR
 from checkwash.report.context import ReportContext
 from checkwash.report.unread import sorted_unread
 from checkwash.unanalysed_test_files import unanalysed_test_note
+from checkwash.unsupported_language_tests import unsupported_language_test_note
 
 _SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 _INFORMATION_URI = "https://github.com/taipei49314/checkwash"
@@ -94,6 +95,12 @@ def findings_to_sarif(
             notifications.append({
                 "level": "warning",
                 "message": {"text": unanalysed_test_note(context.unanalysed_test_files)},
+            })
+        # Changed test files in languages with no frontend (#671).
+        if context.unsupported_language_tests:
+            notifications.append({
+                "level": "warning",
+                "message": {"text": unsupported_language_test_note(context.unsupported_language_tests)},
             })
     # Unread sides follow the coverage gaps in the same invocation (#454).
     notifications.extend(_unread_notification(side) for side in sorted_unread(unread))

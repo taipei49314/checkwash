@@ -65,6 +65,13 @@ run (the [v0.9.0 notes](#v080-to-v090) list the exceptions).
   analysis. These notes use the same channels as D-218. B6 also omits its
   stderr note under `--format hook-json`, including with `--emit-ir`.
   [SPEC §9](../SPEC.md)
+  After 0.14.0, a changed test file in one of the default layouts of the
+  [language coverage](language-coverage.md) table, for a language checkwash
+  has no frontend for, gives one more note on the same channels
+  (`checkwash: analysis incomplete: <N> test file(s) in an unsupported language (<languages>) not analysed: <paths>`,
+  or `in unsupported languages` when the files are in more than one
+  language). It follows B6's note and changes no verdict, exit code, JSON
+  stdout, IR or hook answer.
   An expired exemption is
   dropped without a message; `checkwash doctor` counts it.
 - Configuration and exemptions are read from the base side of the range, so a

@@ -826,6 +826,11 @@ def _cmd_check(args: argparse.Namespace, *, frozen=None, analysis=None, view=Non
         from checkwash.unanalysed_test_files import unanalysed_test_note
 
         _advise(f"checkwash: {unanalysed_test_note(report_context.unanalysed_test_files)}\n")
+    # Changed test files in languages with no frontend (#671): a note, as B6's is.
+    if args.format != "hook-json" and report_context.unsupported_language_tests:
+        from checkwash.unsupported_language_tests import unsupported_language_test_note
+
+        _advise(f"checkwash: {unsupported_language_test_note(report_context.unsupported_language_tests)}\n")
     if args.coverage_report:
         if args.coverage_report == "-":
             write_text("error: --coverage-report requires a file path, not stdout\n", sys.stderr)
