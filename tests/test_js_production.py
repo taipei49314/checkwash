@@ -1,4 +1,5 @@
 import json
+from dataclasses import fields, replace
 
 import pytest
 
@@ -152,6 +153,10 @@ def test_old_and_new_ir_round_trip_the_optional_fields():
             files.append(FileIR(**(entry | {"units": units})))
         restored = IR(**(wire | {"files": files, "globals": DiffGlobals(**wire["globals"])}))
         assert to_jsonable(restored) == wire
+        side = next(f for f in restored.files if f.units).units[0].after
+        assert "js_changed_exports" not in {f.name for f in fields(side)}
+        assert ("js_changed_exports" in vars(side)) == (not historical)
+        assert to_jsonable(replace(side)) == to_jsonable(side)
 
 
 def test_export_lists_and_anonymous_default_functions_have_deterministic_identities():

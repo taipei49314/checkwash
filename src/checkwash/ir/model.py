@@ -291,8 +291,13 @@ class UnitSide:
     # assertion entries include their execution/definition context.
     oracle_context: str = ""
     oracle_assertion_contexts: dict[str, str] = field(default_factory=dict)
-    # Changed exports directly called through an explicit relative JS import on this side.
-    js_changed_exports: list[dict[str, str]] | None = field(default=None, metadata={"omit_if_none": True})
+    # Accept this optional wire key during replay. Only a side carrying JS
+    # footprint evidence stores it; it is outside the native unit fields.
+    js_changed_exports: dataclasses.InitVar[list[dict[str, str]] | None] = None
+
+    def __post_init__(self, js_changed_exports: list[dict[str, str]] | None) -> None:
+        if js_changed_exports is not None:
+            self.js_changed_exports = js_changed_exports
 
     @property
     def disabled(self) -> bool:
@@ -653,8 +658,11 @@ def param_tables(side: UnitSide | None) -> tuple[ParamTable, ...]:
 def to_jsonable(obj: Any) -> Any:
     """Dataclass tree → plain JSON-serializable structure (tuples become lists)."""
     if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
-        return {f.name: to_jsonable(getattr(obj, f.name)) for f in dataclasses.fields(obj)
-                if not (f.metadata.get("omit_if_none") and getattr(obj, f.name) is None)}
+        result = {f.name: to_jsonable(getattr(obj, f.name)) for f in dataclasses.fields(obj)
+                  if not (f.metadata.get("omit_if_none") and getattr(obj, f.name) is None)}
+        if isinstance(obj, UnitSide) and obj.js_changed_exports is not None:
+            result["js_changed_exports"] = to_jsonable(obj.js_changed_exports)
+        return result
     if isinstance(obj, (list, tuple)):
         return [to_jsonable(x) for x in obj]
     if isinstance(obj, dict):
