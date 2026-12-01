@@ -5,15 +5,17 @@ stderr, the terminal report, and SARIF `toolExecutionNotifications`. Never
 alters IR, roles, findings, verdicts, exit codes, `--format json` stdout,
 `--emit-ir`, `--format hook-json`, `hook pre-tool-use`, or `--coverage-report`.
 
-The table holds layouts a language's own test tool collects with no
-configuration, and a row is decided by the path alone: no file is opened.
-Whatever a project configures instead is outside it, and so is every test
-that no row identifies (a .NET, C or C++ test, a test module inside a Rust
-source file). A path does not show what a tool reads from a manifest, so
-where a row and its tool differ the row leaves tests out rather than take a
-production file in. `docs/language-coverage.md` repeats each row's rule word
-for word, links its upstream documentation and lists what the table leaves
-out.
+Each row of the table is a path pattern, written from the default location
+and file names that a language's own test tool documents. A row reads the
+path and nothing else: no file is opened, no manifest is looked for, and
+the project's configuration is not read. So a path in a row has the shape
+its tool's default looks for, which does not make it a file that tool runs,
+and the note calls it a test file on the strength of its path alone. A path
+in no row gets no note, whatever the file holds (a .NET, C or C++ test, a
+test module inside a Rust source file, a test wherever a project's
+configuration puts it outside the rows). `docs/language-coverage.md` repeats
+each row's rule word for word, links its upstream documentation and says
+where each row is narrower or wider than its tool.
 """
 
 from __future__ import annotations
@@ -113,10 +115,11 @@ def _dart(directories: tuple[str, ...], name: str) -> bool:
 
 
 class Layout(NamedTuple):
-    """One default layout: the language the note names, and the path rule.
+    """One row: the language the note names, and the path rule.
 
     `rule` states `matches` in words; `docs/language-coverage.md` carries it
-    verbatim beside the tool documentation it was written from.
+    verbatim beside the tool documentation it was written from. A match says
+    what the path looks like, not that the tool collects the file.
     """
 
     language: str
@@ -167,7 +170,7 @@ _BY_EXTENSION: dict[str, tuple[Layout, ...]] = {
 
 
 def unsupported_test_language(path: str) -> str | None:
-    """The language whose default test layout `path` is in, or None.
+    """The language of the row `path` is in, or None.
 
     Decided by the path as written: extensions, file names and directory
     names match as each tool's documentation spells them, and nothing is
@@ -193,8 +196,9 @@ def unsupported_language_test_paths(path: str, change: FileChange) -> list[tuple
     """`(path, language)` when `change` touches such a test file, else nothing.
 
     A changed, added or deleted file is named by its own path. A rename is
-    named by its new path when that is in a layout, and otherwise by the path
-    it left: a test renamed out of its layout no longer runs. The caller
+    named by its new path when that is in a row, and otherwise by the path
+    it left: a test renamed out of its tool's default no longer runs by
+    that default. The caller
     passes the diff's own changes, in which a rename is one change. A half of
     a rename the engine expanded, or an unchanged file it reads beside the
     diff, is marked `synthetic` and is not a change of its own.

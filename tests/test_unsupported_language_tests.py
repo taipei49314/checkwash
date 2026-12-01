@@ -604,7 +604,7 @@ def test_rename_is_named_by_the_side_in_a_layout(tmp_path: Path, old: str, new: 
     assert notes == [f"checkwash: analysis incomplete: 1 test file in an unsupported language {note}"]
 
 
-def test_file_over_the_source_byte_limit_is_named_beside_its_own_note(tmp_path: Path) -> None:
+def test_dropped_side_over_the_source_byte_limit_keeps_the_file_in_the_note(tmp_path: Path) -> None:
     repo = _init_repo(tmp_path, {"calc_test.go": GO_TEST, "calc.go": "package calc\n"})
     _commit(repo, {"calc_test.go": GO_TEST + "// " + "x" * 1_000_000 + "\n"})
     res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
@@ -613,6 +613,28 @@ def test_file_over_the_source_byte_limit_is_named_beside_its_own_note(tmp_path: 
     assert f"checkwash: {GO_NOTE}" in lines
     assert any("calc_test.go" in line and "over the source byte limit" in line for line in lines)
     assert len(lines) == 2
+
+    # Where this note is not written, the dropped side's own note is all there is.
+    hook = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "hook-json")
+    hook_lines = _stderr(hook).splitlines()
+    assert (hook.returncode, hook.stdout) == (0, b"{}\n")
+    assert len(hook_lines) == 1
+    assert "over the source byte limit" in hook_lines[0] and "unsupported" not in hook_lines[0]
+
+
+def test_refused_side_over_the_source_byte_limit_ends_the_run_with_neither_note(tmp_path: Path) -> None:
+    # A detector must read a snapshot-role path (SPEC §4b), so the run is
+    # refused before any note: the file is in the Go row and is not named.
+    path = "tests/golden/snap_test.go"
+    assert unsupported_test_language(path) == "Go"
+    repo = _init_repo(tmp_path, {path: GO_TEST, "calc.go": "package calc\n"})
+    _commit(repo, {path: GO_TEST + "// " + "x" * 1_000_000 + "\n"})
+    for extra in ((), ("--format", "sarif"), ("--emit-ir",)):
+        res = _run_cli(repo, "check", "HEAD~1..HEAD", *extra)
+        assert (res.returncode, res.stdout) == (2, b""), extra
+        lines = _stderr(res).splitlines()
+        assert len(lines) == 1 and lines[0].startswith("checkwash engine error: SourceOverLimit:"), extra
+        assert "unsupported language" not in lines[0]
 
 
 @pytest.mark.parametrize("policy", ["block", "pass_with_warning"])

@@ -10,22 +10,24 @@ session on LAPTOP-01AGNPJU the same day (「我在checkwash有新開一筆issue
 gap visible".
 
 - **Reproduction.** Both parts of #671 section 1 reproduce on the 0.14.0
-  source at `f4829bd5` (Windows 11, CPython 3.11.9): a Go test weakened,
-  skipped and partly deleted passes with no finding and no note, and a
-  comment appended to `calc_test.go` holds a removed Jest assertion at
-  `warn`. Eighteen more layouts across thirteen languages were tried; the
-  results, and the items #671 lists as not verified, are in a comment on the
-  issue.
+  source at `f4829bd5` (Windows 11, CPython 3.11.9; the published artifacts
+  were not run): a Go test weakened, skipped and partly deleted passes with
+  no finding and no note, and a comment appended to `calc_test.go` holds a
+  removed Jest assertion at `warn`. Eighteen more layouts across thirteen
+  languages were tried, one small file each; the results, and the items
+  #671 lists as not verified, are in a comment on the issue.
 - **Change (reporting only).** `src/checkwash/unsupported_language_tests.py`
-  holds one table of default test layouts of Go, Rust, Java, Kotlin, Scala,
-  Groovy, Ruby, PHP, Swift, Elixir and Dart, decided by path alone and
-  written from each tool's documentation
-  ([language coverage](docs/language-coverage.md)). A changed, added,
-  deleted or renamed file in the table gives one `analysis incomplete: <N>
-  test file(s) in an unsupported language (<languages>) not analysed:
-  <paths>` note on stderr (not under `hook-json`), in the term report and in
-  SARIF. Verdicts, exit codes, JSON stdout, the IR, roles, hook answers and
-  `--coverage-report` are unchanged.
+  holds one table of path patterns, written from the default test location
+  and file names that the tools of Go, Rust, Java, Kotlin, Scala, Groovy,
+  Ruby, PHP, Swift, Elixir and Dart document, and decided by the path alone
+  ([language coverage](docs/language-coverage.md)). The changed, added,
+  deleted and renamed files whose paths are in a row are named in one
+  `analysis incomplete: <N> test file(s) in an unsupported language
+  (<languages>) not analysed: <paths>` note on stderr (not under
+  `hook-json`), in the term report and in SARIF. No verdict or exit code
+  changes, and the stdout of `--format json`, of `--emit-ir` and of
+  `--format hook-json`, the answer of `hook pre-tool-use`, the
+  `--coverage-report` file and every file's role are what they were.
 - **Protected text (L1), proposed and not yet approved.** One paragraph in
   `SPEC.md` §9, THREATMODEL row 194 ("Open, stated") and `DECISIONS.md`
   D-223. `benchmarks/FAILURES.md` is regenerated: `212 -> 213` bypasses,
@@ -40,6 +42,18 @@ gap visible".
   rename read from the diff before the engine expands it, added tests the
   first version passed without, and corrected the wording here and in the
   other documents.
+- **The maintainer's reading of the proposed text.** Nelson read the second
+  version and returned five points. A path in a row was written as a file
+  its tool is sure to collect, the JVM rows were missing from the rows wider
+  than their tool, and the text spoke of a later use of the same table. The
+  statements of what gets no note were wider than a rule that reads only the
+  path supports. A file over the source byte limit was promised two notes,
+  against which he reported a counterexample from the CLI. The outputs said
+  to stay the same were not named. Versions and sample sizes were missing.
+  The third version answers each. The session's own probe of the third
+  point found two counterexamples, now stated and tested: under `--format
+  hook-json` only the "not read" note is written, and a file in a row that
+  is also in the snapshot role ends the run with exit 2 and neither note.
 - **Still open in #671.** The role such a file takes (SPEC §2, the
   maintainer's question Q1): where it is `prod`, editing it can still be
   production repair evidence. A coverage-report scope per language, the

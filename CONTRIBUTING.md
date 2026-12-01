@@ -53,10 +53,10 @@ The IR (`SPEC.md`) is language-neutral by design. A new frontend that emits
 IR inherits every existing detector. Python was the first frontend and a
 JS/TS one with bounded coverage followed; both are in
 `src/checkwash/frontends/`. Until a language has a frontend, its tests are
-not analysed. On `main` after 0.14.0, a changed test file in one of the
-layouts the [language coverage](docs/language-coverage.md) table lists
-prints an `analysis incomplete` note, and other languages and layouts print
-nothing; a new frontend takes over the rows of that table it reads.
+not analysed. On `main` after 0.14.0, a changed file whose path is in a row
+of the [language coverage](docs/language-coverage.md) table prints an
+`analysis incomplete` note, and every other path prints nothing; a new
+frontend takes over the rows of that table it reads.
 
 For assertion syntax changes, update the independently reviewed API inventory,
 add weakening/removal and preserving controls, and qualify the actual CLI
@@ -68,7 +68,7 @@ when the detector's existing fixtures still pass.
 
 ```bash
 pip install -e ".[dev]"
-pytest                      # 24365 tests (collected): fixtures, e2e, perf and coverage gates
+pytest                      # 24366 tests (collected): fixtures, e2e, perf and coverage gates
 checkwash demo              # sanity: 8 tampering cases blocked, offline
 checkwash bench --local     # in-clone reproduce; omit --local to require sweep clones
 ```

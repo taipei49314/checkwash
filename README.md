@@ -225,11 +225,12 @@ reporter.
 or above your threshold; it does not prove a change is correct or honest.
 Python is the primary supported language; JS/TS support covers a bounded set of
 patterns. Tests in any other language are not analysed. On `main` after
-0.14.0, when a diff changes a test file in a default layout of Go, Rust, Java,
-Kotlin, Scala, Groovy, Ruby, PHP, Swift, Elixir or Dart, `check` prints an
-`analysis incomplete` note (standard error, the terminal report and SARIF;
-not the JSON document or the Claude Code hooks) and the verdict stays as it
-was ([language coverage](docs/language-coverage.md)).
+0.14.0, when a diff changes a file at one of the default test paths that
+CheckWash lists for Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP, Swift,
+Elixir and Dart, `check` prints an `analysis incomplete` note (standard
+error, the terminal report and SARIF; not the JSON document or the Claude
+Code hooks) and the verdict stays as it was. The note goes by the path
+alone ([language coverage](docs/language-coverage.md)).
 
 Four core limits to know before relying on a pass:
 
@@ -490,5 +491,5 @@ mypy configuration review. [Setup and CI adoption guide](https://github.com/taip
 Use the preview to review changes to tool settings. Its recorded compatibility
 comparison still fails, and enforcement on real changes remains unverified.
 
-Alpha pre-release. 22 detectors, 24365 tests collected by pytest.
+Alpha pre-release. 22 detectors, 24366 tests collected by pytest.
 Zero runtime dependencies. [Apache-2.0](https://github.com/taipei49314/checkwash/blob/main/LICENSE).
