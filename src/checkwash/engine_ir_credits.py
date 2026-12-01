@@ -8,7 +8,7 @@ from collections import Counter
 from typing import TYPE_CHECKING, Any
 
 from checkwash.change import EngineError, FileChange
-from checkwash.frontends.python.frontend import ParsedFile
+from checkwash.frontends.model import ParsedFile
 from checkwash.ir.model import IR, judged_as_test, normalize_text
 from checkwash.report.context import ReportContext
 from checkwash.oracle_credit import plain_import_exports
@@ -370,7 +370,7 @@ class RelocationContextResolver:
 
 def record_move_credits(
     ir: IR,
-    js_head_runners: dict[str, frozenset[str] | None],
+    collected_at_head: dict[str, bool],
     head_collection: HeadCollectionResolver,
     relocation_sources: dict[str, tuple[bytes | None, bytes | None]],
 ) -> None:
@@ -393,16 +393,14 @@ def record_move_credits(
     )
     for file in ir.files:
         constants = file.constants
-        js_collected = file.path not in js_head_runners or eng.collected(
-            file.path, js_head_runners[file.path],
-        )
+        runner_collects_file = collected_at_head.get(file.path, True)
         python_test = payable and file.language == "python" and judged_as_test(file)
         for unit in file.units:
             if getattr(unit, "kind", "test_function") == "helper_function":
                 continue
             live_after = (
                 unit.after is not None
-                and js_collected
+                and runner_collects_file
                 and eng.unit_is_live(unit.after, constants)
             )
             if (

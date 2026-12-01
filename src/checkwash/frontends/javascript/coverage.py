@@ -21,7 +21,7 @@ from checkwash.frontends.javascript.frontend import (
     follows_new,
     should_sites,
 )
-from checkwash.frontends.python.frontend import ParsedFile, normalize_source
+from checkwash.frontends.model import ParsedFile, normalize_source
 
 _NAME = NAME
 

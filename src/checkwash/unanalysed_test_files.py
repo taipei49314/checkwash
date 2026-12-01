@@ -17,7 +17,7 @@ from checkwash.change import FileChange
 from checkwash.frontends.javascript.bindings import Bindings
 from checkwash.frontends.javascript.frontend import _code_positions, parse_javascript
 from checkwash.frontends.javascript.paths import _JEST_EXTENSIONS, is_js_test_file
-from checkwash.frontends.python.frontend import normalize_source
+from checkwash.frontends.model import normalize_source
 from checkwash.frontends.python.syntax import parse_module
 from checkwash.gitio.snapshot import MAX_SOURCE_BYTES
 from checkwash.roles import collectable, is_artifact, is_test_support_path

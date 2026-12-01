@@ -7,7 +7,8 @@ from types import MappingProxyType
 from typing import Callable, Iterable, Mapping, Sequence
 
 from checkwash.change import EngineError, FileChange
-from checkwash.frontends.python.frontend import ParsedFile, _static_truth, parse_python
+from checkwash.frontends.model import ParsedFile
+from checkwash.frontends.python.frontend import _static_truth, parse_python
 from checkwash.shadow_controls import _source_package
 from checkwash.shadow_runners import _scope_applies
 from checkwash.shadow_models import (

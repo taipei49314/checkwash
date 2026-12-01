@@ -40,7 +40,7 @@ from checkwash.frontends.javascript.literals import (
     same_operand,
     scalar_literal,
 )
-from checkwash.frontends.python.frontend import ParsedFile, ParsedUnit
+from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir import strength as S
 from checkwash.ir.model import Assertion, Marker, ParamTable, UnitSide, normalize_text
 

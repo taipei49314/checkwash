@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING, Any
 
 from checkwash.change import FileChange
 from checkwash.config import Config
-from checkwash.frontends.python.frontend import ParsedFile
+from checkwash.frontends.model import ParsedFile
+from checkwash.frontends.registry import JAVASCRIPT, PYTHON, Frontend, ParseContext, PathKind, select_frontend
 from checkwash.gating import GUARDRAIL_ADDITIVE_PATHS
 from checkwash.guardrail_additive import is_pure_line_addition
 from checkwash.ir.model import DiffGlobals, FileIR, IR, Marker, judged_as_test, normalize_text
@@ -43,7 +44,7 @@ class FilePassResult:
     expanded_changes: list[FileChange]
     after_by_path: dict[str, ParsedFile]
     before_by_path: dict[str, ParsedFile]
-    js_head_runners: dict[str, frozenset[str] | None]
+    collected_at_head: dict[str, bool]
 
 
 def _classify_file_change(
@@ -51,8 +52,8 @@ def _classify_file_change(
     change: FileChange,
     config: Config,
     one_hop: Any,
-) -> tuple[str, str, bool, bool, bool, bool]:
-    """Resolve `(role, table_role, is_python, is_js_test, test_obligations, judged_test)`."""
+) -> tuple[str, str, Frontend | None, bool, bool]:
+    """Resolve the public role, parsing frontend, and extra test obligations."""
     eng = _eng()
     role = config.role_of(path)
     if role == "prod" and (
@@ -61,16 +62,15 @@ def _classify_file_change(
         or eng._test_commands_changed(path, change.before, change.after)
     ):
         role = "ci"
-    is_python = path.endswith(".py")
     table_role = role
-    is_js_test = eng.is_js_test_file(path, change.before, change.after)
-    if eng._js_test(path, role, change.before, change.after):
+    frontend, path_kind = select_frontend(path, change, eng)
+    if frontend and frontend.promotes_test_role and path_kind is PathKind.TEST and role not in eng._ROLES_BEFORE_TEST:
         role = "test"
     elif role == "prod" and (eng.is_test_support_path(path) or is_conventional_test_path(path)):
         role = "test"
-    test_obligations = (is_js_test or (is_python and eng.collectable(path))) and role != "test"
+    test_obligations = path_kind is PathKind.TEST and role != "test"
     judged_test = role == "test" or test_obligations
-    return role, table_role, is_python, is_js_test, test_obligations, judged_test
+    return role, table_role, frontend, test_obligations, judged_test
 
 
 def _project_modified_python_test_pair(
@@ -115,8 +115,7 @@ def _parse_and_record_sides(
     path: str,
     change: FileChange,
     role: str,
-    is_python: bool,
-    is_js_test: bool,
+    frontend: Frontend | None,
     judged_test: bool,
     manifest: Any,
     chain_resolver: ConftestChainResolver,
@@ -127,66 +126,15 @@ def _parse_and_record_sides(
     after_by_path: dict[str, ParsedFile],
 ) -> tuple[ParsedFile | None, ParsedFile | None, bool]:
     """Parse before/after sides, run Python pair projections, and record report snapshots."""
-    eng = _eng()
-    before_parsed: ParsedFile | None = None
-    after_parsed: ParsedFile | None = None
-    collect = False
-    collect_helpers = False
-    if is_python:
-        is_conftest = role == "conftest"
-        collect = is_conftest or (judged_test and eng.collectable(path))
-        collect_helpers = (
-            (judged_test or is_conftest)
-            and change.synthetic not in ("root_helper_importer", "expected_provenance_importer")
-            and path in intake.set_aside_helpers
-        )
-        reaches_chain = (
-            collect
-            and not is_conftest
-            and change.synthetic not in ("root_helper_importer", "expected_provenance_importer")
-        )
-        reaches_helpers = (
-            (collect and not is_conftest) or collect_helpers
-        ) and change.synthetic not in ("root_helper_importer", "expected_provenance_importer")
-        if change.before is not None:
-            before_path = (change.old_path or path).replace("\\", "/")
-            before_parsed = eng.parse_python(
-                change.before,
-                collect_tests=collect,
-                conftest=is_conftest,
-                chain=chain_resolver.conftest_chain(before_path, 0, change.before)
-                if reaches_chain
-                else (),
-                imported=chain_resolver.imported_helpers(before_path, 0)
-                if reaches_helpers
-                else None,
-                collect_helpers=collect_helpers,
-            )
-        if change.after is not None:
-            after_parsed = eng.parse_python(
-                change.after,
-                collect_tests=collect,
-                conftest=is_conftest,
-                chain=chain_resolver.conftest_chain(path, 1, change.after)
-                if reaches_chain
-                else (),
-                imported=chain_resolver.imported_helpers(path, 1)
-                if reaches_helpers
-                else None,
-                collect_helpers=collect_helpers,
-            )
-    elif is_js_test:
-        if change.before is not None:
-            before_parsed = eng.parse_javascript(
-                change.before, eng._innermost_focus(change.before, manifest),
-            )
-        if change.after is not None:
-            after_parsed = eng.parse_javascript(
-                change.after, eng._innermost_focus(change.after, manifest),
-            )
+    if frontend is None:
+        return None, None, False
+    context = ParseContext(role, judged_test, chain_resolver, intake.set_aside_helpers, manifest, _eng())
+    parsed = frontend.parse(path, change, context)
+    before_parsed, after_parsed = parsed.before, parsed.after
+    collect, collect_helpers = parsed.collect_tests, parsed.collect_helpers
 
     if (
-        is_python
+        frontend is PYTHON
         and judged_test
         and collect
         and change.status == "modified"
@@ -235,12 +183,11 @@ def _parse_and_record_sides(
             )
 
     if report_context is not None:
-        if is_js_test:
-            report_context.javascript_coverage(path, 0, change.before, before_parsed)
-            report_context.javascript_coverage(path, 1, change.after, after_parsed)
-        if is_python or is_js_test:
-            report_context.snapshot(path, 0, change.before)
-            report_context.snapshot(path, 1, change.after)
+        if frontend.coverage is not None:
+            frontend.coverage(report_context, path, 0, change.before, before_parsed)
+            frontend.coverage(report_context, path, 1, change.after, after_parsed)
+        report_context.snapshot(path, 0, change.before)
+        report_context.snapshot(path, 1, change.after)
         report_context.parsed(path, 0, before_parsed)
         report_context.parsed(path, 1, after_parsed)
 
@@ -255,8 +202,7 @@ def _align_and_attach_file_ir(
     path: str,
     change: FileChange,
     role: str,
-    is_python: bool,
-    is_js_test: bool,
+    frontend: Frontend | None,
     test_obligations: bool,
     judged_test: bool,
     collect: bool,
@@ -269,10 +215,11 @@ def _align_and_attach_file_ir(
     root_searcher: Any,
     oracle_resolver: CrossfileOracleResolver,
     before_by_path: dict[str, ParsedFile],
-    js_head_runners: dict[str, frozenset[str] | None],
+    collected_at_head: dict[str, bool],
 ) -> FileIR:
     """Merge cross-file oracles, align file sides into `FileIR`, and attach file-level metadata."""
     eng = _eng()
+    is_python = frontend is PYTHON
     g = surface.ir.globals
     native_context_unchanged = False
     if (
@@ -307,9 +254,9 @@ def _align_and_attach_file_ir(
     file_ir = eng.align_file(path, role, change.status, before_parsed, after_parsed)
     file_ir.test_obligations = test_obligations
     file_ir.native_assertion_context_unchanged = native_context_unchanged
-    if is_js_test and change.after is not None:
-        head_runners = eng.runner_evidence(change.after, manifest)
-        js_head_runners[path] = head_runners
+    if frontend and frontend.runner_collection and change.after is not None:
+        head_runners = frontend.runner_collection.evidence(eng, change.after, manifest)
+        collected_at_head[path] = frontend.runner_collection.collected(eng, path, head_runners)
         focus = after_parsed.focus if after_parsed is not None and after_parsed.parse_ok else None
         had_focus = before_parsed is not None and before_parsed.focus is not None
         if (
@@ -700,7 +647,7 @@ def populate_files_and_globals(
         eng._expand_renames(intake.changes, config, manifest, head_collection.excludes, surface.one_hop),
         key=lambda c: c.path,
     )
-    js_head_runners: dict[str, frozenset[str] | None] = {}
+    collected_at_head: dict[str, bool] = {}
     after_by_path: dict[str, ParsedFile] = {}
     before_by_path: dict[str, ParsedFile] = {}
     base_literals: set[str] = set()
@@ -741,18 +688,20 @@ def populate_files_and_globals(
                         report_context.unanalysed_test_files.append(unanalysed_path)
                         report_context.unanalysed_test_files.sort()
             continue
-        role, table_role, is_python, is_js_test, test_obligations, judged_test = (
+        role, table_role, frontend, test_obligations, judged_test = (
             _classify_file_change(path, change, config, surface.one_hop)
         )
+        is_python = frontend is PYTHON
+        is_js_test = frontend is JAVASCRIPT
         before_parsed, after_parsed, collect = _parse_and_record_sides(
-            path, change, role, is_python, is_js_test, judged_test,
+            path, change, role, frontend, judged_test,
             manifest, chain_resolver, intake, root_searcher, report_context,
             before_by_path, after_by_path,
         )
         file_ir = _align_and_attach_file_ir(
-            path, change, role, is_python, is_js_test, test_obligations, judged_test, collect,
+            path, change, role, frontend, test_obligations, judged_test, collect,
             single_context_change, before_parsed, after_parsed, manifest, surface, intake,
-            root_searcher, oracle_resolver, before_by_path, js_head_runners,
+            root_searcher, oracle_resolver, before_by_path, collected_at_head,
         )
         if report_context is not None:
             for unanalysed_path in unanalysed_test_paths(
@@ -806,5 +755,5 @@ def populate_files_and_globals(
         expanded_changes=expanded_changes,
         after_by_path=after_by_path,
         before_by_path=before_by_path,
-        js_head_runners=js_head_runners,
+        collected_at_head=collected_at_head,
     )

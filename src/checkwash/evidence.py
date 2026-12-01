@@ -5,7 +5,8 @@ from collections import Counter
 
 from checkwash.analysis_limits import collecting_limits, note_limit
 from checkwash.compat import removed_skip_guard
-from checkwash.frontends.python.frontend import ParsedFile, module_constants
+from checkwash.frontends.model import ParsedFile
+from checkwash.frontends.python.frontend import module_constants
 from checkwash.ir.markers import bare_names, mark_condition, marker_call, parse_expr
 from checkwash.ir.model import DiffGlobals
 

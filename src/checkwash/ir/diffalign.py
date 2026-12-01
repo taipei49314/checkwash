@@ -35,7 +35,7 @@ from collections import Counter
 from decimal import Decimal, InvalidOperation
 
 from checkwash.frontends.javascript.literals import comparable_operand
-from checkwash.frontends.python.frontend import ParsedFile, ParsedUnit
+from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir.astutil import same_expr, same_raises_check, stable_dump
 from checkwash.ir.markers import is_helper_skip, is_setup_skip, parse_text
 from checkwash.ir.model import (
