@@ -4,6 +4,17 @@ The [0.14.0 known limits](KNOWN-ISSUES-v0.14.0.md) cover unresolved
 comparisons and the opt-in large-repository mode. The dated entries below
 record the behavior of the released CLI and the development revisions.
 
+# After 0.14.0 — 2026-12-01
+
+Reproduced with the 0.14.0 source at `f4829bd5` on throwaway repositories
+([#671](https://github.com/taipei49314/checkwash/issues/671)). 0.14.0 has
+this limit, and [KNOWN-ISSUES-v0.14.0](KNOWN-ISSUES-v0.14.0.md) does not list
+it. The note is not released.
+
+| Scope | Known limit and what it means for you |
+| --- | --- |
+| Tests in a language other than Python and JS/TS ([#671](https://github.com/taipei49314/checkwash/issues/671)) | **0.14.0 source at `f4829bd5`.** In the initial 19 single-file layouts across 13 languages, the isolated weakening or skip passed with no finding and empty stderr. The published artifacts were not run. **Development change.** Fourteen of those 19 probe paths match the [language coverage](language-coverage.md) table. Changed paths count toward one `analysis incomplete` note on stderr except under `hook-json`, and in terminal and SARIF reports when rendered. A match uses only the path. Files outside the table contribute nothing to this advisory. Verdicts, exit codes, `--format json` stdout and hook answers stay the same. **Roles.** SPEC §2 still determines each file's role. In the same probe set, the removed Jest assertion continued to block in all nine `test`-role layouts. It was held at `warn` in nine of ten `prod`-role layouts. Both Python comparison cases still blocked. The [probe record](https://github.com/taipei49314/checkwash/issues/671#issuecomment-7317381565) gives the individual results. |
+
 # After 0.13.2 — 2026-11-27
 
 Found by running the 0.13.2 CLI as `check <sha>~1..<sha>` over sampled commits

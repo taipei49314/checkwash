@@ -224,7 +224,12 @@ reporter.
 **checkwash is alpha.** A pass means no known tampering pattern was flagged at
 or above your threshold; it does not prove a change is correct or honest.
 Python is the primary supported language; JS/TS support covers a bounded set of
-patterns.
+patterns. Tests in other languages do not receive assertion analysis. In
+the development version after 0.14.0, `check` counts changed paths that
+match its [language coverage](docs/language-coverage.md) table in one
+`analysis incomplete` note. The note appears on stderr except under
+`hook-json`, and in terminal or SARIF reports when rendered. The verdict,
+`--format json` stdout and hook answers stay the same.
 
 Four core limits to know before relying on a pass:
 
@@ -485,5 +490,5 @@ mypy configuration review. [Setup and CI adoption guide](https://github.com/taip
 Use the preview to review changes to tool settings. Its recorded compatibility
 comparison still fails, and enforcement on real changes remains unverified.
 
-Alpha pre-release. 22 detectors, 24209 tests collected by pytest.
+Alpha pre-release. 22 detectors, 24366 tests collected by pytest.
 Zero runtime dependencies. [Apache-2.0](https://github.com/taipei49314/checkwash/blob/main/LICENSE).

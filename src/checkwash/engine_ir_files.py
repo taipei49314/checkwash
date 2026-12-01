@@ -17,6 +17,7 @@ from checkwash.large_analysis import current_analysis
 from checkwash.policy_shadow import config_selected_at_head
 from checkwash.report.context import ReportContext
 from checkwash.unanalysed_test_files import unanalysed_test_paths
+from checkwash.unsupported_language_tests import unsupported_language_test_paths
 
 if TYPE_CHECKING:
     import types
@@ -707,6 +708,18 @@ def populate_files_and_globals(
     )
     analysis = current_analysis()
     snapshot_results = []
+
+    if report_context is not None:
+        # Reporting only, from the path alone (#671). Read from the diff's own
+        # changes, not `expanded_changes`: a rename is one change here however
+        # the engine expands it, an artifact path is still seen as a rename's
+        # other side, and a change set aside unread for its size is still a
+        # changed file. The note orders and de-duplicates, so a diff of many
+        # such files costs one append each.
+        for change in (*intake.changes, *intake.unread_changes):
+            report_context.unsupported_language_tests.extend(
+                unsupported_language_test_paths(change.path, change)
+            )
 
     for change in expanded_changes:
         path = change.path.replace("\\", "/")
