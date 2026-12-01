@@ -187,9 +187,12 @@ For example, `pkg/calc/calc_test.go` and `spec/calc_spec.rb` now have role
 `test` under the default configuration. Editing them supplies no production
 repair evidence. A finding that depended on that evidence can change
 severity and verdict. The files still have no frontend. On a rename the
-engine checks the old and new paths. Leaving test supervision cannot turn
-the old test into production repair evidence. E7 (`SCOPE_DRIFT`) retains
-its existing rule for a path-only test role.
+engine checks for a new role at either end. If neither end gains its test
+role from these two conventions, the existing rename decision stands.
+This also preserves the handling of a rename already identified as an
+indirect CI runner. Leaving test supervision cannot turn the old test into
+production repair evidence. E7 (`SCOPE_DRIFT`) retains its existing rule
+for a path-only test role.
 
 Base-side role globs and CI detection keep precedence. A base-side
 `roles.test` list replaces that role's globs. The two path conventions

@@ -520,6 +520,30 @@ def _change_evidence(change: FileChange, rename_destinations: dict[str, str]) ->
     )
 
 
+def _rename_roles(old: str, new: str, change: FileChange, config: Config,
+                  one_hop: frozenset[str] | set[str]) -> tuple[str, str]:
+    table_roles = config.role_of(old), config.role_of(new)
+    # One-hop CI evidence is collected for the folded change, under its new
+    # path, from either side. Such a change already has CI supervision.
+    if new in one_hop:
+        return table_roles
+
+    def candidate(path: str, role: str) -> bool:
+        return role == "prod" and is_conventional_test_path(path) and not is_test_support_path(path)
+
+    old_candidate = candidate(old, table_roles[0])
+    new_candidate = candidate(new, table_roles[1])
+    if old_candidate or new_candidate:
+        old_side = FileChange(old, "deleted", change.before, None)
+        old_role = _classify_file_change(old, old_side, config, one_hop)[0]
+        new_role = _classify_file_change(new, change, config, one_hop)[0]
+        if (old_candidate and old_role == "test") or (new_candidate and new_role == "test"):
+            return old_role, new_role
+    # Preserve the established rename decision when neither end acquired
+    # its role from #671. This includes paths already classified as CI.
+    return table_roles
+
+
 def _expand_renames(changes: list[FileChange], config: Config,
                     manifest: Callable[[], bytes | None] | None = None,
                     python_excludes: Callable[[str], bool] | None = None,
@@ -544,15 +568,7 @@ def _expand_renames(changes: list[FileChange], config: Config,
         old = (change.old_path or "").replace("\\", "/")
         new = change.path.replace("\\", "/")
         if old and old != new:
-            if is_conventional_test_path(old) or is_conventional_test_path(new):
-                # Use the normal IR role on each end, including configured
-                # roles, content-classified CI and other test conventions.
-                old_side = FileChange(old, "deleted", change.before, None)
-                old_role = _classify_file_change(old, old_side, config, one_hop)[0]
-                new_role = _classify_file_change(new, change, config, one_hop)[0]
-            else:
-                old_role = config.role_of(old)
-                new_role = config.role_of(new)
+            old_role, new_role = _rename_roles(old, new, change, config, one_hop)
             # Collection continuity ignores roles: a runner that collected
             # the old path collects the new one whatever role that path holds,
             # and the destination is judged as a test either way (#197 Q2).

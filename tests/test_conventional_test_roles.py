@@ -62,6 +62,39 @@ def test_rename_keeps_custom_role_on_both_sides():
     assert not ir.globals.prod_opaque_change
 
 
+def test_configured_docs_destination_preserves_existing_rename_handling():
+    config = Config()
+    path = "doc/example_test.go"
+    config.roles["docs"] = [path]
+    sample = b"package example\n"
+    change = FileChange(path, "modified", sample, sample, old_path="test/example.txt")
+    ir = build_ir([change], config, "base", "head")
+    assert [(file.path, file.role) for file in ir.files] == [(path, "docs")]
+
+
+def test_copy_of_direct_runner_moved_to_docs_keeps_original_rename():
+    script = b"#!/bin/sh\ngo test ./...\n"
+    change = FileChange("runner.md", "modified", script, script, old_path="demo_test.go")
+    ir = build_ir([change], Config(), "base", "head")
+    assert [(file.path, file.role) for file in ir.files] == [("runner.md", "docs")]
+
+
+def test_indirect_runner_rename_preserves_one_hop_ci_role():
+    script = b"#!/bin/sh\n./scripts/run-tests.sh\n"
+    helpers = {"scripts/run-tests.sh": b"#!/bin/sh\ngo test ./...\n"}
+    change = FileChange("scripts/ci.sh", "modified", script, script, old_path="clock_test.go")
+    ir = build_ir([change], Config(), "base", "head", head_reader=helpers.get)
+    assert [(file.path, file.role) for file in ir.files] == [("scripts/ci.sh", "ci")]
+    assert not ir.globals.prod_opaque_change
+
+
+def test_preexisting_test_support_path_does_not_change_rename_supervision():
+    change = FileChange("clock.go", "modified", b"package clock\n", b"package clock\n", old_path="test/clock_test.go")
+    ir = build_ir([change], Config(), "base", "head")
+    assert [(file.path, file.role) for file in ir.files] == [("clock.go", "prod")]
+    assert not ir.globals.prod_opaque_change
+
+
 @pytest.mark.parametrize("old,new,roles", [
     ("clock_test.go", "src/clock.go", {"clock_test.go": "test", "src/clock.go": "prod"}),
     ("spec/clock_spec.rb", "lib/clock.rb", {"spec/clock_spec.rb": "test", "lib/clock.rb": "prod"}),
