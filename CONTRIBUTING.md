@@ -61,6 +61,9 @@ A new frontend takes over the rows it reads. Adding a reporting row does
 not extend the two Go and RSpec path conventions that assign the test role.
 [Language coverage and roles](docs/language-coverage.md#roles)
 
+Document the evidence supplied by each frontend and cite a witness for each claimed
+rule in the [rule-by-language matrix and admission guide](docs/frontend-admission.md).
+
 For assertion syntax changes, update the independently reviewed API inventory,
 add weakening/removal and preserving controls, and qualify the actual CLI
 artifacts. See [assertion coverage](docs/assertion-coverage.md) for the contract,
@@ -71,7 +74,7 @@ when the detector's existing fixtures still pass.
 
 ```bash
 pip install -e ".[dev]"
-pytest                      # 24404 tests (collected): fixtures, e2e, perf and coverage gates
+pytest                      # 24405 tests (collected): fixtures, e2e, perf and coverage gates
 checkwash demo              # sanity: 8 tampering cases blocked, offline
 checkwash bench --local     # in-clone reproduce; omit --local to require sweep clones
 ```
