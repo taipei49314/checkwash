@@ -1110,8 +1110,8 @@ class _Declaration:
     start: int
     unit: bool
     # `.each`/`.for`: one item per row. A `test`/`it` table is one unit whose
-    # rows are its `param_cases`/`param_rows` (#428); a `describe` table's
-    # rows are not read (428.Q2c).
+    # rows are its `param_cases`/`param_rows`. A suite table contributes
+    # another independent axis to tests declared inside its callback.
     table: bool
     opening: int
     name: str | None
@@ -1303,6 +1303,15 @@ def _declaration(text: str, code: bytearray, bindings: Bindings,
         if following < len(text) and text[following] == "{" and code[following]:
             return None  # a method signature, `fit(data) {`, not a call
     title = _TITLE_RE.match(text, opening + 1)
+    name = title.group("name") if title else None
+    name_end = title.end() if title else None
+    if table and call and call[0]:
+        first, last = call[0][0]
+        source = text[first:last].strip()
+        literal = _TITLE_RE.fullmatch(source)
+        if literal is None or (source.startswith("`") and "${" in source):
+            name = _computed_table_title(bindings, source, first)
+            name_end = last if name is not None else None
     if prefix and title is None and (call is None or all(
             _callback_body(bindings, call[0][position]) is None
             for position in (1, 2) if position < len(call[0]))):
@@ -1339,11 +1348,44 @@ def _declaration(text: str, code: bytearray, bindings: Bindings,
             markers.append(Marker(name=name, text=source, span=where))
     return _Declaration(
         start=match.start(), unit=unit, table=table, opening=opening,
-        name=title.group("name") if title else None,
-        name_end=title.end() if title else None,
+        name=name, name_end=name_end,
         call=call, markers=markers, focus=focus,
         rows=rows if tables == 1 else None, passes_row=passes_row,
     )
+
+
+def _computed_table_title(bindings: Bindings, source: str, position: int) -> str | None:
+    """Read a sum of literal strings and same-file names bound to literal strings."""
+    atom = re.compile(r"""\s*(?:(?P<q>['"`])(?P<value>(?:(?!(?P=q))[^\\\r\n])*)(?P=q)|(?P<name>""" + NAME + r"""))\s*""")
+    parts = []
+    cursor = 0
+    while cursor < len(source):
+        match = atom.match(source, cursor)
+        if match is None:
+            return None
+        value = match.group("value")
+        quote = match.group("q")
+        if value is None:
+            name = match.group("name")
+            scope = bindings._declaration_scope(name, position)
+            entry = bindings.initializer_text.get((scope, name))
+            if entry is None or bindings.initializer(name, position) is None:
+                return None
+            end, masked = entry
+            literal = atom.fullmatch(bindings.text[end - len(masked):end])
+            if literal is None or literal.group("value") is None:
+                return None
+            value, quote = literal.group("value"), literal.group("q")
+        if quote == "`" and "${" in value:
+            return None
+        parts.append(value)
+        cursor = match.end()
+        if cursor == len(source):
+            return "".join(parts)
+        if source[cursor] != "+":
+            return None
+        cursor += 1
+    return None
 
 
 def _test_body(text: str, code: bytearray, bindings: Bindings,
@@ -1402,7 +1444,7 @@ def _declarations(text: str, code: bytearray, bindings: Bindings) -> list[_Decla
         scanned = declaration.unit and declaration.name is not None
         if scanned:
             declaration.named_callback = _named_test_body(bindings, declaration)
-        if scanned or declaration.markers or declaration.focus is not None:
+        if scanned or declaration.table or declaration.markers or declaration.focus is not None:
             declaration.callback = _test_body(text, code, bindings, declaration)
         declarations.append(declaration)
     return declarations
@@ -2880,6 +2922,69 @@ def _read_table(text: str, code: bytearray, bindings: Bindings, declaration: _De
         assertion.left_names = _columns_read(bindings, assertion.left, position, scope, columns)
 
 
+@dataclass
+class _SuiteAxis:
+    start: int
+    end: int
+    count: int | None
+    tables: tuple[ParamTable, ...]
+    scope: int
+    columns: dict[str, str]
+
+
+def _suite_axes(text, code, bindings, declarations, reads):
+    """Cache each suite's rows once, then share them with its lexical children."""
+    active: list[_SuiteAxis] = []
+    result = {}
+    for item in declarations:
+        while active and active[-1].end <= item.start:
+            active.pop()
+        if item.unit:
+            if active and active[-1].start <= item.start:
+                result[item.start] = tuple(active)
+            continue
+        if not item.table or item.callback is None:
+            continue
+        start, end, _, argument = item.callback
+        count, tables, shape = _table_rows(text, code, bindings, item, reads)
+        columns = {}
+        if tables and shape:
+            table = tables[0]
+            # A suite and its child may both use positional columns named '#1'.
+            names = tuple(f"suite{len(active) + 1}.{key}" for key in table.names)
+            local = _parameter_columns(bindings, argument, table.names, shape, item.passes_row)
+            rename = dict(zip(table.names, names))
+            columns = {key: rename[value] for key, value in local.items()}
+            tables = (ParamTable(names, table.rows, table.disabled),)
+        active.append(_SuiteAxis(start, end, count, tables, bindings.scope(start), columns))
+    return result
+
+
+def _inherit_suite_rows(bindings: Bindings, side: UnitSide, axes: tuple[_SuiteAxis, ...]) -> None:
+    count = side.param_cases if side.param_cases is not None else 1
+    complete_rows = not side.param_rows_unknown and (side.param_cases is None or bool(side.param_rows))
+    tables = []
+    for axis in axes:
+        if axis.count is None or side.param_rows_unknown:
+            side.param_cases, side.param_rows, side.param_rows_unknown = None, (), True
+            return
+        count *= axis.count
+        if count.bit_length() > 53:
+            side.param_cases, side.param_rows, side.param_rows_unknown = None, (), True
+            return
+        tables.extend(axis.tables)
+        complete_rows = complete_rows and bool(axis.tables)
+        if axis.columns:
+            for assertion in side.assertions:
+                position = assertion.span[0]
+                right = _columns_read(bindings, assertion.operand_source, position, axis.scope, axis.columns)
+                left = _columns_read(bindings, assertion.left, position, axis.scope, axis.columns)
+                assertion.right_depends_on = tuple(sorted(set(assertion.right_depends_on) | set(right)))
+                assertion.left_names = tuple(sorted(set(assertion.left_names) | set(left)))
+    side.param_rows = (*tables, *side.param_rows) if complete_rows else ()
+    side.param_cases = count
+
+
 def _decoded(data: bytes) -> str:
     return data.decode("utf-8-sig", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
@@ -2920,6 +3025,7 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
     const_reads = _ConstReads(text, code, bindings,
                               dict(_trim(text, code, d.rows[1]) for d in written
                                    if d.rows is not None and d.rows[0] == "array"))
+    suite_axes = _suite_axes(text, code, bindings, declarations, const_reads)
     # What nested units inherit, the file's first focus, and the units that
     # focus stops running.
     ancestors = [d for d in declarations
@@ -3178,6 +3284,8 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
         )
         if declaration.table:
             _read_table(text, code, bindings, declaration, side, const_reads, callback)
+        if declaration.start in suite_axes:
+            _inherit_suite_rows(bindings, side, suite_axes[declaration.start])
         units.append(ParsedUnit(qualname=name, span=(declaration.start, unit_end), side=side))
     # A declaration counts with an inline callback, which a runner collects
     # as a test or a suite; a bare `.test(value)` call is a method. A parked
@@ -3197,6 +3305,7 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
             if assertion.form == "tautology":
                 assertion.predicate, assertion.positive = None, True
     return ParsedFile(parse_ok=True, units=units, focus=focus, declares_tests=declares_tests,
+                      unresolved_table_titles=sum(d.table and d.name is None for d in declarations),
                       swallowing_handlers=handlers,
                       unreachable_assertion_spans=tuple(sorted(unreachable)),
                       unreachable_unjudged_assertion_spans=tuple(sorted(unreachable_unjudged)))

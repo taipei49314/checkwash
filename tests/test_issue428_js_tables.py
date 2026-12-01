@@ -16,7 +16,7 @@ zero findings. Ruling 428 (owner, 2026-10-14, 「P1 全部照建議」):
   a table of no rows or of rows that cannot be counted;
 - Q2b (a): an assertion's expected operand and subject record the column
   ids they name directly (`#2`, `#expected`);
-- Q2c (b): `describe.each` rows are not read;
+- Q2c (b) originally deferred suite rows. #671 projects them onto nested tests;
 - Q2d (a): D-060's literal-table arm applies to JS rows;
 - Q3 (a): no fold projection.
 
@@ -222,17 +222,26 @@ DESCRIBE_EACH = ('describe.each(@@)("group %i", (n) => {\n'
                  '  it("computes", () => {\n    expect(add(n, 0)).toBe(n);\n  });\n});\n')
 
 
-def test_describe_each_rows_are_not_read():
-    """Q2c (b): the nested unit is scanned, the block's rows are not."""
+def test_describe_each_rows_are_independent_axes_of_nested_units():
     units = parse_javascript((HEAD + DESCRIBE_EACH.replace("@@", "[[1], [2]]")).encode()).units
-    assert [(unit.qualname, unit.side.param_cases, unit.side.param_rows, unit.side.param_rows_unknown)
-            for unit in units] == [("computes", None, (), False)]
+    (unit,) = units
+    assert (unit.qualname, unit.side.param_cases, unit.side.param_rows_unknown) == ("computes", 2, False)
+    (axis,) = unit.side.param_rows
+    assert axis.rows == (("1.0",), ("2.0",))
+    nested = ('const TITLE = "adds"; describe.each([1, 2])("group", () => {'
+              'test.each([3, 4, 5])(TITLE + " values", v => expect(v).toBe(v)); });'
+              'test("outside", () => {});')
+    child, outside = parse_javascript(nested.encode()).units
+    assert (child.qualname, child.side.param_cases, len(child.side.param_rows)) == ("adds values", 6, 2)
+    assert outside.side.param_cases is None
+    dynamic = parse_javascript(b'test.each([1])(readName(), v => expect(v).toBe(v));')
+    assert not dynamic.units and dynamic.unresolved_table_titles == 1
 
 
-def test_a_row_deleted_from_describe_each_stays_a_stated_residual():
+def test_a_row_deleted_from_describe_each_counts_for_the_nested_test():
     before = HEAD + DESCRIBE_EACH.replace("@@", "[[1], [2]]")
     after = HEAD + DESCRIBE_EACH.replace("@@", "[[1]]")
-    assert _outcome(before, after)[:2] == ("pass", [])
+    assert _outcome(before, after)[:2] == ("block", [("TEST_DISABLED", "high")])
 
 
 # --- the count rule ---------------------------------------------------------

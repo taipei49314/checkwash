@@ -93,8 +93,9 @@ negated precision is not assigned the same weakening direction. These additions
 do not implement general JS/TS parsing, arbitrary helper execution, suite
 collection, async completion, or production repair evidence. Since #428
 (v0.9.0), a `test.each`, `it.each` or `test.for` table is one unit whose
-callback is scanned as a test's and whose countable rows are read; a
-`describe.each` table's rows are not.
+callback is scanned as a test's and whose countable rows are read. Each
+surrounding inline `describe.each` callback contributes an independent table
+to that unit. A runtime-dependent table keeps the combined count unknown.
 
 ```bash
 python -m pytest tests/test_assertion_contract.py tests/test_js_coverage.py tests/test_js_chai.py

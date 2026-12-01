@@ -341,8 +341,10 @@ finding. For stricter enforcement, see the `fail-on: warn` and base-side
 In JS/TS (since v0.9.0, [#428](https://github.com/taipei49314/checkwash/issues/428)),
 each `test.each`, `it.each` and `test.for` table with a static title is a unit
 whose rows are counted when written as an inline array, tagged template or
-same-file `const` used only as a table; `describe.each` rows and computed-title
-tables remain unread.
+same-file `const` used only as a table. Countable `describe.each` rows multiply
+the cases of each enclosed test. A table title may also concatenate literal
+strings and local names with known literal-string values. Runtime-dependent
+titles are reported as incomplete in terminal and SARIF output.
 
 For the 60-case refactor corpus, **6 of 60** (4 of 57 strictly qualified) is
 the static source readback retained since the

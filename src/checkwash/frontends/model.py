@@ -79,6 +79,7 @@ class ParsedFile:
     unreachable_unjudged_assertion_spans: tuple[tuple[int, int], ...] = ()
     # Diagnostic evidence from the ordinary parse, outside the IR.
     has_requested_table_fixture: bool = field(default=False, compare=False, repr=False)
+    unresolved_table_titles: int = field(default=0, compare=False, repr=False)
 
 
 def normalize_source(data: bytes) -> str:

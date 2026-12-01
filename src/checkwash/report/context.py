@@ -114,6 +114,11 @@ class ReportContext:
     def javascript_coverage(self, path: str, side: int, data: bytes | None, parsed) -> None:
         if data is not None and parsed is not None:
             side_name = "before" if side == 0 else "after"
+            if parsed.unresolved_table_titles:
+                self.analysis_gaps.append(
+                    f"analysis incomplete: {path} ({side_name}) has "
+                    f"{parsed.unresolved_table_titles} JS/TS table title(s) with an unresolved value"
+                )
             if (path, side_name) not in self.coverage_files:
                 self.coverage_files.append((path, side_name))
                 self.coverage_files.sort(key=lambda item: (item[0], item[1] != "before"))

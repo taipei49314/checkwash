@@ -320,8 +320,9 @@ written, whose liveness is read as any unit's and whose rows are its test
 items: a deleted row, or a plain test turned into a table of no rows or of
 rows that cannot be counted, is reported as no longer running. In v0.8.0
 these tables are not scanned at all: their assertions, their rows and their
-deletion go unchecked. The rows of a `describe.each` table are still not
-read.
+deletion go unchecked. On the current branch, countable rows from each
+enclosing inline `describe.each` multiply a test's item count. A title can
+concatenate literal strings and local names with known literal-string values.
 It is a bounded text scan, not a full JavaScript parser or a general assertion
 library model. JS/TS production semantics remain unread, so a modified
 production file the engine cannot parse is the only repair evidence a JS/TS
