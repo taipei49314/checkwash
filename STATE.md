@@ -1,6 +1,51 @@
 # STATE — read this first when taking over
 
-Updated: 2026-11-30 (0.14.0 verified for public installation).
+Updated: 2026-12-01 (#671 round 1: a note for changed test files in languages without a frontend; its SPEC, THREATMODEL and DECISIONS text awaits the maintainer's approval).
+
+## 2026-12-01: changed test files in languages without a frontend are named (#671 round 1, D-223)
+
+Not released. Nelson opened #671 on 2026-12-01 and gave it to a Claude Code
+session on LAPTOP-01AGNPJU the same day (「我在checkwash有新開一筆issue
+交給你了」). The issue proposes seven rounds; this is the first, "make the
+gap visible".
+
+- **Reproduction.** Both parts of #671 section 1 reproduce on the 0.14.0
+  source at `f4829bd5` (Windows 11, CPython 3.11.9): a Go test weakened,
+  skipped and partly deleted passes with no finding and no note, and a
+  comment appended to `calc_test.go` holds a removed Jest assertion at
+  `warn`. Eighteen more layouts across thirteen languages were tried; the
+  results, and the items #671 lists as not verified, are in a comment on the
+  issue.
+- **Change (reporting only).** `src/checkwash/unsupported_language_tests.py`
+  holds one table of default test layouts of Go, Rust, Java, Kotlin, Scala,
+  Groovy, Ruby, PHP, Swift, Elixir and Dart, decided by path alone and
+  written from each tool's documentation
+  ([language coverage](docs/language-coverage.md)). A changed, added,
+  deleted or renamed file in the table gives one `analysis incomplete: <N>
+  test file(s) in an unsupported language (<languages>) not analysed:
+  <paths>` note on stderr (not under `hook-json`), in the term report and in
+  SARIF. Verdicts, exit codes, JSON stdout, the IR, roles, hook answers and
+  `--coverage-report` are unchanged.
+- **Protected text (L1), proposed and not yet approved.** One paragraph in
+  `SPEC.md` §9, THREATMODEL row 194 ("Open, stated") and `DECISIONS.md`
+  D-223. `benchmarks/FAILURES.md` is regenerated: `212 -> 213` bypasses,
+  `93 -> 94` not closed.
+- **Review.** Three Claude sub-agents read a first version before anything
+  was pushed: whether anything but the note changes, the table against each
+  tool's documentation, and every written claim against the code and the
+  probe records. None found a difference in a verdict, an exit code or
+  machine output. Their findings changed the table (Rust, the JVM rows,
+  Ruby, PHP and the `vendor` rule were tightened; Kotlin Multiplatform's
+  `commonTest` and the Swift Package Manager's `Tests` were added), made a
+  rename read from the diff before the engine expands it, added tests the
+  first version passed without, and corrected the wording here and in the
+  other documents.
+- **Still open in #671.** The role such a file takes (SPEC §2, the
+  maintainer's question Q1): where it is `prod`, editing it can still be
+  production repair evidence. A coverage-report scope per language, the
+  frontend boundary, the admission kit and a third language are later rounds.
+- **Not run.** macOS; Linux beyond one reviewer's sample under WSL; the
+  published 0.14.0 artifacts.
 
 ## CheckWash 0.14.0 published
 

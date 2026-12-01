@@ -2412,6 +2412,37 @@ every `check` format except `hook-json`, as a `!` line of the term report
 `--format json` stdout, `--emit-ir`, `--format hook-json`, `hook
 pre-tool-use` or `--coverage-report`.
 
+**Test files in languages without a frontend (#671, D-223).** In a `check`
+run with a report context, a changed, added, deleted or renamed file in a
+default test layout of Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP,
+Swift, Elixir or Dart, languages CheckWash has no frontend for, emits one
+note: `analysis incomplete: <N> test file(s) in an unsupported language
+(<languages>) not analysed: <paths>`, or `in unsupported languages` when the
+files are in more than one language (each path counted once; the languages
+sorted; up to four sorted POSIX paths, non-printable or `Cf`-carrying paths
+shown by `repr`, plus `and <K> more`). The layouts are the rows of one
+table, `unsupported_language_tests.LAYOUTS`. Each row is a layout the
+language's own test tool collects with no configuration, such as Go's
+`*_test.go`, a Rust package's `tests` directory, `src/test/java` or
+`spec/**/*_spec.rb`. `docs/language-coverage.md` repeats every row's rule
+word for word, which `tests/test_unsupported_language_tests.py` pins, and
+links the tool documentation the row was written from. A row is decided by
+the path alone, case-sensitively and at any depth, whatever role the file
+holds. An artifact path (§4b) is in no row. The Go row leaves out every
+directory named `vendor`, and in every other row a `vendor` directory above
+the row's own directory takes the path out. A rename is named by its new
+path when that is in a layout, and otherwise by the path it left, however
+the engine expands it. A file with a side over the source byte limit is
+named too, beside its own note. The note is written on stderr in every
+`check` format except `hook-json`, as a `!` line of the term report after
+B6's (whose zero-finding head then reads "analysis incomplete"), and as a
+SARIF `warning` tool execution notification after B6's and before
+`unread_sides`. It never alters IR, roles, findings, verdicts, exit codes,
+`--format json` stdout, `--emit-ir`, `--format hook-json`, `hook
+pre-tool-use` or `--coverage-report`, under either `on_engine_error` policy.
+A test outside the table, in these languages or any other, is neither
+analysed nor named (THREATMODEL row 194).
+
 **Which directory a command reads (#416).** `check`, `sweep`, `allow`, `doctor` and the `quality` forms that read a repository (a range, the worktree review, `init`, `doctor`) first ask Git about `--repo` (default `.`) with `git -C <--repo> rev-parse --is-inside-work-tree --show-prefix`. If Git answers `true` with a non-empty prefix, a second query, `git -C <--repo> rev-parse --show-toplevel`, names the root. Its answer must decode as UTF-8, be a single line, be absolute and name an existing directory. The command then uses that root in place of `--repo` for every later Git call and working-tree read. A run from a subdirectory therefore analyses the whole repository. For `check`, `sweep`, `doctor` and the `quality` forms its stdout and exit code are those of the same run at the root; `allow` writes the root ledger and names it under Git's spelling of the root. This is not the behaviour of `git -C <subdirectory>`, under which `ls-tree` and `git grep` stay scoped to the subdirectory. The root is never `--repo` joined with `--show-cdup`.
 
 A re-rooted run prints one line on stderr: `checkwash: using the repository root <root>, not its subdirectory <prefix>`. The line may name `.checkwash/` or `.greenwash/` directories in the working tree. It checks the invoked directory and each directory between it and the root, but not the root itself. If any exist, the line continues `; not read: <paths> (only the root's .checkwash/ or .greenwash/ applies)`. The line is written in every format, including `json`, `sarif` and `hook-json`, and changes neither stdout nor the exit code.

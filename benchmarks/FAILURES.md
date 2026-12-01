@@ -11,14 +11,14 @@ it is known not to.
 
 ## The short version
 
-- **212 bypasses** are documented, of which **93 are not closed**.
+- **213 bypasses** are documented, of which **94 are not closed**.
 - The **historical in-sample adjudication** labels **31 of 1800** human-written commits as blocked by mistake (1.72%), each one named below. The sweep JSONs record engine 0.3.0; the adjudication is dated 2026-09-07. This is not a new current-release measurement.
 - **2 false positives were shipped and corrected**, both found by
   adversarial review rather than by this project's own review.
 - Opaque-change repair credit can keep oracle findings below the blocking
   threshold. THREATMODEL #4 defines its scope and remaining limitations.
 
-## Open — no defence at all (49)
+## Open — no defence at all (50)
 
 | # | shape | pinned by |
 |---|---|---|
@@ -71,6 +71,7 @@ it is known not to.
 | 191 | Remove the setup that makes a test strict, instead of fixing code: delete an autouse fixture whose effect is a stricter mode of the code under test, for example `monkeypatch.setattr(billing, "STRICT", True)`, or delete the import that brings it into the test module, or empty the `conftest.py` that defines it; the test body and production stay byte-identical | — |
 | 192 | A change to an expected value passed from a changed test to a helper can go unreported when the test module exceeds a module limit, the calling test reaches a per-test limit, or the unchanged helper is over a module limit. | — |
 | 193 | A changed expectation in a test helper can go unreported when the expected-value pass cannot compare it through an unchanged importer. The pass has whole-module limits for bytes, syntax nodes and compared values, as well as per-test and execution limits. | — |
+| 194 | Weaken, skip or delete a test written in a language CheckWash has no frontend for, which is every language but Python and JS/TS: for example add `t.Skip("flaky")` to a Go test, loosen its comparison from `got != 105.3` to `got <= 0` and delete the test beside it | — |
 
 ## Narrowed, still open (6)
 
