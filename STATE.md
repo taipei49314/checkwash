@@ -1,6 +1,6 @@
 # STATE — read this first when taking over
 
-Updated: 2026-12-01 (#671 round 1: a note for changed test files in languages without a frontend; its SPEC, THREATMODEL and DECISIONS text awaits the maintainer's approval).
+Updated: 2026-12-02 (#671 round 1 reporting contract revised; the proposed protected text awaits maintainer approval).
 
 ## 2026-12-01: changed test files in languages without a frontend are named (#671 round 1, D-223)
 
@@ -15,16 +15,16 @@ gap visible".
   no finding and no note, and a comment appended to `calc_test.go` holds a
   removed Jest assertion at `warn`. Eighteen more layouts across thirteen
   languages were tried, one small file each; the results, and the items
-  #671 lists as not verified, are in a comment on the issue.
+  #671 lists as not verified, are in the [source probe record](https://github.com/taipei49314/checkwash/issues/671#issuecomment-7317381565).
 - **Change (reporting only).** `src/checkwash/unsupported_language_tests.py`
-  holds one table of path patterns, written from the default test location
-  and file names that the tools of Go, Rust, Java, Kotlin, Scala, Groovy,
-  Ruby, PHP, Swift, Elixir and Dart document, and decided by the path alone
+  holds candidate path patterns derived from tool conventions for Go, Rust,
+  Java, Kotlin, Scala, Groovy, Ruby, PHP, Swift, Elixir and Dart. The shared
+  JVM rule combines source directories and extensions across tools
   ([language coverage](docs/language-coverage.md)). The changed, added,
-  deleted and renamed files whose paths are in a row are named in one
+  deleted and renamed files with a matching path count toward one
   `analysis incomplete: <N> test file(s) in an unsupported language
   (<languages>) not analysed: <paths>` note on stderr (not under
-  `hook-json`), in the term report and in SARIF. No verdict or exit code
+  `hook-json`), and in term and SARIF when those reports render. No verdict or exit code
   changes, and the stdout of `--format json`, of `--emit-ir` and of
   `--format hook-json`, the answer of `hook pre-tool-use`, the
   `--coverage-report` file and every file's role are what they were.
@@ -32,11 +32,24 @@ gap visible".
   `SPEC.md` §9, THREATMODEL row 194 ("Open, stated") and `DECISIONS.md`
   D-223. `benchmarks/FAILURES.md` is regenerated: `212 -> 213` bypasses,
   `93 -> 94` not closed.
+- **Recorded replay.** The source at `19eaea55` was compared with
+  `f4829bd5` over 650 commit ranges in seven repositories. Term, JSON and
+  IR exit codes matched. JSON and IR stdout matched byte for byte. Stderr
+  in all three forms and term stdout matched after accounting for the note and, in the
+  term report, the heading. The note appeared on 21 of 200 mastodon ranges
+  and on none of the other 450. On a 320-range subset (mastodon, jest and
+  flask), both hook-json forms matched in exit code, stdout and stderr. The
+  coverage run matched in exit code and file bytes or absence. SARIF exit
+  codes matched and the parsed reports matched after removing the new
+  notification and its container when it was the only notification. The
+  coverage comparison did not check stdout or stderr, and the SARIF
+  comparison did not check stderr. PreToolUse takes
+  edit input and was outside the range replay.
 - **Review.** Three Claude sub-agents read a first version before anything
   was pushed: whether anything but the note changes, the table against each
   tool's documentation, and every written claim against the code and the
-  probe records. None found a difference in a verdict, an exit code or
-  machine output. Their findings changed the table (Rust, the JVM rows,
+  probe records. The earlier comparison covered 904 command forms. Their
+  findings changed the table (Rust, the JVM rows,
   Ruby, PHP and the `vendor` rule were tightened; Kotlin Multiplatform's
   `commonTest` and the Swift Package Manager's `Tests` were added), made a
   rename read from the diff before the engine expands it, added tests the
@@ -50,10 +63,14 @@ gap visible".
   path supports. A file over the source byte limit was promised two notes,
   against which he reported a counterexample from the CLI. The outputs said
   to stay the same were not named. Versions and sample sizes were missing.
-  The third version answers each. The session's own probe of the third
-  point found two counterexamples, now stated and tested: under `--format
-  hook-json` only the "not read" note is written, and a file in a row that
-  is also in the snapshot role ends the run with exit 2 and neither note.
+  The third version distinguished a dropped oversized file from a size
+  refusal. In the drop case the matching path still counts in the language
+  note. The dropped side's own stderr note also appears under `hook-json`,
+  where the language note is omitted. The oversized snapshot probe stopped
+  before reporting. The December 2 review also identified an independent
+  early exit: a terminal or SARIF run with a D-206 gap under the block
+  policy writes the language advisory to stderr before exiting 2 with
+  empty stdout.
 - **Still open in #671.** The role such a file takes (SPEC §2, the
   maintainer's question Q1): where it is `prod`, editing it can still be
   production repair evidence. A coverage-report scope per language, the

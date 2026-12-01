@@ -2,12 +2,10 @@
 
 CheckWash analyses tests written in Python and, for a bounded set of
 patterns, in JavaScript and TypeScript ([assertion coverage](assertion-coverage.md)).
-It has no frontend for any other language. A test written in Go, Rust, Java,
-Ruby or any other language is not parsed, so no test rule judges it:
-weakening it, skipping it or deleting it is not reported.
-
-On `main` after 0.14.0, a `check` run says so when the diff changes a file
-whose path is in a row of the table below. 0.14.0 and earlier print nothing.
+Tests in languages without a frontend do not receive assertion analysis.
+In the development version after 0.14.0, `check` counts changed paths that
+match the table below in one advisory note. The 0.14.0 source at
+`f4829bd5` did not produce this note.
 
 ```text
 checkwash: analysis incomplete: 1 test file in an unsupported language (Go) not analysed: calc_test.go
@@ -24,9 +22,13 @@ The note changes no verdict and no exit code, under either
 It adds three things:
 
 - one line on standard error, in every `check` format except `hook-json`;
-- a `!` line in the terminal report, whose heading reads "analysis
+- a `!` line when the terminal report is rendered. Its heading reads "analysis
   incomplete" when there are no findings;
-- one `warning` tool execution notification in SARIF.
+- one `warning` tool execution notification when the SARIF report is rendered.
+
+When an unread-importer gap (D-206) ends a terminal or SARIF run under
+`on_engine_error = "block"`, the CLI has already written the advisory to
+stderr and exits 2 with empty stdout.
 
 Five outputs are byte for byte what they are without it:
 
@@ -36,16 +38,14 @@ Five outputs are byte for byte what they are without it:
 - the answer `hook pre-tool-use` prints;
 - the file `--coverage-report` writes.
 
-So are the findings each format reports and the role of every file.
+The note also leaves findings and file roles unchanged.
 
 ## The table
 
-Each row is a path pattern, written from the default location and file
-names that the language's own test tool documents. A row reads the path and
-nothing else: no file is opened, no manifest is looked for, and the
-project's configuration is not read. So a path in a row has the shape its
-tool's default looks for. That does not make it a file the tool runs, and
-the note calls it a test file on the strength of its path alone.
+CheckWash derives these candidate patterns from documented test locations
+and filenames. Some rows combine conventions from several tools. A match
+uses only the path. The note counts it without consulting manifests,
+project settings, or the framework's collection rules.
 
 Extensions, file names and directory names match exactly as written, case
 included. A file that is changed, added or deleted is named by its own
@@ -119,10 +119,13 @@ Wider, where a path cannot settle the question:
 - **Rust.** The row takes every `.rs` file beneath `tests`, shared modules
   and fixtures included. Cargo compiles the files directly in the directory,
   and a subdirectory's `main.rs`, as test targets.
-- **Java, Kotlin, Scala and Groovy.** The rows take every file of their
-  extension beneath the source directory, helpers included. Maven's Surefire
-  includes by default the classes named `Test*`, `*Test`, `*Tests` and
-  `*TestCase`.
+- **Java, Kotlin, Scala and Groovy.** The shared `src/test/` rule combines
+  all four extensions with directories used by multiple build tools. For
+  example, it counts `src/test/java/Example.groovy`. Gradle's Groovy plugin
+  accepts only Java source in `src/test/java`. The rows also count helpers
+  whose names fall outside Surefire's default test-class patterns.
+  [Gradle Groovy project layout](https://docs.gradle.org/current/userguide/groovy_plugin.html#sec:groovy_project_layout)
+  and [Surefire default inclusions](https://maven.apache.org/surefire/maven-surefire-plugin/examples/inclusion-exclusion.html#inclusions).
 - **Swift.** The row takes every subdirectory of `Tests`. The Swift Package
   Manager looks there for a directory named after each test target that
   `Package.swift` declares.
@@ -131,18 +134,17 @@ Wider, where a path cannot settle the question:
 
 The table reads the path alone, so both of these hold:
 
-- A path in a row is named even where the project's configuration does not
+- A changed path in a row is counted even where the project's configuration does not
   run it.
-- A path in no row gets no note, whatever the file holds and wherever the
-  project's configuration puts its tests. Such a test is not analysed
-  either.
+- A path outside every row contributes nothing to this note. Tests at such
+  paths in languages without a frontend receive no assertion analysis.
 
 Paths in no row include:
 
 - **Languages without a row.** .NET (`dotnet test` finds test projects, not
-  paths), C and C++, Objective-C, and every other language.
-- **Tests inside the source tree.** A Rust `#[cfg(test)]` module sits in the
-  file it tests, which is where the Rust Book's convention puts unit tests.
+  paths), C, C++ and Objective-C.
+- **Tests inside the source tree.** A Rust `#[cfg(test)]` module in
+  `src/lib.rs` falls outside the Rust row.
 - **Other locations a tool or a project uses.** A Gradle test suite or
   source set of another name (`src/integrationTest/`), an Android build
   variant's directory (`src/testMyFlavor/`), a Kotlin Multiplatform target's
@@ -156,12 +158,12 @@ Paths in no row include:
 
 ## A file over the size limit
 
-A side over the 1,000,000-byte source limit does not take a file out of the
-note (SPEC §4b):
+SPEC §4b distinguishes files over the effective source byte limit
+(1,000,000 bytes by default).
 
-- Where CheckWash drops the change, the file is still named wherever this
-  note is written, beside the "not read" note of the dropped side. Under
-  `--format hook-json` only the "not read" note appears.
+- Where CheckWash drops the change, a matching path still counts in the
+  advisory. The dropped side has its own "not read" note, including on
+  stderr under `--format hook-json`, which omits the language advisory.
 - Where CheckWash refuses the run, because a detector must read the path,
   the run ends as an engine error (exit 2 outside the hooks) and prints
   neither note. A file in a row that is also in the snapshot role, such as
@@ -169,7 +171,8 @@ note (SPEC §4b):
 
 ## Roles
 
-The file keeps the role SPEC §2 gives it. `pkg/calc/calc_test.go`,
+The file keeps the role SPEC §2 gives it. With the probe configuration,
+`pkg/calc/calc_test.go`,
 `crates/calc/tests/calc.rs`, `spec/calc_spec.rb` and
 `app/src/androidTest/java/CalcTest.java` are `prod`. A change to an existing
 `prod` file that CheckWash cannot analyse counts as production repair
@@ -180,13 +183,12 @@ matched in any case and mostly as plain substrings, so "perspective" holds
 one). So a comment added to `calc_test.go` can hold a removed JavaScript
 assertion at `warn`, and the same edit gives no evidence when a comment in
 the file says `go test`. JUnit, PHPUnit, XCTest, xUnit and GoogleTest are
-not among those names. A file beneath a `test` directory, or beneath the
-repository's own `tests/`, already has the `test` role and gives no such
-evidence; `src/test/java/` is one of those.
+not among those names. The nine probe files with the `test` role gave no
+such evidence. They included a Java test under `src/test/java/`.
 [#671](https://github.com/taipei49314/checkwash/issues/671) tracks the role.
 
 ## Adding a language
 
-A frontend for one of these languages replaces its rows: the files it parses
-are judged by every rule, and the note is left for the paths it does not
-read. [CONTRIBUTING](../CONTRIBUTING.md#adding-a-language) has the rest.
+[#671](https://github.com/taipei49314/checkwash/issues/671) leaves the next
+frontend and its coverage to a later round. The current contribution
+requirements are in [CONTRIBUTING](../CONTRIBUTING.md#adding-a-language).

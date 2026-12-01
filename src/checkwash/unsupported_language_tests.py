@@ -1,21 +1,15 @@
 """Changed test files in languages CheckWash has no frontend for (#671).
 
 Reporting evidence only, as `unanalysed_test_files` (B6) is: surfaced on
-stderr, the terminal report, and SARIF `toolExecutionNotifications`. Never
-alters IR, roles, findings, verdicts, exit codes, `--format json` stdout,
+stderr except under `hook-json`, and in terminal and SARIF reports when
+rendered. Never alters IR, roles, findings, verdicts, exit codes, `--format json` stdout,
 `--emit-ir`, `--format hook-json`, `hook pre-tool-use`, or `--coverage-report`.
 
-Each row of the table is a path pattern, written from the default location
-and file names that a language's own test tool documents. A row reads the
-path and nothing else: no file is opened, no manifest is looked for, and
-the project's configuration is not read. So a path in a row has the shape
-its tool's default looks for, which does not make it a file that tool runs,
-and the note calls it a test file on the strength of its path alone. A path
-in no row gets no note, whatever the file holds (a .NET, C or C++ test, a
-test module inside a Rust source file, a test wherever a project's
-configuration puts it outside the rows). `docs/language-coverage.md` repeats
-each row's rule word for word, links its upstream documentation and says
-where each row is narrower or wider than its tool.
+The path patterns derive from documented test conventions. The shared JVM
+rule combines source directories and extensions from multiple tools. Each
+row counts candidates by path alone, regardless of what the project runs.
+`docs/language-coverage.md` repeats each rule, cites the upstream
+documentation and describes differences from the tools' collection rules.
 """
 
 from __future__ import annotations
@@ -173,7 +167,7 @@ def unsupported_test_language(path: str) -> str | None:
     """The language of the row `path` is in, or None.
 
     Decided by the path as written: extensions, file names and directory
-    names match as each tool's documentation spells them, and nothing is
+    names match as the CheckWash table spells them, and nothing is
     case-folded. An artifact path is in no row (SPEC §4b). In every row but
     Go's, which names `vendor` itself, a `vendor` directory above the row's
     own directory takes the path out; one below it is a directory of the
@@ -197,9 +191,8 @@ def unsupported_language_test_paths(path: str, change: FileChange) -> list[tuple
 
     A changed, added or deleted file is named by its own path. A rename is
     named by its new path when that is in a row, and otherwise by the path
-    it left: a test renamed out of its tool's default no longer runs by
-    that default. The caller
-    passes the diff's own changes, in which a rename is one change. A half of
+    it left. The caller passes the diff's own changes, in which a rename
+    is one change. A half of
     a rename the engine expanded, or an unchanged file it reads beside the
     diff, is marked `synthetic` and is not a change of its own.
     """

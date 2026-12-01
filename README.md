@@ -224,13 +224,12 @@ reporter.
 **checkwash is alpha.** A pass means no known tampering pattern was flagged at
 or above your threshold; it does not prove a change is correct or honest.
 Python is the primary supported language; JS/TS support covers a bounded set of
-patterns. Tests in any other language are not analysed. On `main` after
-0.14.0, when a diff changes a file at one of the default test paths that
-CheckWash lists for Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP, Swift,
-Elixir and Dart, `check` prints an `analysis incomplete` note (standard
-error, the terminal report and SARIF; not the JSON document or the Claude
-Code hooks) and the verdict stays as it was. The note goes by the path
-alone ([language coverage](docs/language-coverage.md)).
+patterns. Tests in other languages do not receive assertion analysis. In
+the development version after 0.14.0, `check` counts changed paths that
+match its [language coverage](docs/language-coverage.md) table in one
+`analysis incomplete` note. The note appears on stderr except under
+`hook-json`, and in terminal or SARIF reports when rendered. The verdict,
+`--format json` stdout and hook answers stay the same.
 
 Four core limits to know before relying on a pass:
 

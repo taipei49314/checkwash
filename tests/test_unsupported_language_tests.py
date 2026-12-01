@@ -642,7 +642,7 @@ def test_note_changes_no_exit_code_under_either_engine_error_policy(tmp_path: Pa
     repo = _init_repo(
         tmp_path,
         {
-            ".checkwash/config.toml": f'on_engine_error = "{policy}"\n',
+            ".checkwash/config.toml": f'[gate]\non_engine_error = "{policy}"\n',
             "calc.go": "package calc\n",
             "calc_test.go": GO_TEST,
         },

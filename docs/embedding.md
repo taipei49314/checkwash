@@ -65,13 +65,14 @@ run (the [v0.9.0 notes](#v080-to-v090) list the exceptions).
   analysis. These notes use the same channels as D-218. B6 also omits its
   stderr note under `--format hook-json`, including with `--emit-ir`.
   [SPEC §9](../SPEC.md)
-  After 0.14.0, a changed file whose path is in a row of the
-  [language coverage](language-coverage.md) table, which lists default test
-  paths of languages checkwash has no frontend for, gives one more note on
-  the same channels
+  After 0.14.0, changed paths matching the
+  [language coverage](language-coverage.md) table count toward one more note
   (`checkwash: analysis incomplete: <N> test file(s) in an unsupported language (<languages>) not analysed: <paths>`,
   or `in unsupported languages` when the files are in more than one
-  language). It follows B6's note and goes by the path alone. It changes no
+  language). It follows B6 on stderr except under `hook-json`, and in term
+  and SARIF when those reports render. If D-206 ends a term or SARIF run
+  under `on_engine_error = "block"`, stderr can carry both notes and the
+  command exits 2 with empty stdout. The language note changes no
   verdict and no exit code, and the stdout of `--format json`, of
   `--emit-ir` and of `--format hook-json`, the PreToolUse hook's answer and
   the `--coverage-report` file are byte for byte what they are without it.
