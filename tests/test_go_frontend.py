@@ -148,6 +148,24 @@ def test_role_and_collection_continuity_for_a_go_rename():
     assert "TEST_DISABLED" in {f.rule for f in findings}
 
 
+def test_go_rename_only_splits_identified_units_under_the_same_special_role():
+    config = Config()
+    old, new = "notes/clock_test.go", "notes/clock.go"
+    config.roles["docs"] = ["notes/**"]
+    for source, proves_test in ((b"// draft\n", False), (module("check.Helper()"), True)):
+        change = FileChange(new, "modified", source, source, old_path=old)
+        ctx = ReportContext()
+        ir, findings, _ = analyze([change], config, Contract(), [], datetime.date(2026, 12, 2), report_context=ctx)
+        assert ctx.go_files == [(old, "before")]
+        assert all(file.role == "docs" for file in ir.files)
+        if proves_test:
+            assert {file.path for file in ir.files} == {old, new}
+            assert "TEST_DISABLED" in {f.rule for f in findings} and not ctx.go_gaps
+        else:
+            assert [file.path for file in ir.files] == [new]
+            assert ctx.go_gaps and not findings
+
+
 def test_valid_package_only_really_removes_a_unit_and_bom_offsets_match():
     source = module("if !enabled { check.Fail() }")
     parsed = parse_go(b"\xef\xbb\xbf" + source.replace(b"\n", b"\r\n"))
