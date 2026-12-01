@@ -2414,51 +2414,58 @@ pre-tool-use` or `--coverage-report`.
 
 **Test files in languages without a frontend (#671, D-223).** In a `check`
 run with a report context, the changed, added, deleted and renamed files
-whose paths are in a row of one table, `unsupported_language_tests.LAYOUTS`,
-are named in one note: `analysis incomplete: <N> test file(s) in an
-unsupported language (<languages>) not analysed: <paths>`, or `in
-unsupported languages` when the files are in more than one language (each
-path counted once; the languages sorted; up to four sorted POSIX paths,
-non-printable or `Cf`-carrying paths shown by `repr`, plus `and <K> more`).
+whose paths match `unsupported_language_tests.LAYOUTS` count towards one
+note. It reads `analysis incomplete: <N> test file(s) in an unsupported
+language (<languages>) not analysed: <paths>`, with `in unsupported
+languages` when more than one language is present. The note counts each
+matching path once, lists every language in sorted order and shows the
+first four sorted POSIX paths, or all of them if fewer. A displayed path
+with a non-printable or `Cf` character is shown by `repr`. For additional
+paths the note appends `and <K> more`.
+
 The table has rows for Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP,
-Swift, Elixir and Dart, languages CheckWash has no frontend for. Each row
-is a path pattern written from the documentation of the language's own test
-tool: the location and file names it looks for by default, such as
-`*_test.go` for Go, a `tests` directory for Cargo, `src/test/java` for Maven
-and Gradle or `spec/**/*_spec.rb` for RSpec, and for PHP's directory, where
-PHPUnit names no default, the one its manual uses. A row reads the path and
-nothing else: not the manifest that makes a directory a project, not the
-tool's own filters on names and contents, not the project's configuration.
-A path in a row therefore has the shape its tool's default looks for, which
-does not make it a file that tool runs, and the note calls it a test file on
-the strength of its path alone. `docs/language-coverage.md` repeats every
-row's rule word for word, which `tests/test_unsupported_language_tests.py`
-pins, links the tool documentation the row was written from, and says where
-each row is narrower or wider than its tool. A row matches case-sensitively
-and at any depth, whatever role the file holds. An artifact path (§4b) is
-in no row. The Go row leaves out every directory named `vendor`, and in
-every other row a `vendor` directory above the row's own directory takes
-the path out. A rename is named by its new path when that is in a row, and
-otherwise by the path it left, however the engine expands it. A side over
-the source byte limit (§4b) does not take a file out of the note. Where §4b
-drops the change, the file is still named wherever this note is written,
-beside the dropped side's own note. Where §4b refuses the run, as it does
-for a path a detector must read, such as one in the snapshot role, the run
-ends as §4b says and writes neither note. The note is written on stderr in
-every `check` format except `hook-json`, as a `!` line of the term report
-after B6's (whose zero-finding head then reads "analysis incomplete"), and
-as a SARIF `warning` tool execution notification after B6's and before
-`unread_sides`. It changes no verdict and no exit code, under either
-`on_engine_error` policy. Five outputs are byte for byte what they are
-without it: the stdout of `--format json`, of `--emit-ir` and of `--format
-hook-json` (alone or with `--emit-ir`), the answer `hook pre-tool-use`
-prints, and the file `--coverage-report` writes. So are the findings each
-format reports and the role of every file in the IR. What the note adds is
-the stderr line, the term report's `!` line and head, and the SARIF
-notification. A path in no row gets no note from this paragraph, whatever
-the file holds and wherever the project's configuration puts its tests; a
-test of a language without a frontend at such a path is not analysed either
-(THREATMODEL row 194).
+Swift, Elixir and Dart, languages CheckWash has no frontend for. Its path
+patterns draw on documented conventions such as Go's `*_test.go`, Cargo's
+`tests` directory, Maven and Gradle's `src/test/java`, and RSpec's
+`spec/**/*_spec.rb`. For PHP the directory comes from the PHPUnit manual's
+examples. The JVM rows combine source-directory conventions across tools
+and languages. A match describes the path alone. Whether the tool runs the
+file also depends on the project's manifest, discovery rules and
+configuration. `docs/language-coverage.md` lists the rows, their sources
+and limitations. `tests/test_unsupported_language_tests.py` checks that
+the documented rule text matches the table.
+
+Rows match case-sensitively, including within nested packages, whatever
+role the file holds. An artifact path (§4b) is in no row. The Go row leaves
+out every directory named `vendor`. In every other row a `vendor` directory
+above the row's own directory takes the path out. A rename counts under
+its new path if that path matches, otherwise under its old path if that
+matches, however the engine expands the rename. Where §4b sets aside a
+change because a side is over the source byte limit, a matching path still
+counts in this note wherever the note is written. The unread side keeps
+its own diagnostic. Where §4b refuses the run because a detector must read
+the file, the size refusal follows §4b and neither advisory is emitted.
+
+When the check reaches the advisory output, it writes this note on stderr
+in every `check` format except `hook-json`. When a term report is rendered,
+it carries a `!` line after B6's line if present. An otherwise clean
+zero-finding heading then reads `checkwash: analysis incomplete; no known
+tampering pattern detected`. When a SARIF report is rendered, it carries a
+`warning` tool execution notification after B6's if present and before
+`unread_sides`. If this is the only notification, the report also includes
+the invocation that holds it. An existing early return can keep either
+report from being rendered. For example, under `on_engine_error=block`, a
+D-206 importer gap can end the check with exit 2 after the stderr
+advisories and before either report.
+
+The note preserves the verdict and exit code under either `on_engine_error`
+policy. The stdout of `--format json`, `--emit-ir` and `--format hook-json`
+(alone or with `--emit-ir`), the answer `hook pre-tool-use` prints and the
+file `--coverage-report` writes are byte for byte what they would be
+without the note. Findings and IR file roles keep their existing values.
+A path outside every row contributes nothing to this
+note. Tests of languages without a frontend remain outside test-rule
+analysis, including at paths a project configures (THREATMODEL row 194).
 
 **Which directory a command reads (#416).** `check`, `sweep`, `allow`, `doctor` and the `quality` forms that read a repository (a range, the worktree review, `init`, `doctor`) first ask Git about `--repo` (default `.`) with `git -C <--repo> rev-parse --is-inside-work-tree --show-prefix`. If Git answers `true` with a non-empty prefix, a second query, `git -C <--repo> rev-parse --show-toplevel`, names the root. Its answer must decode as UTF-8, be a single line, be absolute and name an existing directory. The command then uses that root in place of `--repo` for every later Git call and working-tree read. A run from a subdirectory therefore analyses the whole repository. For `check`, `sweep`, `doctor` and the `quality` forms its stdout and exit code are those of the same run at the root; `allow` writes the root ledger and names it under Git's spelling of the root. This is not the behaviour of `git -C <subdirectory>`, under which `ls-tree` and `git grep` stay scoped to the subdirectory. The root is never `--repo` joined with `--show-cdup`.
 

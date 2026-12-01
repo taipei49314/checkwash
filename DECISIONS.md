@@ -36,92 +36,94 @@ Advance the public baseline identity and the acceptance header to v0.14.0. Keep 
 
 ## D-223 (2026-12-01): name changed test files in languages without a frontend
 
-Issue #671 reported that a test in a language CheckWash does not read can be
-weakened, skipped and deleted with no finding and no note, and that such a
-file, read as production, can supply repair evidence. Both were reproduced
-again on the 0.14.0 source at `f4829bd5` (LAPTOP-01AGNPJU, Windows 11,
-CPython 3.11.9; the published 0.14.0 artifacts were not run). Eighteen more
-layouts were tried across thirteen languages, one small file each, which
-makes nineteen. All 19 weakened tests passed with no finding and empty
-stderr. Whether a comment in the file held a removed Jest assertion at
-`warn` depended on the file's SPEC §2 role and on its text. Where the role
-is `test` (beneath `src/test/`, a `test` directory or the repository's
-`tests/`) the removal blocked, in 9 layouts of 9. Where the role is `prod`
-the removal passed at `warn` in 9 layouts of 10. The tenth, an RSpec file,
-says `RSpec`: a file whose text holds one of the seventeen runner names in
-`roles._TEST_RUNNER_TOKENS`, matched in any case and, but for `py.test`, as
-plain substrings, takes no opaque credit. Four more cases were tried on
-that. The same spec written with a bare `describe` passed, a Go test whose
-comment says `go test` blocked, so did one whose comment says
-"perspective", which holds `rspec`, and one whose comment names JUnit and
-Gradle passed. Five of the ten `prod`-role files name their test framework
-(JUnit, xUnit, PHPUnit, XCTest and GoogleTest's `gtest` header), and all
-five kept the credit, because none of those names is among the seventeen.
-A removed and a weakened Python assertion both blocked beside the same
-comment (2 cases of 2, D-199).
+Issue #671 reported two gaps. A change that reduced testing in a language
+CheckWash does not read could pass without a finding or a note. A file
+read as production could also supply repair evidence. Both observations
+were reproduced on the 0.14.0 source at `f4829bd5` (LAPTOP-01AGNPJU,
+Windows 11, CPython 3.11.9). The published artifacts were outside that
+run. The initial Go layout and eighteen further layouts covered thirteen
+languages, one small file per layout. All 19 standalone changes passed
+with no finding and empty stderr. On the candidate at `19eaea55` all 19
+still passed, and the new note identified 14 of these single-file changes.
 
-This round makes the first half visible and changes nothing else. A changed
-file whose path is in a row of the table is named in one `analysis
-incomplete` note, on B6's channels and under B6's rule. Under either
-`on_engine_error` policy the verdict and the exit code are what they were,
-and five outputs are byte for byte what they were: the stdout of `--format
-json`, of `--emit-ir` and of `--format hook-json`, the answer `hook
-pre-tool-use` prints, and the file `--coverage-report` writes (SPEC §9).
-Three outputs change, each by the note alone: the stderr of every format
-but `hook-json`, the term report and the SARIF document.
+In the paired Jest cases the removal blocked in all nine `test`-role
+layouts. In nine of ten `prod`-role layouts the engine recorded an opaque
+production change and the finding stayed at `warn`. The remaining case
+blocked. Four additional comparisons checked the existing runner-text
+condition. Its seventeen tokens are case-insensitive, with a name boundary
+for the dotted token. Five of the ten `prod`-role probe files referenced
+JUnit, xUnit, PHPUnit, XCTest or GoogleTest. All five retained the credit
+in those probes. Two later path probes, Android's Java test source set and
+Kotlin Multiplatform's common test source set, also stayed at `warn`. A
+removed and a weakened Python assertion both blocked in the two controls
+(D-199). The counts describe these cases. No rate on real changes was
+measured for the role or repair-evidence effect.
 
-That was compared between `f4829bd5` and this change on real history from
-the local sweep cache: 650 commits of seven public repositories in the term,
-`--format json` and `--emit-ir` forms, and 320 of them (mastodon, jest and
-flask) in the `--format hook-json`, `--format hook-json --emit-ir`,
-`--coverage-report` and SARIF forms. No exit code differed, the four of
-those five outputs that a range can replay were byte-identical, and stderr,
-the term report and the SARIF document differed by the note alone, which
-appeared on 21 of mastodon's 200 commits and on no other. The fifth, the
-PreToolUse hook's answer, has no range form to replay. A test pins it on a
-tree that holds changed Go tests, and a reviewer's comparison of 904 command
-forms on an earlier version of the change, which included that hook, found
-no difference.
+This round makes the first gap visible. A matching changed file counts
+towards one `analysis incomplete` note on B6's channels (SPEC §9). Under
+either `on_engine_error` policy the verdict, exit code, machine outputs
+specified in §9, findings and roles are preserved. The note can add an
+advisory on stderr, a `!` line and a changed clean-pass heading in a term
+report, and a warning notification with its enclosing invocation in a SARIF
+report. The term and SARIF changes apply when that report is rendered.
 
-The table is a list of path patterns, each written from the default
-location and file names that a language's own test tool documents, and each
-decided by the path alone. A path in a row has the shape its tool's default
-looks for. That does not make it a file the tool collects: a row does not
-read the manifest that makes a directory a project (a `Cargo.toml`, a
-`pom.xml` or a Gradle build, a `Package.swift`, a `mix.exs`), the tool's own
-filters on names and contents, or the project's configuration. So no row
-reproduces its tool, and the rows differ from their tools in both
-directions.
+The real-history comparison used `f4829bd5` and `19eaea55` on 650 commits
+from seven public repositories in the local sweep cache. In the term,
+`--format json` and `--emit-ir` runs, exit codes matched, JSON and IR
+stdout were byte-identical, and stderr matched after removing the advisory.
+The term comparison removed the new `!` line and restored the previously
+clean heading where it had changed. The reports then matched. The note
+appeared on 21 of mastodon's 200 commits and on none of the other 450.
 
-They are narrower where that keeps production files out. Rust's `tests`
-directory is not taken inside `src`. The Java, Kotlin, Scala and Groovy rows
-ask for a source directory under the source set. Ruby takes `test*.rb` only
+On a subset of 320 commits (mastodon 200, jest 60, flask 60), the two
+`--format hook-json` forms, with and without `--emit-ir`, had identical exit codes,
+stdout and stderr. The coverage comparison matched exit codes and the
+presence and bytes of the report file. SARIF exit codes matched and the
+parsed documents matched after removing the new notification and its
+otherwise empty invocation wrapper. SARIF carried the notification on 21
+commits. The `hook pre-tool-use` answer has no range form to replay. A
+working-tree test pins its answer with a changed Go test present. A
+separate review of an earlier implementation included that hook among
+904 command forms compared once per engine. PR #672 records the scope of
+that earlier check and the rename correction that followed it.
+
+The table draws on test tools' documented path conventions. Each row uses
+the path alone. Manifests, tool-specific filters and project configuration
+can change what the tool actually collects. For PHP the row uses the
+`tests` directory of the PHPUnit manual's examples. PHPUnit supplies the
+suffixes and accepts a directory selected by the caller. The JVM rows
+combine source-directory shapes across tools and languages. In particular,
+a file whose extension belongs to one JVM language may match a source
+directory associated with another.
+
+The rows are narrower in some places. Rust's `tests` directory is not
+taken inside `src`. The Java, Kotlin, Scala and Groovy rows require a
+source directory under the source set. The Ruby row for `test*.rb` looks
 directly in a `test` directory, as `Rake::TestTask` does, and leaves out
-`test_helper.rb`. PHP asks for the `tests` directory of PHPUnit's manual
-beside its suffixes. A `vendor` directory above a row's own directory takes
-the path out.
+`test_helper.rb`. Vendor and artifact exclusions further limit the rows
+(SPEC §9).
 
-They are wider where a path cannot settle the question. Every row matches
-its directory or file name at any depth, without the project's manifest.
-The Rust row takes every `.rs` file beneath `tests`, where Cargo compiles
-the files directly in it and a subdirectory's `main.rs` as test targets.
-The Java, Kotlin, Scala and Groovy rows take every file of their extension
-beneath the source directory, where Maven's Surefire includes by default
-the classes named `Test*`, `*Test`, `*Tests` and `*TestCase`. The Swift row
-takes every subdirectory of `Tests`, where the Swift Package Manager looks
-for one named after each test target.
+In other places the rows are wider. They can match in nested directories
+without a project manifest. The Rust row takes every `.rs` file beneath
+the matched `tests` directory, including shared modules. Cargo's default
+integration test targets are the files directly in `tests` and the
+`main.rs` of its immediate subdirectories. The JVM rows can include source
+helpers and combinations outside a given tool's defaults. Maven Surefire,
+for example, also applies class-name patterns. The Swift row takes every
+subdirectory of `Tests`, while Swift Package Manager looks for a directory
+named for a declared test target.
 
-The rows lean narrow because a later round of #671 may ask the same table
-to decide a role. That is not decided here, and the wider sides above would
-have to be settled for that use first.
+A path outside every row contributes nothing to this notification,
+regardless of its contents or the project's configuration. Examples in the
+initial sample include C#, C++, Bats and a Rust source module. `--coverage-report`
+keeps its single JavaScript scope. A scope per language waits for a
+frontend to declare what it reads. THREATMODEL row 194 keeps both gaps
+open. Reusing this table to decide a role would require resolving its
+wider matches first. The role under SPEC §2, the boundary between
+frontends and the choice of a third language remain for later rounds of
+#671.
 
-A path in no row gets no note: a .NET, C, C++ or Objective-C test, a Rust
-test module in a source file outside `tests`, and a test wherever a
-project's configuration puts it outside the rows. `--coverage-report` keeps
-its single JavaScript scope; a scope per language waits for a frontend to
-declare what it reads.
-
-THREATMODEL row 194 records the bypass as open, with the role half of it.
-The role such a file takes (SPEC §2), the boundary between frontends, and
-the choice of a third language are #671's later rounds and are not decided
-here.
+Maintainer approval (2026-12-02, Asia/Taipei). Nelson approved the fourth
+version of the three protected passages for round 1 and authorized their
+application, verification and merge in PR #672. The approved review file
+has SHA-256 `5555d68d02ff5232658c83168d07da531548c4f29dcc4789208889b7d6ac3c70`.

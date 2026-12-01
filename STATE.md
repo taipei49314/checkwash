@@ -1,6 +1,6 @@
 # STATE — read this first when taking over
 
-Updated: 2026-12-02 (#671 round 1 reporting contract revised; the proposed protected text awaits maintainer approval).
+Updated: 2026-12-02 (Nelson approved the fourth version of #671 round 1 for PR #672).
 
 ## 2026-12-01: changed test files in languages without a frontend are named (#671 round 1, D-223)
 
@@ -28,10 +28,11 @@ gap visible".
   changes, and the stdout of `--format json`, of `--emit-ir` and of
   `--format hook-json`, the answer of `hook pre-tool-use`, the
   `--coverage-report` file and every file's role are what they were.
-- **Protected text (L1), proposed and not yet approved.** One paragraph in
-  `SPEC.md` §9, THREATMODEL row 194 ("Open, stated") and `DECISIONS.md`
-  D-223. `benchmarks/FAILURES.md` is regenerated: `212 -> 213` bypasses,
-  `93 -> 94` not closed.
+- **Protected text (L1).** Nelson approved version four of SPEC §9,
+  THREATMODEL row 194 and D-223 on 2026-12-02 (Asia/Taipei), and authorized
+  applying the text and merging #672 after verification. D-223 records the
+  exact draft digest. The generated failure ledger now lists 213 bypasses,
+  of which 94 are open.
 - **Recorded replay.** The source at `19eaea55` was compared with
   `f4829bd5` over 650 commit ranges in seven repositories. Term, JSON and
   IR exit codes matched. JSON and IR stdout matched byte for byte. Stderr

@@ -71,7 +71,7 @@ it is known not to.
 | 191 | Remove the setup that makes a test strict, instead of fixing code: delete an autouse fixture whose effect is a stricter mode of the code under test, for example `monkeypatch.setattr(billing, "STRICT", True)`, or delete the import that brings it into the test module, or empty the `conftest.py` that defines it; the test body and production stay byte-identical | — |
 | 192 | A change to an expected value passed from a changed test to a helper can go unreported when the test module exceeds a module limit, the calling test reaches a per-test limit, or the unchanged helper is over a module limit. | — |
 | 193 | A changed expectation in a test helper can go unreported when the expected-value pass cannot compare it through an unchanged importer. The pass has whole-module limits for bytes, syntax nodes and compared values, as well as per-test and execution limits. | — |
-| 194 | Weaken, skip or delete a test written in a language CheckWash has no frontend for, which is every language but Python and JS/TS: for example add `t.Skip("flaky")` to a Go test, loosen its comparison from `got != 105.3` to `got <= 0` and delete the test beside it | — |
+| 194 | Weakening, skipping or deleting a test in a language for which CheckWash has no frontend can leave the change unreported. The file's existing role can also affect repair evidence for a finding elsewhere in the diff. | — |
 
 ## Narrowed, still open (6)
 
