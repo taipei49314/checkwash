@@ -309,6 +309,10 @@ def test_versioned_coverage_reports_each_observed_language_at_its_own_scope(tmp_
         "tests/test_one.py": "def test_one():\n    assert 1 == 1\n",
         "one.test.js": "test('one', () => { expect(1).toBe(1); });\n",
         "two.test.ts": "test('two', () => { expect(2).toBe(2); });\n",
+        "value_test.go": (
+            'package sample\nimport "testing"\n'
+            'func TestValue(t *testing.T) { if Value() != 1 { t.Fatal("want one") } }\n'
+        ),
         "tests/test_extra.PY": "def test_extra():\n    assert True\n",
         "spec/one_spec.rb": "# sample\n",
     })
@@ -323,7 +327,7 @@ def test_versioned_coverage_reports_each_observed_language_at_its_own_scope(tmp_
     report = json.loads(versioned.read_text(encoding="utf-8"))
     assert report["checkwash_coverage_version"] == 2
     assert report["run"] == legacy["run"]
-    python, js, ts, ruby = report["scopes"]
+    python, js, ts, go, ruby = report["scopes"]
     assert python == {"language": "Python", "scope": "test_units_in_ir", "unanalysed_paths": ["tests/test_extra.PY"],
                       "files": [{"path": "tests/test_one.py", "units": 1, "parse_ok": True}]}
     assert js["language"] == "JavaScript" and ts["language"] == "TypeScript"
@@ -331,6 +335,8 @@ def test_versioned_coverage_reports_each_observed_language_at_its_own_scope(tmp_
     assert ts["files"] == [{"path": "two.test.ts", "side": "after"}]
     assert js["files"] + ts["files"] == legacy["files"]
     assert js["gaps"] + ts["gaps"] == legacy["gaps"]
+    assert go == {"language": "Go", "scope": "bounded_test_scan", "status": "no_known_gaps",
+                  "files": [{"path": "value_test.go", "side": "after"}], "gaps": []}
     assert ruby == {"language": "Ruby", "scope": "paths_without_frontend", "paths": ["spec/one_spec.rb"]}
     missing_file = _run_cli(repo, *args, "--coverage-report-version", "2")
     assert missing_file.returncode == 2 and not missing_file.stdout

@@ -43,6 +43,14 @@ def _language_scopes(ir: IR, context: ReportContext) -> list[dict]:
             "gaps": gaps,
             "unanalysed_paths": sorted(unanalysed[language]),
         })
+    scopes.append({
+        "language": "Go",
+        "scope": "bounded_test_scan",
+        "status": "incomplete" if context.go_gaps else "no_known_gaps",
+        "files": [{"path": path, "side": side} for path, side in context.go_files],
+        "gaps": [{"path": path, "side": side, "reason": reason}
+                 for path, side, reason in context.go_gaps],
+    })
     candidates = defaultdict(set)
     for path, language in context.unsupported_language_tests:
         candidates[language].add(path.replace("\\", "/"))

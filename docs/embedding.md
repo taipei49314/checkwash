@@ -554,6 +554,10 @@ version 1 JavaScript assertion report and its byte representation.
   scope. Each contains the file sides and candidate gaps for its language.
   Either a candidate gap or a B6 `unanalysed_paths` entry sets the scope
   status to `incomplete`.
+* `Go` / `bounded_test_scan` lists the file sides passed to the Go test
+  scanner. Each gap includes its path, side and reason. The status is
+  `incomplete` when the scanner reports a gap. An empty list describes only
+  the inputs and syntax covered by that scanner.
 * A language with matching D-223 paths has a `paths_without_frontend`
   record. Its `paths` contains every distinct matched path in sorted order,
   including those summarized by the terminal's four-path display limit.
