@@ -320,6 +320,39 @@ def test_documented_table_matches_the_code() -> None:
     assert documented == [(layout.language, layout.extension, layout.rule) for layout in LAYOUTS]
 
 
+def test_versioned_coverage_reports_each_observed_language_at_its_own_scope(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path, {"README.md": "sample\n"})
+    _commit(repo, {
+        "tests/test_one.py": "def test_one():\n    assert 1 == 1\n",
+        "one.test.js": "test('one', () => { expect(1).toBe(1); });\n",
+        "two.test.ts": "test('two', () => { expect(2).toBe(2); });\n",
+        "tests/test_extra.PY": "def test_extra():\n    assert True\n",
+        "spec/one_spec.rb": "# sample\n",
+    })
+    args = ["check", "HEAD~1..HEAD", "--format", "json"]
+    original = tmp_path / "v1.json"
+    versioned = tmp_path / "v2.json"
+    default_run = _run_cli(repo, *args, "--coverage-report", str(original))
+    v2_run = _run_cli(repo, *args, "--coverage-report", str(versioned), "--coverage-report-version", "2")
+    assert (default_run.returncode, v2_run.returncode) == (0, 0)
+    assert (v2_run.stdout, v2_run.stderr) == (default_run.stdout, default_run.stderr)
+    legacy = json.loads(original.read_text(encoding="utf-8"))
+    report = json.loads(versioned.read_text(encoding="utf-8"))
+    assert report["checkwash_coverage_version"] == 2
+    assert report["run"] == legacy["run"]
+    python, js, ts, ruby = report["scopes"]
+    assert python == {"language": "Python", "scope": "test_units_in_ir", "unanalysed_paths": ["tests/test_extra.PY"],
+                      "files": [{"path": "tests/test_one.py", "units": 1, "parse_ok": True}]}
+    assert js["language"] == "JavaScript" and ts["language"] == "TypeScript"
+    assert js["files"] == [{"path": "one.test.js", "side": "after"}]
+    assert ts["files"] == [{"path": "two.test.ts", "side": "after"}]
+    assert js["files"] + ts["files"] == legacy["files"]
+    assert js["gaps"] + ts["gaps"] == legacy["gaps"]
+    assert ruby == {"language": "Ruby", "scope": "paths_without_frontend", "paths": ["spec/one_spec.rb"]}
+    missing_file = _run_cli(repo, *args, "--coverage-report-version", "2")
+    assert missing_file.returncode == 2 and not missing_file.stdout
+
+
 def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, monkeypatch) -> None:
     from checkwash import cli
 

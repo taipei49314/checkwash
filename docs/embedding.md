@@ -539,3 +539,25 @@ The array adds observations only. It does not change findings, fingerprints,
 policy fallback, thresholds, exclusions, counters or exit status. Strict
 batch-summary validators must allow this optional field when adopting the
 version that adds it.
+
+## Per-language coverage output
+
+`checkwash check BASE..HEAD --coverage-report report.json --coverage-report-version 2`
+writes the run identity and a sequence of language scopes. Select the record
+by its `language` and `scope` fields. Omitting the version keeps the existing
+version 1 JavaScript assertion report and its byte representation.
+
+* `Python` / `test_units_in_ir` lists test-role or test-obligation files
+  recorded in the IR, their aligned unit counts and parse status. An empty
+  unit count is possible. `unanalysed_paths` lists B6's Python paths.
+* `JavaScript` and `TypeScript` each have a `javascript_assertion_candidates`
+  scope. Each contains the file sides and candidate gaps for its language.
+  Either a candidate gap or a B6 `unanalysed_paths` entry sets the scope
+  status to `incomplete`.
+* A language with matching D-223 paths has a `paths_without_frontend`
+  record. Its `paths` contains every distinct matched path in sorted order,
+  including those summarized by the terminal's four-path display limit.
+
+These scopes report what the current input exposed. The check's verdict,
+stdout, stderr and exit code follow the ordinary rules for the selected
+format. A run that stops before writing the coverage file still stops there.
