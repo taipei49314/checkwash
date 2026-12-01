@@ -59,4 +59,14 @@ The corpus repository supplies the [draw format and custody rules](https://githu
 [eligibility and validation code](https://github.com/taipei49314/checkwash-corpus/blob/86ffe1560d72356f6e59a032d1c84c061753c06a/src/corpus/holdout.py)
 and [external exposure ledger](https://github.com/taipei49314/checkwash-corpus/blob/86ffe1560d72356f6e59a032d1c84c061753c06a/records/holdout/spent-elsewhere.json).
 Resolve the live catalogue and ledger revisions when preparing a draw.
-This registration guide selects no repositories for a new held-out set.
+
+## Go candidate registration
+
+The Go proposal freezes two tuning candidates, four reserve candidates and
+windows of up to 30 first-parent comparisons per repository. Its first
+commit records the names, window and proposed draw size before the branch
+tips were read. The registration includes the six pinned tips. The
+eligibility review must fix the final ordered pool before its merge commit
+can supply the public draw seed. The draw record, engine identity and
+execution have separate custody records. The registration provides no
+held-out measurement. [Candidate registration](https://github.com/taipei49314/checkwash-corpus/pull/25)
