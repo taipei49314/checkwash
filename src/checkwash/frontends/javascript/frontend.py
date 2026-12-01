@@ -55,6 +55,7 @@ from checkwash.ir.model import Assertion, Marker, ParamTable, UnitSide, normaliz
 # its modifier means (the Jest/Jasmine/Mocha `x` prefix is `.skip`, `f` is
 # `.only`), and is a global, never a member: `model.fit(...)` focuses nothing.
 _UNIT_WORDS = {"test": "", "it": "", "xtest": "skip", "xit": "skip", "fit": "only"}
+_CALLBACK_RUNNERS = {"@jest/globals", "vitest", "mocha", "node:test"}
 _BLOCK_WORDS = {"describe": "", "suite": "", "context": "",
                 "xdescribe": "skip", "xcontext": "skip", "fdescribe": "only"}
 _DECLARATION_RE = re.compile(
@@ -1099,6 +1100,9 @@ def _callback_body(bindings: Bindings, span: tuple[int, int], *,
     return bindings.tokens[body][1], bindings.tokens[last - 1][2]
 
 
+CallbackBody = tuple[int, int, int, tuple[int, int]]
+
+
 @dataclass
 class _Declaration:
     """One `test`/`describe` call and the liveness it declares itself."""
@@ -1115,7 +1119,10 @@ class _Declaration:
     call: tuple[list[tuple[int, int]], int] | None
     markers: list[Marker]
     focus: Marker | None  # the evidence for every unit this focus turns off
-    callback: tuple[int, int, int, tuple[int, int]] | None = None
+    callback: CallbackBody | None = None
+    # An out-of-line body supplies assertions to this registration. It does
+    # not lexically enclose the call, unlike the inline callback above.
+    named_callback: tuple[CallbackBody, Bindings] | None = None
     # What a table passes (#428): ("array", span) for the one argument of
     # its `.each(...)`/`.for(...)` call, ("template", (start, end)) for a
     # tagged template; None for another number of arguments or a second
@@ -1342,6 +1349,8 @@ def _declaration(text: str, code: bytearray, bindings: Bindings,
 def _test_body(text: str, code: bytearray, bindings: Bindings,
                declaration: _Declaration) -> tuple[int, int, int, tuple[int, int]] | None:
     """(body start, body end, unit end, callback argument span), or None."""
+    if declaration.named_callback is not None:
+        return None
     call = declaration.call
     if call is None:
         # Recover only an inline block callback after the literal test name.
@@ -1391,10 +1400,84 @@ def _declarations(text: str, code: bytearray, bindings: Bindings) -> list[_Decla
         if declaration is None:
             continue
         scanned = declaration.unit and declaration.name is not None
+        if scanned:
+            declaration.named_callback = _named_test_body(bindings, declaration)
         if scanned or declaration.markers or declaration.focus is not None:
             declaration.callback = _test_body(text, code, bindings, declaration)
         declarations.append(declaration)
     return declarations
+
+
+def _named_registration(bindings: Bindings, declaration: _Declaration, argument: int) -> bool:
+    start = _callee_start(bindings, declaration.start)
+    first = bisect_left(bindings.token_starts, start)
+    if bindings.token(first - 1) in {".", "?.", "#"}:
+        return False
+    word = bindings.token(first)
+    if bindings._declarer(argument).kind in {"runner", "ava", "tap_test"}:
+        return True
+    origin = bindings.imported(word, start)
+    if start != declaration.start:
+        last = bisect_left(bindings.token_starts, declaration.start)
+        return (last == first + 2 and origin is not None
+                and origin[0] in _CALLBACK_RUNNERS and origin[1] == "*")
+    if bindings.is_global((word,), start):
+        return True
+    if origin is not None:
+        return origin[0] in _CALLBACK_RUNNERS and origin[1] in _UNIT_WORDS
+    # The assertion binding reader has no reason to classify a destructured
+    # CommonJS Mocha/Jest/Vitest test declaration as an assertion.
+    value = bindings.initializer(word, start)
+    return (value is not None and bindings.is_global(("require",), start)
+            and re.fullmatch(r"""require\((['"])(?:@jest/globals|vitest|mocha)\1\)\.(?:it|test)""", value) is not None)
+
+
+def _named_test_body(bindings: Bindings, declaration: _Declaration) -> tuple[CallbackBody, Bindings] | None:
+    """Resolve the callback argument itself. Later AVA macro arguments are data."""
+    if declaration.call is None:
+        return None
+    arguments, call_end = declaration.call
+    if len(arguments) < 2:
+        return None
+    position = 1
+    first = bisect_left(bindings.token_starts, arguments[position][0])
+    if bindings.token(first) == "{":
+        if len(arguments) < 3:
+            return None
+        position = 2
+        first = bisect_left(bindings.token_starts, arguments[position][0])
+    last = bisect_left(bindings.token_starts, arguments[position][1])
+    if last != first + 1 or not re.fullmatch(NAME, bindings.token(first)):
+        return None
+    source = bindings.callback_source(bindings.token(first), bindings.tokens[first][1])
+    if source is None or not _named_registration(bindings, declaration, first):
+        return None
+    body = _callback_body(bindings, source)
+    if body is None:
+        return None
+    index = (1 if declaration.passes_row else None) if declaration.table else 0
+    parameters = _parameter_parts(bindings, source)
+    parameter = (_simple_parameter(bindings, parameters[index])
+                 if index is not None and parameters and len(parameters) > index else None)
+    return (body[0], body[1], call_end, source), bindings.for_named_callback(parameter, body[0], first)
+
+
+def named_contexts(text: str, code: bytearray, bindings: Bindings) -> dict[int, list[Bindings]]:
+    """Runner contexts for coverage's independent inventory of calls in named callbacks."""
+    contexts: dict[int, list[Bindings]] = {}
+    if not bindings.callback_sources:
+        return contexts
+    for declaration in _declarations(text, code, bindings):
+        if not declaration.unit or declaration.name is None:
+            continue
+        named = declaration.named_callback
+        if named is not None:
+            callback, view = named
+            if view is not bindings:
+                views = contexts.setdefault(bindings.scope(callback[0]), [])
+                if not any(old._invocation_parameter == view._invocation_parameter for old in views):
+                    views.append(view)
+    return contexts
 
 
 def _covered(spans: list[tuple[int, int]], position: int) -> bool:
@@ -2772,7 +2855,7 @@ def _columns_read(bindings: Bindings, source: str | None, position: int, scope: 
 
 
 def _read_table(text: str, code: bytearray, bindings: Bindings, declaration: _Declaration,
-                side: UnitSide, reads: _ConstReads) -> None:
+                side: UnitSide, reads: _ConstReads, callback: CallbackBody | None) -> None:
     """A `.each`/`.for` unit's rows, and the columns each of its assertions names (#428).
 
     The rows become `param_cases` and one `ParamTable` (428.Q1 (a)); rows
@@ -2785,7 +2868,6 @@ def _read_table(text: str, code: bytearray, bindings: Bindings, declaration: _De
     side.param_cases = count
     side.param_rows = tables
     side.param_rows_unknown = count is None
-    callback = declaration.callback
     if not tables or shape is None or callback is None:
         return
     columns = _parameter_columns(bindings, callback[3], tables[0].names, shape, declaration.passes_row)
@@ -2924,9 +3006,14 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
     # Whether a parked declaration would have been a unit: it still makes the
     # file declare tests (#484, D-165).
     parked_unit = False
+    module_bindings = bindings
     for declaration in scanned:
+        bindings = module_bindings
         name = declaration.name
         callback = declaration.callback
+        named = declaration.named_callback
+        if named is not None:
+            callback, bindings = named
         if callback is None:
             if declaration.call is None:
                 continue
@@ -2934,7 +3021,7 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
             unit_end = declaration.call[1]
         else:
             start, end, unit_end, _ = callback
-        body = text[declaration.start:unit_end]
+        body = text[start:end] if named is not None else text[declaration.start:unit_end]
         # Assertions inside another function are not this callback's direct
         # assertions: the file's nested functions inside this callback's body.
         nested = (functions[bisect_right(function_starts, start):bisect_left(function_starts, end)]
@@ -3075,6 +3162,8 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
             assertions = [assertion for assertion, gone in zip(assertions, cut) if not gone]
         for assertion_index, assertion in enumerate(assertions):
             assertion.id = f"a{assertion_index}"
+            if named is not None:
+                assertion.inherited = True
         # A table's callback takes its row first: `.for` passes the context
         # second, `.each` none (#428).
         context = (1 if declaration.passes_row else None) if declaration.table else 0
@@ -3088,12 +3177,13 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
             body_hash=body_hash,
         )
         if declaration.table:
-            _read_table(text, code, bindings, declaration, side, const_reads)
+            _read_table(text, code, bindings, declaration, side, const_reads, callback)
         units.append(ParsedUnit(qualname=name, span=(declaration.start, unit_end), side=side))
     # A declaration counts with an inline callback, which a runner collects
     # as a test or a suite; a bare `.test(value)` call is a method. A parked
     # one still counts, as it did before #484 (D-165), so E7's role reading
     # of a JS/TS test path does not move.
+    bindings = module_bindings
     declares_tests = bool(units) or parked_unit or any(
         (d.callback or _test_body(text, code, bindings, d)) is not None for d in written)
     handlers = swallowing_handlers(bindings, spelled)

@@ -42,10 +42,14 @@ strengthen an assertion inside that callback. A changed top-level assertion
 outside recognized test units remains unrepresented and is reported by coverage
 diagnostics; the supplement does not claim to analyze that top-level execution.
 
-Nested test callbacks own their own assertions. Declared or assigned helper
-functions and their default parameter expressions do not donate assertions to
-the surrounding test. Direct inline callback arguments to other calls retain
-the existing lexical coverage, including iterator callbacks, whatever the
+Nested test callbacks own their own assertions. A test can also name its
+callback directly. CheckWash resolves an unambiguous same-file function
+declaration or a `const` arrow or function expression available at that call.
+Each registration inherits its own assertions, with source locations in the
+function definition. Imports, reassignments and indirect calls through a
+helper stay outside this reading. Default parameter expressions do not
+donate assertions to the surrounding test. Direct inline callback arguments
+to other calls retain the existing lexical coverage, including iterator callbacks, whatever the
 call's receiver: `cases.forEach(cb)`, `[[1, 78.75]].forEach(cb)`,
 `Object.entries(cases).forEach(cb)`, `(cases).forEach(cb)` and
 `cases?.forEach(cb)` alike (#294); this does not prove that an arbitrary
@@ -639,12 +643,15 @@ that imports or requires AVA or tap and not node:test, a `t` that nothing
 declares no longer reads as node:test's context, as it did before #480: it
 has no authority, and its calls of the runner's assertions are
 `unresolved` coverage candidates. Any other file keeps reading such a `t`
-as node:test's context. A test's
-callback is read where it is written: a function the test names instead,
-as AVA's macro form `test(title, macro, ...args)` does, lends the unit
-nothing ([#320](https://github.com/taipei49314/checkwash/issues/320)). A
-macro made with `test.macro(fn)` gets AVA's `t`, but its calls run outside
-every unit and are coverage notices only; a plain function's `t` is not read.
+as node:test's context. With `test(title, macro, ...args)`, the registration
+supplies AVA's context to the first parameter of a resolved local function
+or `const` callback. Each test naming that callback inherits its assertions.
+This also applies to direct named callbacks in Jest, Vitest, Mocha and
+node:test, including the latter's `test(title, options, callback)` form.
+Extra macro arguments do not supply assertion values through substitution.
+A macro created by `test.macro(fn)` remains outside the direct-function
+rule. Its AVA context operations still contribute coverage notices.
+[Named callback scope](https://github.com/taipei49314/checkwash/issues/320)
 
 tap's ES module also exports assertions by name. `import { ok } from 'tap'`
 is read for every name tap 16's `lib/tap.mjs` or tap 21's `dist/esm/main.js`
