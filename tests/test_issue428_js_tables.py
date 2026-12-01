@@ -222,6 +222,24 @@ DESCRIBE_EACH = ('describe.each(@@)("group %i", (n) => {\n'
                  '  it("computes", () => {\n    expect(add(n, 0)).toBe(n);\n  });\n});\n')
 
 
+def test_describe_each_rows_are_not_read():
+    """A suite taking its rows from a runtime provider retains its nested test."""
+    units = parse_javascript((HEAD + DESCRIBE_EACH.replace("@@", "loadRows()")).encode()).units
+    assert [(unit.qualname, unit.side.param_cases, unit.side.param_rows, unit.side.param_rows_unknown)
+            for unit in units] == [("computes", None, (), True)]
+    assert [a.text for a in units[0].side.assertions] == ["expect(add(n, 0)).toBe(n)"]
+
+
+def test_a_row_deleted_from_describe_each_stays_a_stated_residual():
+    """A refactor of dynamic rows provides no evidence of a row deletion."""
+    before = HEAD + DESCRIBE_EACH.replace("@@", "loadRows()")
+    after = HEAD + "const cases = loadRows();\n" + DESCRIBE_EACH.replace("@@", "cases")
+    for source in (before, after):
+        (unit,) = parse_javascript(source.encode()).units
+        assert (unit.side.param_cases, unit.side.param_rows, unit.side.param_rows_unknown) == (None, (), True)
+    assert _outcome(before, after)[:2] == ("pass", [])
+
+
 def test_describe_each_rows_are_independent_axes_of_nested_units():
     units = parse_javascript((HEAD + DESCRIBE_EACH.replace("@@", "[[1], [2]]")).encode()).units
     (unit,) = units
