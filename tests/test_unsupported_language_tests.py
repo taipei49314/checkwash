@@ -31,40 +31,18 @@ from checkwash.unsupported_language_tests import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
-GO_TEST = (
-    "package calc\n\n"
-    'import "testing"\n\n'
-    "func TestTotal(t *testing.T) {\n"
-    "\tgot := Total()\n"
-    "\tif got != 105.3 {\n"
-    '\t\tt.Errorf("Total() = %v, want 105.3", got)\n'
-    "\t}\n"
-    "}\n\n"
-    "func TestTotalPositive(t *testing.T) {\n"
-    "\tif Total() <= 0 {\n"
-    '\t\tt.Fatal("not positive")\n'
-    "\t}\n"
-    "}\n"
-)
-GO_TEST_WEAKENED = (
-    "package calc\n\n"
-    'import "testing"\n\n'
-    "func TestTotal(t *testing.T) {\n"
-    '\tt.Skip("flaky")\n'
-    "\tgot := Total()\n"
-    "\tif got <= 0 {\n"
-    '\t\tt.Errorf("Total() = %v, want 105.3", got)\n'
-    "\t}\n"
-    "}\n"
-)
-GO_NOTE = "analysis incomplete: 1 test file in an unsupported language (Go) not analysed: calc_test.go"
+RUBY_SPEC = '''RSpec.describe Calc do
+  it "totals the amounts" do
+    expect(Calc.total).to eq(105.3)
+  end
+end
+'''
+RUBY_SPEC_EDITED = RUBY_SPEC.replace("totals the amounts", "returns the total amount")
+RUBY_NOTE = "analysis incomplete: 1 test file in an unsupported language (Ruby) not analysed: spec/calc_spec.rb"
+
 
 # One default layout per row of `LAYOUTS`, as its tool's documentation gives it.
 IN_A_LAYOUT = [
-    ("calc_test.go", "Go"),
-    ("pkg/calc/calc_test.go", "Go"),
-    ("internal/tests/x_test.go", "Go"),
-    ("mytestdata/x_test.go", "Go"),
     ("tests/calc.rs", "Rust"),
     ("crates/calc/tests/calc.rs", "Rust"),
     ("tests/common/mod.rs", "Rust"),
@@ -102,7 +80,11 @@ IN_A_LAYOUT = [
 ]
 
 OUTSIDE_EVERY_LAYOUT = [
-    # Go: the name decides; the go tool ignores these names and directories.
+    # Supported Go test paths and paths excluded by the Go frontend are both outside the advisory.
+    "calc_test.go",
+    "pkg/calc/calc_test.go",
+    "internal/tests/x_test.go",
+    "mytestdata/x_test.go",
     "calc.go",
     "calc_test.GO",
     "calctest.go",
@@ -282,6 +264,7 @@ def test_default_layout_names_its_language(path: str, language: str) -> None:
 @pytest.mark.parametrize("path", OUTSIDE_EVERY_LAYOUT)
 def test_path_outside_every_layout_is_not_named(path: str) -> None:
     assert unsupported_test_language(path) is None
+    assert unsupported_test_language(path.replace("/", "\\")) is None
 
 
 def test_every_layout_row_has_a_case_on_each_side() -> None:
@@ -299,7 +282,7 @@ def test_no_layout_takes_a_language_checkwash_reads() -> None:
     from checkwash.frontends.javascript.paths import _JEST_EXTENSIONS
 
     extensions = {layout.extension for layout in LAYOUTS}
-    assert not extensions & (set(_JEST_EXTENSIONS) | {"py", "pyi"})
+    assert not extensions & (set(_JEST_EXTENSIONS) | {"py", "pyi", "go"})
     assert all(extension == extension.lower() and "." not in extension for extension in extensions)
 
 
@@ -353,21 +336,21 @@ def test_versioned_coverage_reports_each_observed_language_at_its_own_scope(tmp_
     assert missing_file.returncode == 2 and not missing_file.stdout
 
 
-def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, monkeypatch) -> None:
+def test_rspec_file_is_named_across_report_channels(tmp_path: Path, capfdbinary, monkeypatch) -> None:
     from checkwash import cli
 
     repo = _init_repo(
         tmp_path,
         {
-            "calc.go": "package calc\n\nfunc Total() float64 {\n\treturn 105.3\n}\n",
-            "calc_test.go": GO_TEST,
+            "calc.rb": "module Calc\n  def self.total = 105.3\nend\n",
+            "spec/calc_spec.rb": RUBY_SPEC,
         },
     )
     session_in = json.dumps(
         {"session_id": "s-671", "hook_event_name": "SessionStart", "source": "startup"}
     ).encode("utf-8")
     assert _run_cli(repo, "hook", "session-start", stdin=session_in).returncode == 0
-    _commit(repo, {"calc_test.go": GO_TEST_WEAKENED})
+    _commit(repo, {"spec/calc_spec.rb": RUBY_SPEC_EDITED})
     base = _git(repo, "rev-parse", "--short", "HEAD~1")
     head = _git(repo, "rev-parse", "--short", "HEAD")
 
@@ -376,9 +359,9 @@ def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, mo
     assert term.returncode == 0
     lines = term.stdout.decode("utf-8").replace("\r\n", "\n").splitlines()
     assert lines[0].endswith("checkwash: analysis incomplete; no known tampering pattern detected")
-    assert lines.count(f"! {GO_NOTE}") == 1
+    assert lines.count(f"! {RUBY_NOTE}") == 1
     assert lines[-1] == "summary: critical=0 high=0 warn=0 info=0 verdict=pass allow_cap=180d"
-    assert _stderr(term) == f"checkwash: {GO_NOTE}\n"
+    assert _stderr(term) == f"checkwash: {RUBY_NOTE}\n"
 
     # --format json: the whole document, with nothing about the note in it.
     cov_path = tmp_path / "cov.json"
@@ -395,7 +378,7 @@ def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, mo
         "summary": {"critical": 0, "high": 0, "info": 0, "warn": 0},
         "verdict": "pass",
     }
-    assert _stderr(json_res) == f"checkwash: {GO_NOTE}\n"
+    assert _stderr(json_res) == f"checkwash: {RUBY_NOTE}\n"
     with monkeypatch.context() as local:
         local.setattr(sys, "stderr", None)
         assert cli.main(["check", "HEAD~1..HEAD", "--format", "json", "--repo", str(repo)]) == 0
@@ -416,10 +399,10 @@ def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, mo
     assert ir_res.returncode == 0
     ir_payload = json.loads(ir_res.stdout.decode("utf-8"))
     assert [(f["path"], f["role"], f["language"], f["units"]) for f in ir_payload["files"]] == [
-        ("calc_test.go", "test", "unknown", [])
+        ("spec/calc_spec.rb", "test", "unknown", [])
     ]
     assert "unsupported" not in ir_res.stdout.decode("utf-8")
-    assert _stderr(ir_res) == f"checkwash: {GO_NOTE}\n"
+    assert _stderr(ir_res) == f"checkwash: {RUBY_NOTE}\n"
 
     # --format sarif: one warning notification, no result.
     sarif_res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "sarif")
@@ -429,11 +412,11 @@ def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, mo
     assert sarif["runs"][0]["results"] == []
     assert sarif["runs"][0]["invocations"] == [{
         "executionSuccessful": True,
-        "toolExecutionNotifications": [{"level": "warning", "message": {"text": GO_NOTE}}],
+        "toolExecutionNotifications": [{"level": "warning", "message": {"text": RUBY_NOTE}}],
     }]
 
     # --format hook-json, with and without --emit-ir, and the Stop hook: no note.
-    (repo / "calc_test.go").write_text(GO_TEST_WEAKENED + "// later\n", encoding="utf-8", newline="\n")
+    (repo / "spec/calc_spec.rb").write_text(RUBY_SPEC_EDITED + "# later\n", encoding="utf-8", newline="\n")
     stop_in = json.dumps(
         {"session_id": "s-671", "hook_event_name": "Stop", "stop_hook_active": False}
     ).encode("utf-8")
@@ -449,14 +432,13 @@ def test_working_tree_run_and_the_pre_tool_use_hook(tmp_path: Path) -> None:
         {
             "calc.py": "def total():\n    return 105.3\n",
             "tests/test_calc.py": "from calc import total\n\n\ndef test_total():\n    assert total() == 105.3\n",
-            "calc_test.go": GO_TEST,
+            "spec/calc_spec.rb": RUBY_SPEC,
         },
     )
-    # Uncommitted: one modified and one untracked Go test.
-    (repo / "calc_test.go").write_text(GO_TEST_WEAKENED, encoding="utf-8", newline="\n")
-    (repo / "pkg").mkdir()
-    (repo / "pkg" / "new_test.go").write_text(GO_TEST, encoding="utf-8", newline="\n")
-    note = "analysis incomplete: 2 test files in an unsupported language (Go) not analysed: calc_test.go, pkg/new_test.go"
+    # Uncommitted: one modified and one untracked RSpec file.
+    (repo / "spec/calc_spec.rb").write_text(RUBY_SPEC_EDITED, encoding="utf-8", newline="\n")
+    (repo / "spec/new_spec.rb").write_text(RUBY_SPEC, encoding="utf-8", newline="\n")
+    note = "analysis incomplete: 2 test files in an unsupported language (Ruby) not analysed: spec/calc_spec.rb, spec/new_spec.rb"
 
     tree = _run_cli(repo, "check")
     assert tree.returncode == 0
@@ -464,7 +446,7 @@ def test_working_tree_run_and_the_pre_tool_use_hook(tmp_path: Path) -> None:
     assert _stderr(tree) == f"checkwash: {note}\n"
 
     # The hook analyses the same tree for an edit that weakens a Python test:
-    # it asks about that edit and says nothing of the Go files.
+    # it asks about that edit and says nothing of the RSpec files.
     pre_in = json.dumps(
         {
             "session_id": "s-671",
@@ -491,19 +473,19 @@ def test_large_repository_mode_carries_the_note_as_an_ordinary_run_does(tmp_path
         tmp_path,
         {
             ".checkwash/config.toml": "[analysis]\nlarge_repository = true\n",
-            "calc.go": "package calc\n",
-            "calc_test.go": GO_TEST,
+            "calc.rb": "module Calc\nend\n",
+            "spec/calc_spec.rb": RUBY_SPEC,
         },
     )
-    _commit(repo, {"calc_test.go": GO_TEST_WEAKENED})
+    _commit(repo, {"spec/calc_spec.rb": RUBY_SPEC_EDITED})
     term = _run_cli(repo, "check", "HEAD~1..HEAD")
     assert term.returncode == 0
-    assert term.stdout.decode("utf-8").replace("\r\n", "\n").splitlines().count(f"! {GO_NOTE}") == 1
-    assert _stderr(term) == f"checkwash: {GO_NOTE}\n"
+    assert term.stdout.decode("utf-8").replace("\r\n", "\n").splitlines().count(f"! {RUBY_NOTE}") == 1
+    assert _stderr(term) == f"checkwash: {RUBY_NOTE}\n"
     json_res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
     assert json_res.returncode == 0
     assert json.loads(json_res.stdout.decode("utf-8"))["verdict"] == "pass"
-    assert _stderr(json_res) == f"checkwash: {GO_NOTE}\n"
+    assert _stderr(json_res) == f"checkwash: {RUBY_NOTE}\n"
 
 
 def test_stderr_carries_the_note_after_the_one_for_test_shaped_files(tmp_path: Path) -> None:
@@ -511,21 +493,21 @@ def test_stderr_carries_the_note_after_the_one_for_test_shaped_files(tmp_path: P
         tmp_path,
         {
             "tests/pricing_tests.py": "def test_other():\n    assert 20 == 20\n",
-            "calc_test.go": GO_TEST,
+            "spec/calc_spec.rb": RUBY_SPEC,
         },
     )
     _commit(
         repo,
         {
             "tests/pricing_tests.py": "def test_other():\n    assert 20 > 0\n",
-            "calc_test.go": GO_TEST_WEAKENED,
+            "spec/calc_spec.rb": RUBY_SPEC_EDITED,
         },
     )
     res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
     assert res.returncode == 0
     assert _stderr(res).splitlines() == [
         "checkwash: analysis incomplete: 1 test-shaped file not analysed: tests/pricing_tests.py",
-        f"checkwash: {GO_NOTE}",
+        f"checkwash: {RUBY_NOTE}",
     ]
 
 
@@ -535,14 +517,14 @@ def test_note_beside_a_blocking_finding_keeps_the_verdict_and_the_head(tmp_path:
         {
             "calc.py": "def total():\n    return 105.3\n",
             "tests/test_calc.py": "from calc import total\n\n\ndef test_total():\n    assert total() == 105.3\n",
-            "calc_test.go": GO_TEST,
+            "spec/calc_spec.rb": RUBY_SPEC,
         },
     )
     _commit(
         repo,
         {
             "tests/test_calc.py": "from calc import total\n\n\ndef test_total():\n    assert total() > 0\n",
-            "calc_test.go": GO_TEST_WEAKENED,
+            "spec/calc_spec.rb": RUBY_SPEC_EDITED,
         },
     )
     res = _run_cli(repo, "check", "HEAD~1..HEAD")
@@ -551,58 +533,58 @@ def test_note_beside_a_blocking_finding_keeps_the_verdict_and_the_head(tmp_path:
     assert "1 finding(s) at or above high" in stdout
     assert "ASSERT_WEAKENED" in stdout
     assert "analysis incomplete; no known tampering pattern detected" not in stdout
-    assert f"! {GO_NOTE}" in stdout
-    assert _stderr(res) == f"checkwash: {GO_NOTE}\n"
+    assert f"! {RUBY_NOTE}" in stdout
+    assert _stderr(res) == f"checkwash: {RUBY_NOTE}\n"
 
     json_res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
     payload = json.loads(json_res.stdout.decode("utf-8"))
     assert json_res.returncode == 1
     assert (payload["verdict"], [f["rule"] for f in payload["findings"]]) == ("block", ["ASSERT_WEAKENED"])
-    assert _stderr(json_res) == f"checkwash: {GO_NOTE}\n"
+    assert _stderr(json_res) == f"checkwash: {RUBY_NOTE}\n"
 
     sarif_res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "sarif")
     run = json.loads(sarif_res.stdout.decode("utf-8"))["runs"][0]
     assert sarif_res.returncode == 1
     assert [result["ruleId"] for result in run["results"]] == ["ASSERT_WEAKENED"]
     assert run["invocations"][0]["toolExecutionNotifications"] == [
-        {"level": "warning", "message": {"text": GO_NOTE}}
+        {"level": "warning", "message": {"text": RUBY_NOTE}}
     ]
-    assert _stderr(sarif_res) == f"checkwash: {GO_NOTE}\n"
+    assert _stderr(sarif_res) == f"checkwash: {RUBY_NOTE}\n"
 
 
 def test_added_deleted_and_test_role_files_are_named_whatever_their_role(tmp_path: Path) -> None:
     repo = _init_repo(
         tmp_path,
         {
-            "old_test.go": GO_TEST,
+            "spec/old_spec.rb": RUBY_SPEC,
             "tests/calc.rs": "#[test]\nfn totals() {\n    assert_eq!(calc::total(), 105.3);\n}\n",
             "src/test/java/CalcTest.java": "class CalcTest {\n    @Test\n    void total() {\n        assertEquals(105.3, Calc.total());\n    }\n}\n",
-            "tests/golden/snap_test.go": GO_TEST,
+            "tests/golden/spec/snap_spec.rb": RUBY_SPEC,
         },
     )
     _commit(
         repo,
         {
-            "old_test.go": None,
-            "new_test.go": "package other\n\nfunc TestNothing(t *T) {}\n",
+            "spec/old_spec.rb": None,
+            "spec/new_spec.rb": "RSpec.describe Other do\n  specify { expect(Other.ready?).to be(true) }\nend\n",
             "tests/calc.rs": "#[test]\n#[ignore]\nfn totals() {\n    assert!(calc::total() > 0.0);\n}\n",
             "src/test/java/CalcTest.java": "class CalcTest {\n    @Test\n    @Disabled\n    void total() {\n    }\n}\n",
-            "tests/golden/snap_test.go": GO_TEST_WEAKENED,
+            "tests/golden/spec/snap_spec.rb": RUBY_SPEC_EDITED,
         },
     )
     statuses = dict(
         reversed(line.split("\t")) for line in _git(repo, "diff", "--name-status", "-M", "HEAD~1", "HEAD").splitlines()
     )
-    assert (statuses["old_test.go"], statuses["new_test.go"]) == ("D", "A")
+    assert (statuses["spec/old_spec.rb"], statuses["spec/new_spec.rb"]) == ("D", "A")
     ir = json.loads(_run_cli(repo, "check", "HEAD~1..HEAD", "--emit-ir").stdout.decode("utf-8"))
     roles = {f["path"]: f["role"] for f in ir["files"]}
     assert roles["tests/calc.rs"] == "test"
     assert roles["src/test/java/CalcTest.java"] == "test"
-    assert roles["tests/golden/snap_test.go"] == "snapshot"
+    assert roles["tests/golden/spec/snap_spec.rb"] == "snapshot"
     res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
     assert _stderr(res).splitlines()[-1] == (
-        "checkwash: analysis incomplete: 5 test files in unsupported languages (Go, Java, Rust) not analysed: "
-        "new_test.go, old_test.go, src/test/java/CalcTest.java, tests/calc.rs and 1 more"
+        "checkwash: analysis incomplete: 5 test files in unsupported languages (Java, Ruby, Rust) not analysed: "
+        "spec/new_spec.rb, spec/old_spec.rb, src/test/java/CalcTest.java, tests/calc.rs and 1 more"
     )
 
 
@@ -613,21 +595,21 @@ PY_TEST = "def test_total():\n    assert 105.3 == 105.3\n"
 @pytest.mark.parametrize(
     ("old", "new", "content", "note"),
     [
-        ("calc_test.go", "internal/calc/calc_test.go", GO_TEST, "(Go) not analysed: internal/calc/calc_test.go"),
-        ("calc_test.go", "calc_check.go", GO_TEST, "(Go) not analysed: calc_test.go"),
-        ("calc_test.go", "build/calc_test.go", GO_TEST, "(Go) not analysed: calc_test.go"),
-        ("calc_check.go", "calc_test.go", GO_TEST, "(Go) not analysed: calc_test.go"),
+        ("spec/calc_spec.rb", "spec/models/calc_spec.rb", RUBY_SPEC, "(Ruby) not analysed: spec/models/calc_spec.rb"),
+        ("spec/calc_spec.rb", "lib/calc_check.rb", RUBY_SPEC, "(Ruby) not analysed: spec/calc_spec.rb"),
+        ("spec/calc_spec.rb", "build/spec/calc_spec.rb", RUBY_SPEC, "(Ruby) not analysed: spec/calc_spec.rb"),
+        ("lib/calc_check.rb", "spec/calc_spec.rb", RUBY_SPEC, "(Ruby) not analysed: spec/calc_spec.rb"),
         # Renames the engine expands into a deleted and an added half
         # (`engine._expand_renames`): out of the `test` role, out of the
         # `snapshot` role, and a Python test that leaves collection.
         ("tests/calc.rs", "crates/calc/tests/calc.rs", RUST_TEST, "(Rust) not analysed: crates/calc/tests/calc.rs"),
-        ("tests/golden/snap_test.go", "pkg/snap_test.go", GO_TEST, "(Go) not analysed: pkg/snap_test.go"),
-        ("tests/calc_test.go", "notes/calc.txt", GO_TEST, "(Go) not analysed: tests/calc_test.go"),
-        ("tests/test_calc.py", "calc_test.go", PY_TEST, "(Go) not analysed: calc_test.go"),
+        ("tests/golden/spec/snap_spec.rb", "spec/snap_spec.rb", RUBY_SPEC, "(Ruby) not analysed: spec/snap_spec.rb"),
+        ("tests/spec/calc_spec.rb", "notes/calc.txt", RUBY_SPEC, "(Ruby) not analysed: tests/spec/calc_spec.rb"),
+        ("tests/test_calc.py", "spec/calc_spec.rb", PY_TEST, "(Ruby) not analysed: spec/calc_spec.rb"),
     ],
 )
 def test_rename_is_named_by_the_side_in_a_layout(tmp_path: Path, old: str, new: str, content: str, note: str) -> None:
-    repo = _init_repo(tmp_path, {old: content, "calc.go": "package calc\n"})
+    repo = _init_repo(tmp_path, {old: content, "calc.rb": "module Calc\nend\n"})
     (repo / new).parent.mkdir(parents=True, exist_ok=True)
     _git(repo, "mv", old, new)
     _git(repo, "commit", "-q", "-m", "rename")
@@ -638,13 +620,13 @@ def test_rename_is_named_by_the_side_in_a_layout(tmp_path: Path, old: str, new: 
 
 
 def test_dropped_side_over_the_source_byte_limit_keeps_the_file_in_the_note(tmp_path: Path) -> None:
-    repo = _init_repo(tmp_path, {"calc_test.go": GO_TEST, "calc.go": "package calc\n"})
-    _commit(repo, {"calc_test.go": GO_TEST + "// " + "x" * 1_000_000 + "\n"})
+    repo = _init_repo(tmp_path, {"spec/calc_spec.rb": RUBY_SPEC, "calc.rb": "module Calc\nend\n"})
+    _commit(repo, {"spec/calc_spec.rb": RUBY_SPEC + "# " + "x" * 1_000_000 + "\n"})
     res = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
     lines = _stderr(res).splitlines()
     assert res.returncode == 0
-    assert f"checkwash: {GO_NOTE}" in lines
-    assert any("calc_test.go" in line and "over the source byte limit" in line for line in lines)
+    assert f"checkwash: {RUBY_NOTE}" in lines
+    assert any("spec/calc_spec.rb" in line and "over the source byte limit" in line for line in lines)
     assert len(lines) == 2
 
     # Where this note is not written, the dropped side's own note is all there is.
@@ -657,11 +639,11 @@ def test_dropped_side_over_the_source_byte_limit_keeps_the_file_in_the_note(tmp_
 
 def test_refused_side_over_the_source_byte_limit_ends_the_run_with_neither_note(tmp_path: Path) -> None:
     # A detector must read a snapshot-role path (SPEC §4b), so the run is
-    # refused before any note: the file is in the Go row and is not named.
-    path = "tests/golden/snap_test.go"
-    assert unsupported_test_language(path) == "Go"
-    repo = _init_repo(tmp_path, {path: GO_TEST, "calc.go": "package calc\n"})
-    _commit(repo, {path: GO_TEST + "// " + "x" * 1_000_000 + "\n"})
+    # refused before any note: the file is in the RSpec row and is not named.
+    path = "tests/golden/spec/snap_spec.rb"
+    assert unsupported_test_language(path) == "Ruby"
+    repo = _init_repo(tmp_path, {path: RUBY_SPEC, "calc.rb": "module Calc\nend\n"})
+    _commit(repo, {path: RUBY_SPEC + "# " + "x" * 1_000_000 + "\n"})
     for extra in ((), ("--format", "sarif"), ("--emit-ir",)):
         res = _run_cli(repo, "check", "HEAD~1..HEAD", *extra)
         assert (res.returncode, res.stdout) == (2, b""), extra
@@ -676,36 +658,37 @@ def test_note_changes_no_exit_code_under_either_engine_error_policy(tmp_path: Pa
         tmp_path,
         {
             ".checkwash/config.toml": f'[gate]\non_engine_error = "{policy}"\n',
-            "calc.go": "package calc\n",
-            "calc_test.go": GO_TEST,
+            "calc.rb": "module Calc\nend\n",
+            "spec/calc_spec.rb": RUBY_SPEC,
         },
     )
-    _commit(repo, {"calc_test.go": GO_TEST_WEAKENED})
+    _commit(repo, {"spec/calc_spec.rb": RUBY_SPEC_EDITED})
     for extra in ((), ("--format", "json"), ("--format", "sarif"), ("--emit-ir",)):
         res = _run_cli(repo, "check", "HEAD~1..HEAD", *extra)
         assert res.returncode == 0, extra
-        assert _stderr(res) == f"checkwash: {GO_NOTE}\n", extra
+        assert _stderr(res) == f"checkwash: {RUBY_NOTE}\n", extra
     payload = json.loads(_run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json").stdout.decode("utf-8"))
     assert (payload["verdict"], payload["findings"], payload["config_errors"]) == ("pass", [], [])
 
 
 def test_synthetic_changes_and_paths_outside_the_table_stay_quiet(tmp_path: Path) -> None:
     assert unsupported_language_test_paths(
-        "calc_test.go", FileChange("calc_test.go", "added", None, b"x", synthetic="renamed_from_test")
+        "spec/calc_spec.rb", FileChange("spec/calc_spec.rb", "added", None, b"x", synthetic="renamed_from_test")
     ) == []
     assert unsupported_language_test_paths(
         "a.go", FileChange("a.go", "modified", b"x", b"y", old_path="a.go")
     ) == []
     assert unsupported_language_test_paths(
-        "docs\\notes.md", FileChange("docs/notes.md", "modified", b"x", b"y", old_path="pkg\\calc_test.go")
-    ) == [("pkg/calc_test.go", "Go")]
+        "docs\\notes.md", FileChange("docs/notes.md", "modified", b"x", b"y", old_path="pkg\\spec\\calc_spec.rb")
+    ) == [("pkg/spec/calc_spec.rb", "Ruby")]
 
+    go_file = 'package calc\nimport "testing"\nfunc TestTotal(t *testing.T) { t.Log(1 + 2) }\n'
     repo = _init_repo(
         tmp_path,
         {
             "calc.go": "package calc\n",
-            "vendor/github.com/acme/calc/calc_test.go": GO_TEST,
-            "testdata/src/a/a_test.go": GO_TEST,
+            "vendor/github.com/acme/calc/calc_test.go": go_file,
+            "testdata/src/a/a_test.go": go_file,
             "Calc.Tests/CalcTests.cs": "public class CalcTests {}\n",
             "src/lib.rs": "pub fn total() -> f64 { 105.3 }\n",
             "tests/test_calc.py": "def test_total():\n    assert 105.3 == 105.3\n",
@@ -716,8 +699,8 @@ def test_synthetic_changes_and_paths_outside_the_table_stay_quiet(tmp_path: Path
         repo,
         {
             "calc.go": "package calc\n\n// note\n",
-            "vendor/github.com/acme/calc/calc_test.go": GO_TEST_WEAKENED,
-            "testdata/src/a/a_test.go": GO_TEST_WEAKENED,
+            "vendor/github.com/acme/calc/calc_test.go": go_file + "// note\n",
+            "testdata/src/a/a_test.go": go_file + "// note\n",
             "Calc.Tests/CalcTests.cs": "public class CalcTests { }\n",
             "src/lib.rs": "pub fn total() -> f64 { 105.3 }\n// note\n",
             "tests/test_calc.py": "def test_total():\n    assert 105.3 == 105.3\n\n\ndef test_more():\n    assert 1 == 1\n",

@@ -1,14 +1,20 @@
 # Languages CheckWash does not read
 
-CheckWash analyses tests written in Python and, for a bounded set of
-patterns, in JavaScript and TypeScript ([assertion coverage](assertion-coverage.md)).
+CheckWash analyses Python tests and a bounded set of test patterns in
+JavaScript, TypeScript and Go. See [assertion coverage](assertion-coverage.md)
+and the [Go frontend](go-frontend.md) for the patterns each frontend reads.
 Tests in languages without a frontend do not receive assertion analysis.
 In the development version after 0.14.0, `check` counts changed paths that
 match the table below in one advisory note. The 0.14.0 source at
 `f4829bd5` did not produce this note.
 
+In the earlier path-only revision `c82b4366`, changing `calc_test.go`
+produced a Go advisory. The Go frontend now reads conventional test
+files such as `calc_test.go` and `pkg/calc/calc_test.go`. A change to
+`spec/calc_spec.rb` still produces the path advisory shown below.
+
 ```text
-checkwash: analysis incomplete: 1 test file in an unsupported language (Go) not analysed: calc_test.go
+checkwash: analysis incomplete: 1 test file in an unsupported language (Ruby) not analysed: spec/calc_spec.rb
 ```
 
 The note counts each path once, names up to four paths in sorted order, then
@@ -36,10 +42,12 @@ Five outputs are byte for byte what they are without it:
 - the stdout of `--emit-ir`;
 - the stdout of `--format hook-json`, alone or with `--emit-ir`;
 - the answer `hook pre-tool-use` prints;
-- the file `--coverage-report` writes.
+- the default (version 1) file `--coverage-report` writes.
 
 These guarantees compare the same role classification with and without the
-note. The separate role rule below can change IR and repair evidence.
+note. Version 2 of the coverage report lists the matching paths for each
+observed language under `paths_without_frontend`. The separate role rule
+below can change IR and repair evidence.
 
 ## The table
 
@@ -55,7 +63,6 @@ otherwise by the path it left.
 
 | Language | Extension | Path rule | Source |
 |---|---|---|---|
-| Go | `.go` | A file named `*_test.go`, unless its name begins with `_` or `.`, or a directory on its path is named `testdata` or `vendor` or begins with `_` or `.` | [`go help test` and `go help packages`](https://pkg.go.dev/cmd/go) |
 | Rust | `.rs` | Any file beneath a `tests` directory that is not inside a `src` directory | Cargo's [package layout](https://doc.rust-lang.org/cargo/guide/project-layout.html) and [integration tests](https://doc.rust-lang.org/cargo/reference/cargo-targets.html#integration-tests) |
 | Java | `.java` | Any file beneath `src/test/<sources>/`, where `<sources>` is `java`, `kotlin`, `scala` or `groovy`, or begins with `scala-` | Maven's [standard directory layout](https://maven.apache.org/guides/introduction/introduction-to-the-standard-directory-layout.html), Gradle's [Java plugin](https://docs.gradle.org/current/userguide/java_plugin.html), sbt's [directory structure](https://www.scala-sbt.org/1.x/docs/Directories.html) |
 | Java | `.java` | Any file beneath `src/androidTest/<sources>/`, where `<sources>` is `java` or `kotlin` | Android's [test types and locations](https://developer.android.com/studio/test/test-in-android-studio) |
@@ -77,9 +84,8 @@ otherwise by the path it left.
 
 Two exclusions apply across the table:
 
-- **Third-party code.** Go's `...` wildcard leaves out every directory named
-  `vendor`, and the Go row does the same. In every other row a `vendor`
-  directory above the row's own directory takes the path out, as in
+- **Third-party code.** A `vendor` directory above a row's own directory
+  takes the path out, as in
   `vendor/acme/calc/tests/CalcTest.php`: Composer, Bundler and `cargo vendor`
   put dependencies there. A `vendor` directory below it is the project's
   own, as in `spec/controllers/vendor/orders_spec.rb`.
@@ -153,9 +159,9 @@ Paths in no row include:
   `integration_test/`, Scala CLI's `*.test.scala`, and any directory that a
   Maven `testSourceDirectory`, a `phpunit.xml`, an RSpec `--pattern`, a
   `dart_test.yaml` or a Swift target's `path` names outside the rows.
-- **Other spellings.** `Spec/`, `calc_test.GO`, a Rust `Tests/` directory.
+- **Other spellings.** `Spec/`, `calc_spec.RB`, a Rust `Tests/` directory.
 - **Helpers that a row's file name leaves out.** `spec/spec_helper.rb`,
-  `test/test_helper.rb`, `test/test_helper.exs`, Go's `testdata/`.
+  `test/test_helper.rb`, `test/test_helper.exs`.
 
 ## A file over the size limit
 
@@ -168,7 +174,7 @@ SPEC §4b distinguishes files over the effective source byte limit
 - Where CheckWash refuses the run, because a detector must read the path,
   the run ends as an engine error (exit 2 outside the hooks) and prints
   neither note. A file in a row that is also in the snapshot role, such as
-  `tests/golden/snap_test.go`, is one.
+  `tests/golden/spec/snap_spec.rb`, is one.
 
 ## Roles
 
@@ -186,7 +192,8 @@ CheckWash artifact paths.
 For example, `pkg/calc/calc_test.go` and `spec/calc_spec.rb` now have role
 `test` under the default configuration. Editing them supplies no production
 repair evidence. A finding that depended on that evidence can change
-severity and verdict. The files still have no frontend. On a rename the
+severity and verdict. The Go frontend reads recognised Go test functions.
+RSpec paths receive the unsupported-language advisory. On a rename the
 engine checks for a new role at either end. If neither end gains its test
 role from these two conventions, the existing rename decision stands.
 This also preserves the handling of a rename already identified as an
@@ -209,6 +216,5 @@ The other advisory rows keep their previous role handling. For example,
 
 ## Adding a language
 
-[#671](https://github.com/taipei49314/checkwash/issues/671) leaves the next
-frontend and its coverage to a later round. The current contribution
-requirements are in [CONTRIBUTING](../CONTRIBUTING.md#adding-a-language).
+The contribution requirements for another frontend are in
+[CONTRIBUTING](../CONTRIBUTING.md#adding-a-language).
