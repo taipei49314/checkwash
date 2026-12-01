@@ -6,8 +6,8 @@ looks at `test`/`it` units, `expect().matcher()`, single-terminal chai
 `expect()` chains and direct Node or chai `assert` calls so existing
 detectors can see a strength drop, and at the liveness every
 `describe`/`test` declaration gives the units inside it, so TEST_DISABLED
-can see one stop running. Production `.js`/`.ts` is not parsed and still
-cannot grant a false sense of coverage. Static imports and lexical shadows
+can see one stop running. The separate production reader records structural
+changes to named functions and their exports. Static imports and lexical shadows
 are resolved within the bounded binding model; dynamic JavaScript execution
 remains outside the scan.
 """
@@ -310,7 +310,8 @@ def is_js_test_path(path: str) -> bool:
     return matches(path)
 
 
-def _code_positions(text: str, *, keep_strings: bool = False) -> bytearray:
+def _code_positions(text: str, *, keep_strings: bool = False,
+                    literals: dict[int, int] | None = None) -> bytearray:
     """Exclude comments and literal contents from declaration/matcher starts.
 
     Keep original offsets and quoted test names for the bounded call scan.
@@ -410,6 +411,8 @@ def _code_positions(text: str, *, keep_strings: bool = False) -> bytearray:
                 previous = char
             i += 1
             continue
+        if literals is not None and not text.startswith(("//", "/*"), start):
+            literals[start] = i
         if not retained_string:
             code[start:i] = b"\x00" * (i - start)
     return code
@@ -3005,6 +3008,8 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
     text = _decoded(data)
     code = _code_positions(text)
     bindings = Bindings(text, code, _code_positions(text, keep_strings=True))
+    relative_imports = {local for (_scope, local), (module, _export) in bindings.import_sources.items()
+                        if module.startswith(("./", "../"))}
     written = _declarations(text, code, bindings)
     reachability = Reachability(bindings, code)
     # A declaration that starts where no run of the file reaches registers
@@ -3138,9 +3143,21 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
                     and not any(first <= position < last for first, last in nested))
 
         assertions: list[Assertion] = []
+        imported_calls: list[tuple[int, str, str]] = []
         for candidate in CALL.finditer(bindings.masked, start, end):
             if not owned(candidate.start()):
                 continue
+            if relative_imports:
+                names = re.split(r"\s*\.\s*", candidate.group("callee"))
+                first = bisect_left(bindings.token_starts, candidate.start())
+                origin = (bindings.imported(names[0], candidate.start())
+                          if names[0] in relative_imports and bindings.token(first - 1) not in {".", "?.", "#"}
+                          else None)
+                if origin and origin[0].startswith(("./", "../")):
+                    if len(names) == 1 and origin[1] != "*":
+                        imported_calls.append((candidate.start(), *origin))
+                    elif len(names) == 2 and origin[1] == "*":
+                        imported_calls.append((candidate.start(), origin[0], names[1]))
             receiver = bindings.callee(candidate.group("callee"), candidate.start()).kind
             if receiver not in {"expect", "chai_expect", "jest_expect"}:
                 continue
@@ -3258,7 +3275,7 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
             continue
         # A recovered body has no trustworthy end, so nothing in it is cut.
         dead = (reachability.unreachable(start, end, dict(assertion.span for assertion in assertions))
-                if assertions and callback is not None and declaration.call is not None else [])
+                if (assertions or imported_calls) and callback is not None and declaration.call is not None else [])
         if dead:
             # Spans nest (a dead branch inside a dead branch), so each is asked.
             cut = [any(first <= assertion.span[0] < last for first, last in dead) for assertion in assertions]
@@ -3286,7 +3303,10 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
             _read_table(text, code, bindings, declaration, side, const_reads, callback)
         if declaration.start in suite_axes:
             _inherit_suite_rows(bindings, side, suite_axes[declaration.start])
-        units.append(ParsedUnit(qualname=name, span=(declaration.start, unit_end), side=side))
+        calls = {(module, export) for position, module, export in imported_calls
+                 if not any(first <= position < last for first, last in dead)}
+        units.append(ParsedUnit(qualname=name, span=(declaration.start, unit_end), side=side,
+                                js_import_calls=tuple(sorted(calls))))
     # A declaration counts with an inline callback, which a runner collects
     # as a test or a suite; a bare `.test(value)` call is a method. A parked
     # one still counts, as it did before #484 (D-165), so E7's role reading

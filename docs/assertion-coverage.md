@@ -6,6 +6,34 @@ detectors could not see them weaken. A green detector suite cannot establish
 coverage of syntax it never included. These checks are in the current source
 tree; they do not update an already-published wheel, zipapp or Action pin.
 
+## JavaScript and TypeScript production footprints
+
+`check --emit-ir` identifies changed top-level functions in JavaScript and
+TypeScript files with the production role. For example, editing the body of
+`export function sum(a, b) { return a + b; }` in `src/calc.mjs` records
+`sum` on that file. The optional `js_production_symbols` entries give the
+local name, change (`added`, `modified`, or `deleted`), and sorted export
+names on each side. The file language is `javascript` or `typescript` when
+both available sides fit the declaration grammar.
+
+The reader accepts top-level function declarations, direct `const` arrows
+and function expressions, ordinary ES imports, named and default function
+exports, and export lists such as `export { sum as total }`. It compares
+tokens, including literal contents and line breaks after `return`. Ordinary
+spacing and comments do not change a function's footprint. An unsupported
+module statement, an ambiguous declaration, or a cross-path rename leaves
+the comparison unavailable. CommonJS export assignments, classes, computed
+exports, package re-exports, JSX bodies, and general TypeScript syntax lie
+outside this grammar.
+
+If a test unit directly calls a changed export through an ES import with
+an explicit relative filename, that unit side's `js_changed_exports` lists
+the repository path and export name. Named, default and namespace imports
+can supply this link. Extensionless resolution, loader aliases and indirect
+calls through helpers remain unlinked. Each link describes a static call
+in that test side. Findings, severity and repair credit continue to use the
+existing gate inputs.
+
 ## Review the support inventory independently
 
 [`tests/data/javascript_assertion_support.json`](../tests/data/javascript_assertion_support.json)

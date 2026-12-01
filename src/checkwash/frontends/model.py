@@ -15,6 +15,7 @@ class ParsedUnit:
     shingles: frozenset[tuple[str, ...]] = frozenset()
     source_unit: str = ""
     kind: str = "test_function"
+    js_import_calls: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -22,6 +23,8 @@ class ParsedFile:
     parse_ok: bool
     units: list[ParsedUnit] = field(default_factory=list)
     symbols: dict[str, str] = field(default_factory=dict)  # qualname -> behaviour fingerprint
+    # Present only for JS/TS production modules inside the bounded declaration grammar.
+    js_exports: dict[str, str] | None = field(default=None, kw_only=True)
     symbol_calls: dict[str, tuple[str, ...]] = field(default_factory=dict)  # qualname -> callees
     imports: list[str] = field(default_factory=list)
     # Top-level `NAME = <expr>` bindings, name -> expression source (last
