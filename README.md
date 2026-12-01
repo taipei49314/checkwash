@@ -244,12 +244,13 @@ Four core limits to know before relying on a pass:
   note on `check` (`stderr`, terminal report and SARIF) when changed, and are
   not parsed as test units even if `pyproject.toml` collects them. JS/TS scans zero-configuration Jest
   and Node paths (`*.test.*`, `*.spec.*`, `__tests__/**`, `.js`/`.ts` under
-  `test/`, and `tests/` files importing `ava` or `tap`), without reading
-  `jest.config.*`, `vitest.config.*`, `.mocharc.*` or `package.json` `jest`
-  collection rules.
+  `test/`, and `tests/` files importing `ava` or `tap`).
 - **A JS/TS pass covers fewer patterns than Python.** Fewer assertion and
-  helper idioms are modelled in JS/TS, and runner config changes that silently
-  drop test files are not read.
+  helper idioms are modelled in JS/TS. A CI warning covers collection changes
+  in Jest, Vitest and Mocha configs, including `package.json`'s `jest` and `mocha` fields.
+  For supported literal selectors the warning names tracked paths that lose a
+  match. Dynamic configs and unsupported options identify the comparison as
+  incomplete. CLI overrides and the runner's effective suite remain unknown.
 - **Editing agent-instruction files blocks, except strict inert EOF appends to root `CLAUDE.md`.**
   Changes to root `AGENTS.md`, `.cursorrules`, `.claude/**`, `.checkwash/**`
   or `.greenwash/**`—and any prepend, mid-file insertion, adjacent append without
@@ -495,5 +496,5 @@ mypy configuration review. [Setup and CI adoption guide](https://github.com/taip
 Use the preview to review changes to tool settings. Its recorded compatibility
 comparison still fails, and enforcement on real changes remains unverified.
 
-Alpha pre-release. 22 detectors, 24427 tests collected by pytest.
+Alpha pre-release. 22 detectors, 24428 tests collected by pytest.
 Zero runtime dependencies. [Apache-2.0](https://github.com/taipei49314/checkwash/blob/main/LICENSE).
