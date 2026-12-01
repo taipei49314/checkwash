@@ -12,6 +12,7 @@ from checkwash.engine import analyze
 from checkwash.frontends.go.frontend import parse_go
 from checkwash.frontends.go.tokens import MAX_BYTES
 from checkwash.report.context import ReportContext
+from checkwash.report.coverage import coverage_to_json
 
 
 HEADER = '''package clock
@@ -228,6 +229,28 @@ def test_carried_unread_change_records_affected_go_sides_without_ir():
     assert not ir.files and not findings
     assert [side for _, side, reason in ctx.go_gaps] == ["before", "after"]
     assert len(ctx.analysis_gaps) == 1
+
+
+def test_go_coverage_orders_scanned_and_set_aside_files_together():
+    changes = []
+    for path in ("z_test.go", "m_test.go"):
+        unread = UnreadSide(path, "head", 2_000_000, 1_000_000)
+        changes.append(FileChange(path, "modified", module("check.Helper()"), None, unread=(unread,)))
+    source = module('if enabled { check.Log("active") }\nverify.JSONEq(check, expected, actual)')
+    changes.append(FileChange("a_test.go", "added", None, source))
+    for inputs in (changes, list(reversed(changes))):
+        ctx = ReportContext()
+        ir, _, _ = analyze(inputs, Config(), Contract(), [], datetime.date(2026, 12, 2), report_context=ctx)
+        # A report consumer may request coverage for a side more than once.
+        ctx.go_coverage("a_test.go", 1, source, parse_go(source))
+        scopes = json.loads(coverage_to_json(ir, ctx, version=2))["scopes"]
+        [go] = [scope for scope in scopes if scope["language"] == "Go"]
+        affected = [{"path": path, "side": side} for path in ("m_test.go", "z_test.go") for side in ("before", "after")]
+        assert go["files"] == [{"path": "a_test.go", "side": "after"}, *affected]
+        scanned = [{"path": "a_test.go", "side": "after", "reason": reason}
+                   for reason in ("Go conditional outside the supported failure guard",
+                                  "Testify method outside the strength inventory")]
+        assert go["gaps"] == scanned + [{**side, "reason": "Go change set aside at source byte limit"} for side in affected]
 
 
 @pytest.mark.parametrize("body,reason", [

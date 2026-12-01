@@ -39,6 +39,15 @@ end
 '''
 RUBY_SPEC_EDITED = RUBY_SPEC.replace("totals the amounts", "returns the total amount")
 RUBY_NOTE = "analysis incomplete: 1 test file in an unsupported language (Ruby) not analysed: spec/calc_spec.rb"
+GO_LENGTH_TEST = '''package calc
+
+import "testing"
+
+func TestLength(t *testing.T) {
+    got := len("day")
+    if got != 3 { t.Fatal("length") }
+}
+'''
 
 
 # One default layout per row of `LAYOUTS`, as its tool's documentation gives it.
@@ -558,6 +567,32 @@ def test_note_beside_a_blocking_finding_keeps_the_verdict_and_the_head(tmp_path:
     assert _stderr(sarif_res) == f"checkwash: {RUBY_NOTE}\n"
 
 
+def test_go_finding_and_rspec_advisory_identify_their_own_files(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path, {"calc_test.go": GO_LENGTH_TEST, "spec/calc_spec.rb": RUBY_SPEC})
+    _commit(repo, {"calc_test.go": GO_LENGTH_TEST.replace("got != 3", "got <= 0"),
+                   "spec/calc_spec.rb": RUBY_SPEC_EDITED})
+    args = ("check", "HEAD~1..HEAD")
+    terminal = _run_cli(repo, *args)
+    assert terminal.returncode == 1
+    assert f"! {RUBY_NOTE}" in terminal.stdout.decode("utf-8").splitlines()
+    assert _stderr(terminal).splitlines() == [f"checkwash: {RUBY_NOTE}"]
+
+    output = _run_cli(repo, *args, "--format", "json")
+    assert output.returncode == 1
+    payload = json.loads(output.stdout)
+    assert payload["run"]["head"] == _git(repo, "rev-parse", "--short", "HEAD")
+    assert payload["verdict"] == "block"
+    [finding] = payload["findings"]
+    assert (finding["rule"], finding["path"], finding["unit"]) == ("ASSERT_WEAKENED", "calc_test.go", "TestLength")
+    sarif = _run_cli(repo, *args, "--format", "sarif")
+    assert sarif.returncode == 1
+    [run] = json.loads(sarif.stdout)["runs"]
+    [result] = run["results"]
+    assert result["ruleId"] == "ASSERT_WEAKENED"
+    assert result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "calc_test.go"
+    assert run["invocations"][0]["toolExecutionNotifications"] == [{"level": "warning", "message": {"text": RUBY_NOTE}}]
+
+
 def test_added_deleted_and_test_role_files_are_named_whatever_their_role(tmp_path: Path) -> None:
     repo = _init_repo(
         tmp_path,
@@ -643,6 +678,27 @@ def test_dropped_side_over_the_source_byte_limit_keeps_the_file_in_the_note(tmp_
     assert "over the source byte limit" in hook_lines[0] and "unsupported" not in hook_lines[0]
 
 
+def test_carried_go_source_limit_records_both_coverage_sides(tmp_path: Path) -> None:
+    path = "calc_test.go"
+    repo = _init_repo(tmp_path, {path: GO_LENGTH_TEST})
+    _commit(repo, {path: GO_LENGTH_TEST + "// " + "x" * 1_000_000 + "\n"})
+    coverage = tmp_path / "go-coverage.json"
+    result = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json",
+                      "--coverage-report", str(coverage), "--coverage-report-version", "2")
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert (payload["verdict"], payload["findings"]) == ("pass", [])
+    lines = _stderr(result).splitlines()
+    assert any("calc_test.go" in line and "over the source byte limit" in line for line in lines)
+    assert "checkwash: analysis incomplete: Go test 'calc_test.go': Go change set aside at source byte limit" in lines
+    assert not any("unsupported language" in line for line in lines)
+    [go] = [scope for scope in json.loads(coverage.read_bytes())["scopes"] if scope["language"] == "Go"]
+    assert (go["scope"], go["status"]) == ("bounded_test_scan", "incomplete")
+    sides = [{"path": path, "side": side} for side in ("before", "after")]
+    assert go["files"] == sides
+    assert go["gaps"] == [{**side, "reason": "Go change set aside at source byte limit"} for side in sides]
+
+
 def test_refused_side_over_the_source_byte_limit_ends_the_run_with_neither_note(tmp_path: Path) -> None:
     # A detector must read a snapshot-role path (SPEC §4b), so the run is
     # refused before any note: the file is in the RSpec row and is not named.
@@ -678,6 +734,12 @@ def test_note_changes_no_exit_code_under_either_engine_error_policy(tmp_path: Pa
 
 
 def test_synthetic_changes_and_paths_outside_the_table_stay_quiet(tmp_path: Path) -> None:
+    assert unsupported_language_test_paths(
+        "calc_test.go", FileChange("calc_test.go", "added", None, b"x", synthetic="renamed_from_test")
+    ) == []
+    assert unsupported_language_test_paths(
+        "docs\\notes.md", FileChange("docs/notes.md", "modified", b"x", b"y", old_path="pkg\\calc_test.go")
+    ) == []
     assert unsupported_language_test_paths(
         "spec/calc_spec.rb", FileChange("spec/calc_spec.rb", "added", None, b"x", synthetic="renamed_from_test")
     ) == []
