@@ -9,7 +9,9 @@ from types import ModuleType
 from typing import TYPE_CHECKING
 
 from checkwash.change import FileChange
+from checkwash.frontends.go.frontend import comparable_sides, parse_go
 from checkwash.frontends.model import ParsedFile
+from checkwash.unsupported_language_tests import is_go_test_path
 
 if TYPE_CHECKING:
     from checkwash.engine_ir_resolvers import ConftestChainResolver
@@ -57,6 +59,8 @@ class Frontend:
     promotes_test_role: bool
     coverage: Callable[[ReportContext, str, int, bytes | None, ParsedFile | None], None] | None = None
     runner_collection: RunnerCollection | None = None
+    fallback_role_only: bool = False
+    ir_language: str | None = None
 
 
 def _python_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
@@ -110,6 +114,22 @@ def _javascript_coverage(context: ReportContext, path: str, side: int,
     context.javascript_coverage(path, side, data, parsed)
 
 
+def _go_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
+    return PathKind.TEST if is_go_test_path(path) else None
+
+
+def _parse_go(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
+    old = change.old_path or path
+    before = parse_go(change.before, old) if change.before is not None and is_go_test_path(old) else None
+    after = parse_go(change.after, path) if change.after is not None else None
+    return ParsedChange(*comparable_sides(before, after))
+
+
+def _go_coverage(context: ReportContext, path: str, side: int,
+                 data: bytes | None, parsed: ParsedFile | None) -> None:
+    context.go_coverage(path, side, data, parsed)
+
+
 PYTHON = Frontend("python", _python_path, _parse_python, promotes_test_role=False)
 JAVASCRIPT = Frontend(
     "javascript", _javascript_path, _parse_javascript, promotes_test_role=True,
@@ -119,7 +139,9 @@ JAVASCRIPT = Frontend(
         lambda engine, path, evidence: engine.collected(path, evidence),
     ),
 )
-FRONTENDS = (PYTHON, JAVASCRIPT)
+GO = Frontend("go", _go_path, _parse_go, promotes_test_role=True, coverage=_go_coverage,
+              fallback_role_only=True, ir_language="go")
+FRONTENDS = (PYTHON, JAVASCRIPT, GO)
 
 
 def select_frontend(path: str, change: FileChange, engine: ModuleType) -> tuple[Frontend | None, PathKind | None]:

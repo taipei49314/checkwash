@@ -80,6 +80,7 @@ class ParsedFile:
     # Diagnostic evidence from the ordinary parse, outside the IR.
     has_requested_table_fixture: bool = field(default=False, compare=False, repr=False)
     unresolved_table_titles: int = field(default=0, compare=False, repr=False)
+    frontend_gaps: tuple[str, ...] = field(default=(), compare=False, repr=False)
 
 
 def normalize_source(data: bytes) -> str:

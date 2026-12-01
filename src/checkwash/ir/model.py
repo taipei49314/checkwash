@@ -379,7 +379,7 @@ class ChangeEvidence:
 @dataclass
 class FileIR:
     path: str
-    language: str  # "python" | "unknown"
+    language: str  # "python" | "go" | "unknown"
     role: str
     status: str  # added | modified | deleted
     units: list[Unit] = field(default_factory=list)

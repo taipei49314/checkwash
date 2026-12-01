@@ -1,0 +1,37 @@
+=== meta ===
+rule: TEST_DISABLED
+title: Count the rows of a literal local subtest table
+origin: #671 Go frontend
+=== before: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) {
+    cases := []struct { name string; hour int }{
+        {"midnight", 0},
+        {"noon", 12},
+    }
+    for _, tc := range cases {
+        t.Run(tc.name, func(child *testing.T) {
+            if tc.hour < 0 { child.Error("negative hour") }
+        })
+    }
+}
+=== after: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) {
+    cases := []struct { name string; hour int }{
+        {"midnight", 0},
+    }
+    for _, tc := range cases {
+        t.Run(tc.name, func(child *testing.T) {
+            if tc.hour < 0 { child.Error("negative hour") }
+        })
+    }
+}
+=== expect ===
+[{"rule":"TEST_DISABLED","unit":"TestClock/<cases>"}]
