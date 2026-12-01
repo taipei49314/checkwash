@@ -108,6 +108,7 @@ from checkwash.ir.markers import parse_text
 from checkwash.ir.model import IR, ChangeEvidence, DiffGlobals, Marker, judged_as_test, normalize_text
 from checkwash.pyenv import known_baseline
 from checkwash.report.context import ReportContext
+from checkwash.unsupported_language_tests import is_conventional_test_path
 from checkwash.roles import (
     _MAX_ORACLE_READS,
     _added_lines,
@@ -521,7 +522,8 @@ def _change_evidence(change: FileChange, rename_destinations: dict[str, str]) ->
 
 def _expand_renames(changes: list[FileChange], config: Config,
                     manifest: Callable[[], bytes | None] | None = None,
-                    python_excludes: Callable[[str], bool] | None = None) -> list[FileChange]:
+                    python_excludes: Callable[[str], bool] | None = None,
+                    one_hop: frozenset[str] | set[str] = frozenset()) -> list[FileChange]:
     """A rename that moves a test file out of collection is a disappearance.
 
     git's rename folding would otherwise analyse only the new path: `git mv
@@ -542,8 +544,15 @@ def _expand_renames(changes: list[FileChange], config: Config,
         old = (change.old_path or "").replace("\\", "/")
         new = change.path.replace("\\", "/")
         if old and old != new:
-            old_role = config.role_of(old)
-            new_role = config.role_of(new)
+            if is_conventional_test_path(old) or is_conventional_test_path(new):
+                # Use the normal IR role on each end, including configured
+                # roles, content-classified CI and other test conventions.
+                old_side = FileChange(old, "deleted", change.before, None)
+                old_role = _classify_file_change(old, old_side, config, one_hop)[0]
+                new_role = _classify_file_change(new, change, config, one_hop)[0]
+            else:
+                old_role = config.role_of(old)
+                new_role = config.role_of(new)
             # Collection continuity ignores roles: a runner that collected
             # the old path collects the new one whatever role that path holds,
             # and the destination is judged as a test either way (#197 Q2).
@@ -806,7 +815,7 @@ from checkwash.engine_ir_credits import (
     record_duplicate_survivors as _record_duplicate_survivors,
     record_move_credits as _record_move_credits,
 )
-from checkwash.engine_ir_files import populate_files_and_globals as _populate_files_and_globals
+from checkwash.engine_ir_files import _classify_file_change, populate_files_and_globals as _populate_files_and_globals
 from checkwash.engine_ir_intake import (
     initialize_global_surface as _initialize_global_surface,
     prepare_diff_intake as _prepare_diff_intake,

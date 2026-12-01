@@ -17,7 +17,7 @@ from checkwash.large_analysis import current_analysis
 from checkwash.policy_shadow import config_selected_at_head
 from checkwash.report.context import ReportContext
 from checkwash.unanalysed_test_files import unanalysed_test_paths
-from checkwash.unsupported_language_tests import unsupported_language_test_paths
+from checkwash.unsupported_language_tests import is_conventional_test_path, unsupported_language_test_paths
 
 if TYPE_CHECKING:
     import types
@@ -66,7 +66,7 @@ def _classify_file_change(
     is_js_test = eng.is_js_test_file(path, change.before, change.after)
     if eng._js_test(path, role, change.before, change.after):
         role = "test"
-    elif role == "prod" and eng.is_test_support_path(path):
+    elif role == "prod" and (eng.is_test_support_path(path) or is_conventional_test_path(path)):
         role = "test"
     test_obligations = (is_js_test or (is_python and eng.collectable(path))) and role != "test"
     judged_test = role == "test" or test_obligations
@@ -485,6 +485,7 @@ def _record_prod_change(
             and change.before != change.after
             and config.role_of(old_path) == "prod"
             and not eng.is_test_support_path(old_path)
+            and not is_conventional_test_path(old_path)
             and not self_inflicted
             and not eng._mentions_test_runner(change)
         ):
@@ -696,7 +697,7 @@ def populate_files_and_globals(
     g = surface.ir.globals
     manifest = eng._base_manifest(intake.changes, intake.root_reader, intake.unread_changes)
     expanded_changes = sorted(
-        eng._expand_renames(intake.changes, config, manifest, head_collection.excludes),
+        eng._expand_renames(intake.changes, config, manifest, head_collection.excludes, surface.one_hop),
         key=lambda c: c.path,
     )
     js_head_runners: dict[str, frozenset[str] | None] = {}
