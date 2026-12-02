@@ -61,6 +61,9 @@ class Frontend:
     runner_collection: RunnerCollection | None = None
     fallback_role_only: bool = False
     ir_language: str | None = None
+    # Optional reader for SOURCE paths with the prod role. It supplies only
+    # production symbols, outside runner collection and assertion coverage.
+    parse_production: Callable[[str, FileChange, ParseContext], ParsedChange] | None = None
 
 
 def _python_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
@@ -97,7 +100,11 @@ def _parse_python(path: str, change: FileChange, context: ParseContext) -> Parse
 
 
 def _javascript_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
-    return PathKind.TEST if engine.is_js_test_file(path, change.before, change.after) else None
+    from checkwash.frontends.javascript.production import production_path
+
+    if engine.is_js_test_file(path, change.before, change.after):
+        return PathKind.TEST
+    return PathKind.SOURCE if production_path(path) else None
 
 
 def _parse_javascript(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
@@ -130,12 +137,6 @@ def _go_coverage(context: ReportContext, path: str, side: int,
     context.go_coverage(path, side, data, parsed)
 
 
-def _javascript_source_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
-    from checkwash.frontends.javascript.production import production_path
-
-    return PathKind.SOURCE if production_path(path) else None
-
-
 def _parse_javascript_source(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
     from checkwash.frontends.javascript.production import parse_production
 
@@ -153,11 +154,11 @@ JAVASCRIPT = Frontend(
         lambda engine, data, manifest: engine.runner_evidence(data, manifest),
         lambda engine, path, evidence: engine.collected(path, evidence),
     ),
+    parse_production=_parse_javascript_source,
 )
 GO = Frontend("go", _go_path, _parse_go, promotes_test_role=True, coverage=_go_coverage,
               fallback_role_only=True, ir_language="go")
-JAVASCRIPT_SOURCE = Frontend("javascript", _javascript_source_path, _parse_javascript_source, promotes_test_role=False)
-FRONTENDS = (PYTHON, JAVASCRIPT, JAVASCRIPT_SOURCE, GO)
+FRONTENDS = (PYTHON, JAVASCRIPT, GO)
 
 
 def destination_source(path: str, change: FileChange) -> FileChange:
