@@ -6,6 +6,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field, replace
 
+from checkwash.frontends.go.conditions import boolean_condition
 from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, string_value
 from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir import strength
@@ -15,8 +16,7 @@ from checkwash.ir.model import Assertion, Marker, ParamTable, UnitSide
 _FAIL = {"Error", "Errorf", "Fatal", "Fatalf", "Fail", "FailNow"}
 _SKIP = {"Skip", "Skipf", "SkipNow"}
 _RELATION = {"==": "eq_strict", "!=": "eq_strict", "<": "lt", "<=": "le", ">": "gt", ">=": "ge"}
-_INVERSE = {"==": "!=", "!=": "==", "<": ">=", "<=": ">", ">": "<=", ">=": "<"}
-_INCOMPLETE_END = frozenset(_INVERSE) | {":=", "=", ",", ".", "&&", "||"}
+_INCOMPLETE_END = frozenset(_RELATION) | {":=", "=", ",", ".", "&&", "||"}
 _TESTIFY = {
     "Equal": "==", "NotEqual": "!=", "Less": "<", "LessOrEqual": "<=", "Greater": ">", "GreaterOrEqual": ">=",
     "Nil": "nil", "NotNil": "notnil", "True": "true", "False": "false", "NoError": "nil", "Error": "notnil",
@@ -234,31 +234,11 @@ class Reader:
             return False
         if words[a + 3] != "(" or tok.close[a + 3] != b - 1:
             return False
-        indices = list(tok.top(first + 1, body))
-        condition = words[first + 1:body]
-        if len(condition) == 1 and condition[0].isidentifier():
-            self.assertion(side, first, body, "false", condition[0], "")
-            return True
-        if len(condition) == 2 and condition[0] == "!" and condition[1].isidentifier():
-            self.assertion(side, first, body, "true", condition[1], "")
-            return True
-        comparisons = [i for i in indices if words[i] in _INVERSE]
-        if len(comparisons) != 1 or any(words[i] in ("&&", "||", ":=") for i in indices):
+        condition = boolean_condition(tok, first + 1, body, negated=True)
+        if condition is None:
             return False
-        operator = comparisons[0]
-        if operator == first + 1 or operator + 1 == body:
-            return False
-        actual = tok.source(first + 1, operator)
-        expected = tok.source(operator + 1, body)
-        comparison = words[operator]
-        if comparison not in ("==", "!="):
-            # Negate the guard itself. Its opposite ordering differs for unordered floats.
-            self.assertion(side, first, body, comparison, actual, expected, negated=True)
-            return True
-        relation = _INVERSE[comparison]
-        if expected == "nil" and relation in ("==", "!="):
-            relation = "nil" if relation == "==" else "notnil"
-        self.assertion(side, first, body, relation, actual, expected)
+        relation, actual, expected, negated = condition
+        self.assertion(side, first, body, relation, actual, expected, negated=negated)
         return True
 
     def testify(self, first: int, last: int, receiver: str, method: str, side: UnitSide, root: str) -> None:

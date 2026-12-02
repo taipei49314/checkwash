@@ -51,6 +51,55 @@ def test_failure_guard_states_inverse_of_failure_condition(operator, predicate, 
     assert not parsed.frontend_gaps
 
 
+def failure_guard_source(condition):
+    return module(f'if {condition} {{ check.Fatal("unexpected value") }}')
+
+
+def test_failure_guard_aligns_equivalent_forms_and_keeps_the_source_spelling():
+    for before, after, predicate, positive, subject in (
+        ("got != 7", "!(7 == got)", "eq_strict", True, "got"),
+        ("got >= 7", "((7 <= got))", "ge", False, "got"),
+        ("err != nil", "nil != err", "is_null", True, "err"),
+        ('s == "ok"', '"ok" == s', "eq_strict", False, "s"),
+        ("!ready", "!(!(!ready))", "truthy", True, "ready"),
+    ):
+        source = failure_guard_source(after)
+        ir, findings, verdict, context = check(failure_guard_source(before), source)
+        assert (verdict, findings, context.go_gaps) == ("pass", [], []), after
+        [unit] = ir.files[0].units
+        [fact] = unit.after.assertions
+        assert (fact.predicate, fact.positive, fact.left) == (predicate, positive, subject)
+        assert source.decode()[slice(*fact.span)] == fact.text == "if " + after
+
+
+def test_failure_guard_detects_direct_weakening_through_signed_or_reversed_predicates():
+    for before, after in (
+        ("!(7 == got)", "(got <= 0)"),
+        ("got >= 7", "7 < got"),
+        ("!(got != 7)", "(got != 7)"),
+        ("!ready", "!!ready"),
+    ):
+        old, new = failure_guard_source(before), failure_guard_source(after)
+        _, findings, verdict, context = check(old, new)
+        assert verdict == "block" and not context.go_gaps, (before, after)
+        assert any(f.rule == "ASSERT_WEAKENED" and f.severity == "high" for f in findings)
+
+
+def test_failure_guard_keeps_unordered_floats_and_compound_conditions_distinct():
+    # Both comparisons are false for NaN. Only the first guard fails on it.
+    ir, findings, verdict, context = check(failure_guard_source("!(got < 7)"), failure_guard_source("got >= 7"))
+    assert verdict == "block" and not context.go_gaps
+    unit, = ir.files[0].units
+    before, = unit.before.assertions
+    after, = unit.after.assertions
+    assert (before.predicate, before.positive, after.predicate, after.positive) == ("lt", True, "ge", False)
+    assert any(f.rule == "ASSERT_WEAKENED" for f in findings)
+
+    _, findings, _, context = check(failure_guard_source("ready && ok"), failure_guard_source("!(ready || ok)"))
+    assert not findings
+    assert {side for _, side, _ in context.go_gaps} == {"before", "after"}
+
+
 def test_import_binding_testify_operand_order_and_unknown_strength():
     source = module('verify.Equal(check, 7, got)\nrequire.Greater(check, got, 3)\nverify.JSONEq(check, expected, actual)')
     parsed = parse_go(source)
