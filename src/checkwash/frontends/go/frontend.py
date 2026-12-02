@@ -39,6 +39,8 @@ _PLATFORMS = frozenset("""
 # ordinary assertion IR. Only used for v2 diagnostics across API rewrites.
 _Comparison = tuple[str, str, tuple[str, ...], str]
 _TYPE_GAP = "Go and Testify comparison semantics depend on operand types"
+_BOOL_GAP = "Go true or false binding in a boolean rewrite requires package context"
+_BOOL_NAMES = {"true", "false"}
 
 
 def _literal_type(source: str) -> str | None:
@@ -55,6 +57,8 @@ def _literal_type(source: str) -> str | None:
 class GoFile(ParsedFile):
     unread_roots: frozenset[str] = frozenset()
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
+    bool_assertions: dict[tuple[str, str], list[tuple[Assertion, bytes]]] = field(default_factory=dict)
+    other_bool_uses: frozenset[str] = frozenset()
 
 
 def _test_name(word: str) -> bool:
@@ -70,6 +74,7 @@ class Reader:
     unread_roots: set[str] = field(default_factory=set)
     names: set[str] = field(default_factory=set)
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
+    bool_assertions: dict[tuple[str, str], list[tuple[Assertion, bytes]]] = field(default_factory=dict)
 
     @property
     def words(self) -> list[str]:
@@ -138,9 +143,15 @@ class Reader:
                 self.gap(name, "Go test body outside the supported form")
                 continue
             self.unit(name, name, parameter, start, body, 0)
+        # If the same spelling also occurs outside these assertions, it could
+        # be a declaration or binding in this very file. Do not fold it.
+        uses = Counter(w for w in words if w in _BOOL_NAMES)
+        for group in self.bool_assertions.values():
+            uses.subtract(a.right_literal for a, _ in group if a.right_literal in _BOOL_NAMES)
         return GoFile(parse_ok=True, units=self.units, declares_tests=bool(self.units),
                       frontend_gaps=tuple(sorted(self.gaps)), unread_roots=frozenset(self.unread_roots),
-                      comparisons=self.comparisons)
+                      comparisons=self.comparisons, bool_assertions=self.bool_assertions,
+                      other_bool_uses=frozenset(name for name, count in uses.items() if count > 0))
 
     def parameter(self, opening: int) -> str | None:
         fields = self.words[opening + 1:self.tokens.close[opening]]
@@ -173,7 +184,13 @@ class Reader:
         packages = {alias for alias, path in self.imports.items() if path.startswith("github.com/stretchr/testify/")}
         if receiver in packages:
             self.gap(root, "locally shadowed Go testing binding")
+        prefix = hashlib.sha256()
         for first, last in tok.parts(body + 1, end - 1, ";"):
+            # A rename of the assertion API must not hide a different value
+            # assigned to the same local bool. Hash each prior statement once.
+            preceding = prefix.digest()
+            prefix.update(tok.source(first, last).encode())
+            prefix.update(b"\0")
             head = words[first]
             if words[last - 1] in _INCOMPLETE_END:
                 raise ScanGap("incomplete Go statement")
@@ -183,7 +200,7 @@ class Reader:
                 if not self.failure_guard(first, last, receiver, side):
                     self.gap(root, "Go conditional outside the supported failure guard")
                 else:
-                    self.record_comparison(name, side.assertions[-1], "native", scalar_types)
+                    self.record_comparison(name, side.assertions[-1], "native", scalar_types, preceding)
                 continue
             if head == "for":
                 if not self.table_loop(first, last, receiver, name, root, depth, tables):
@@ -193,6 +210,10 @@ class Reader:
                 literal_type = _literal_type(tok.source(first + 2, last))
                 if literal_type:
                     scalar_types[head] = literal_type
+                elif (condition := boolean_condition(tok, first + 2, last)) and condition[0] in {
+                        "==", "!=", "<", "<=", ">", ">=", "nil", "notnil"}:
+                    # A comparison result assigned with := defaults to Go bool.
+                    scalar_types[head] = "bool"
                 tables.pop(head, None)
                 if words[first + 2:first + 6] == ["[", "]", "struct", "{"]:
                     declared = self.table(first + 5, last)
@@ -225,15 +246,19 @@ class Reader:
                 count = len(side.assertions)
                 self.testify(first, last, receiver, method, side, root)
                 if len(side.assertions) > count:
-                    self.record_comparison(name, side.assertions[-1], method.removesuffix("f"), scalar_types)
+                    self.record_comparison(name, side.assertions[-1], method.removesuffix("f"), scalar_types, preceding)
             elif (head == receiver and method not in {"Helper", "Log", "Logf", "Parallel", "Name"}
                   or head != receiver and receiver in words[first + 4:last - 1]):
                 self.gap(root, "Go testing binding used outside a supported call")
 
-    def record_comparison(self, unit: str, assertion: Assertion, method: str, scalar_types: dict[str, str]) -> None:
+    def record_comparison(self, unit: str, assertion: Assertion, method: str, scalar_types: dict[str, str],
+                          preceding: bytes) -> None:
         actual, expected = assertion.left, assertion.operand_source
         if not actual:
             return
+        if (scalar_types.get(actual) == "bool" and
+                (assertion.form == "truthy" or assertion.form == "compare_eq" and expected in _BOOL_NAMES)):
+            self.bool_assertions.setdefault((unit, actual), []).append((assertion, preceding))
         native = method in {"native", "True", "False"}
         if assertion.form == "non_null" or assertion.form == "compare_eq" and expected == "nil":
             family, operands = "nil", (actual,)
@@ -440,12 +465,52 @@ def parse_go(data: bytes, path: str = "") -> GoFile:
         return GoFile(parse_ok=False, frontend_gaps=(str(exc),))
 
 
+def _boolean_rewrites(before: GoFile, after: GoFile) -> tuple[GoFile, GoFile]:
+    old_by_span: dict[tuple[int, int], Assertion] = {}
+    new_by_span: dict[tuple[int, int], Assertion] = {}
+    gap = False
+    for key in before.bool_assertions.keys() & after.bool_assertions.keys():
+        old, new = before.bool_assertions[key], after.bool_assertions[key]
+        if len(old) != 1 or len(new) != 1:
+            continue
+        (a, old_prefix), (b, new_prefix) = old[0], new[0]
+        if a.form == b.form:
+            continue
+        direct, comparison, by_span = a, b, new_by_span
+        if comparison.form == "truthy":
+            direct, comparison, by_span = b, a, old_by_span
+        keyword = comparison.right_literal
+        gap = True
+        if old_prefix != new_prefix or keyword in before.other_bool_uses or keyword in after.other_bool_uses:
+            continue
+        positive = comparison.positive == (keyword == "true")
+        if direct.positive == positive:
+            by_span[comparison.span] = replace(comparison, form="truthy", strength=strength.TRUTHY,
+                                               predicate="truthy", positive=positive, operand_source=None,
+                                               right_literal=None, right_value=None)
+    if not gap:
+        return before, after
+
+    def fold(parsed: GoFile, by_span: dict[tuple[int, int], Assertion]) -> GoFile:
+        units = []
+        for unit in parsed.units:
+            assertions = unit.side.assertions
+            if any(a.span in by_span for a in assertions):
+                assertions = [by_span.get(a.span, a) for a in assertions]
+                unit = replace(unit, side=replace(unit.side, assertions=assertions))
+            units.append(unit)
+        return replace(parsed, units=units, frontend_gaps=tuple(sorted({*parsed.frontend_gaps, _BOOL_GAP})))
+
+    return fold(before, old_by_span), fold(after, new_by_span)
+
+
 def comparable_sides(before: GoFile | None, after: GoFile | None) -> tuple[GoFile | None, GoFile | None]:
     """Unknown syntax on a side is not evidence that the other side's tests disappeared."""
     sides = [parsed for parsed in (before, after) if parsed is not None]
     ok = all(parsed.parse_ok for parsed in sides)
     unread = {name for parsed in sides for name in parsed.unread_roots}
     if ok and before is not None and after is not None:
+        before, after = _boolean_rewrites(before, after)
         removed = {key[:3] for key in before.comparisons - after.comparisons}
         added = {key[:3] for key in after.comparisons - before.comparisons}
         if removed & added:

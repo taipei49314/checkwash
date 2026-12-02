@@ -162,6 +162,43 @@ def test_unresolved_comparison_preserves_independent_weakening_in_same_file():
     assert verdict == "block" and {f.rule for f in findings} == {"ASSERT_WEAKENED"} and ctx.go_gaps
 
 
+@pytest.mark.parametrize("direct,comparison", [
+    ("if !ok { check.Fail() }", "if ok == false { check.Fail() }"),
+    ("if ok { check.Fail() }", "if ok != false { check.Fail() }"),
+    ("verify.True(check, ok)", "require.Equal(check, true, ok)"),
+    ("verify.False(check, ok)", "require.Equal(check, false, ok)"),
+])
+def test_unique_proven_bool_rewrites_keep_polarity_and_disclose_unresolved_binding(direct, comparison):
+    setup = "ok := input() == 7\n"
+    for old, new in ((direct, comparison), (comparison, direct)):
+        ir, findings, verdict, ctx = check(module(setup + old), module(setup + new))
+        unit = ir.files[0].units[0]
+        a, b = unit.before.assertions[0], unit.after.assertions[0]
+        assert (a.predicate, a.positive, a.left) == (b.predicate, b.positive, b.left)
+        assert verdict == "pass" and not findings
+        assert [(side, reason) for _, side, reason in ctx.go_gaps] == [
+            (side, "Go true or false binding in a boolean rewrite requires package context") for side in ("before", "after")]
+
+
+def test_boolean_rewrite_requires_same_proven_subject_and_preserves_other_assertions():
+    setup = "ok := input() == 7\n"
+    direct, equality = "if !ok { check.Fail() }", "if ok == false { check.Fail() }"
+    for prefix in ("false := 1 == 1\n", "const false = 1 == 1\n"):
+        ir, findings, verdict, ctx = check(module(prefix + setup + direct), module(prefix + setup + equality))
+        assert ir.files[0].units[0].after.assertions[0].predicate == "eq_strict"
+        assert findings and verdict == "block" and ctx.go_gaps
+    for before, after in ((direct, equality), (setup + direct, setup + equality.replace("ok", "other")),
+                          (setup + direct, setup.replace("== 7", ">= 1") + equality),
+                          (setup + direct, setup + "ok = other()\n" + equality),
+                          (setup + direct + "\n" + direct, setup + equality)):
+        ir, _, _, _ = check(module(before), module(after))
+        assert ir.files[0].units[0].after.assertions[0].predicate == "eq_strict"
+    ir, findings, verdict, ctx = check(module(setup + direct + "\nverify.Equal(check, 7, got)"),
+                                       module(setup + equality + "\nverify.Greater(check, got, 2)"))
+    assert ir.files[0].units[0].after.assertions[0].predicate == "truthy" and ctx.go_gaps
+    assert verdict == "block" and {f.rule for f in findings} == {"ASSERT_WEAKENED"}
+
+
 def test_report_context_tracks_both_sides_deduplicating_gap_notice():
     source = module('if enabled { check.Skip("optional") }')
     ir, findings, verdict, ctx = check(source, source + b"// trailing comment\n")
