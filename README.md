@@ -223,9 +223,14 @@ reporter.
 
 **checkwash is alpha.** A pass means no known tampering pattern was flagged at
 or above your threshold; it does not prove a change is correct or honest.
-Python is the primary supported language; JS/TS support covers a bounded set of
-patterns. Tests in other languages do not receive assertion analysis. In
-the development version after 0.14.0, `check` counts changed paths that
+Python is the primary supported language. The 0.14.0 release also reads a
+bounded set of JavaScript and TypeScript test patterns. The development
+version adds assertion analysis for [Go tests](docs/go-frontend.md),
+including standard-library failure guards and supported Testify calls in
+qualifying `*_test.go` files. To see which sides of a changed Go file were
+read and where the scanner reached its limits, run
+`checkwash check --coverage-report coverage.json --coverage-report-version 2`.
+For languages without a frontend, `check` counts changed paths that
 match its [language coverage](docs/language-coverage.md) table in one
 `analysis incomplete` note. The note appears on stderr except under
 `hook-json`, and in terminal or SARIF reports when rendered. The note alone preserves the
