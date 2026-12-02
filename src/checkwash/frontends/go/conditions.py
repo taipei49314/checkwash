@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from checkwash.frontends.go.tokens import KEYWORDS, Tokens
+from checkwash.frontends.go.tokens import KEYWORDS, Tokens, small_integer
 
 
 _SWAP = {"==": "==", "!=": "!=", "<": ">", ">": "<", "<=": ">=", ">=": "<="}
@@ -12,7 +12,9 @@ _SCALAR = re.compile(r'-?\d+(?:\.\d+)?|true|false|nil|"[^"\\]*"')
 
 
 def orient_comparison(relation: str, left: str, right: str) -> tuple[str, str, str]:
-    if _SCALAR.fullmatch(left) and not _SCALAR.fullmatch(right):
+    left_literal = _SCALAR.fullmatch(left) or small_integer(left) is not None
+    right_literal = _SCALAR.fullmatch(right) or small_integer(right) is not None
+    if left_literal and not right_literal:
         return _SWAP[relation], right, left
     return relation, left, right
 

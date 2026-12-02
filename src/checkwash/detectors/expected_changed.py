@@ -25,6 +25,7 @@ from checkwash.findings import (
     unit_assertion_position,
     unit_finding_name,
 )
+from checkwash.frontends.go.tokens import small_integer
 from checkwash.frontends.javascript.literals import comparable_operand, operand_names
 from checkwash.ir.astutil import same_expr
 from checkwash.ir.expected_values import literal_value, same_value
@@ -178,6 +179,16 @@ def detect(ir: IR) -> list[Finding]:
                     else "despite increased assertion strength"
                 )
                 b_lit, a_lit = b.right_value, a.right_value
+                if file.language == "go":
+                    # Read only a changed integer on the same comparison. An absent
+                    # Go value carries no evidence of the call-to-literal rewrite below.
+                    if (b.form not in {"compare_eq", "compare_ord"} or b.form != a.form
+                            or b.left != a.left or b.predicate != a.predicate or b.positive != a.positive):
+                        continue
+                    old_integer, new_integer = small_integer(b.operand_source), small_integer(a.operand_source)
+                    if old_integer is None or new_integer is None:
+                        continue
+                    b_lit, a_lit = str(old_integer), str(new_integer)
                 b_call, a_call = b.unevaluated_expected, a.unevaluated_expected
                 js = file.path.lower().endswith(_JS_SUFFIXES)
                 if js and (b_lit is None) != (a_lit is None) and a_call is None:

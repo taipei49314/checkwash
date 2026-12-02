@@ -29,6 +29,19 @@ class ScanGap(ValueError):
     """An unread file or bounded shape; messages are fixed diagnostic reasons."""
 
 
+def small_integer(source: str | None) -> int | None:
+    """A signed Go integer literal exact even when compared with a float32."""
+    if not source or len(source) > 64 or not re.fullmatch(r"[+-]?[0-9][0-9a-fA-FxXoObB_]*", source):
+        return None
+    digits = source.lstrip("+-")
+    legacy_octal = digits.startswith("0") and digits[:2].lower() not in {"0b", "0o", "0x"}
+    try:
+        value = int(source, 8 if legacy_octal else 0)
+    except ValueError:
+        return None
+    return value if abs(value) <= 2**24 else None
+
+
 def string_value(word: str) -> str | None:
     """Decode a Go string token. Byte escapes can produce arbitrary bytes."""
     if word.startswith("`"):
