@@ -320,7 +320,7 @@ def test_documented_table_matches_the_code() -> None:
     assert documented == [(layout.language, layout.extension, layout.rule) for layout in LAYOUTS]
 
 
-def test_weakened_go_test_gains_the_note_and_nothing_else(tmp_path: Path, capfdbinary, monkeypatch) -> None:
+def test_go_test_is_named_across_report_channels(tmp_path: Path, capfdbinary, monkeypatch) -> None:
     from checkwash import cli
 
     repo = _init_repo(
@@ -378,12 +378,12 @@ def test_weakened_go_test_gains_the_note_and_nothing_else(tmp_path: Path, capfdb
         "status": "no_known_gaps",
     }
 
-    # --emit-ir: the file keeps the role and language it had; stderr carries the note.
+    # Round 2 supplies a test role. The file still has no frontend; stderr carries the note.
     ir_res = _run_cli(repo, "check", "HEAD~1..HEAD", "--emit-ir")
     assert ir_res.returncode == 0
     ir_payload = json.loads(ir_res.stdout.decode("utf-8"))
     assert [(f["path"], f["role"], f["language"], f["units"]) for f in ir_payload["files"]] == [
-        ("calc_test.go", "prod", "unknown", [])
+        ("calc_test.go", "test", "unknown", [])
     ]
     assert "unsupported" not in ir_res.stdout.decode("utf-8")
     assert _stderr(ir_res) == f"checkwash: {GO_NOTE}\n"

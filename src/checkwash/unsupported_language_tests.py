@@ -1,9 +1,10 @@
 """Changed test files in languages CheckWash has no frontend for (#671).
 
-Reporting evidence only, as `unanalysed_test_files` (B6) is: surfaced on
-stderr except under `hook-json`, and in terminal and SARIF reports when
-rendered. Never alters IR, roles, findings, verdicts, exit codes, `--format json` stdout,
-`--emit-ir`, `--format hook-json`, `hook pre-tool-use`, or `--coverage-report`.
+`LAYOUTS` supplies reporting evidence on stderr except under `hook-json`,
+and in terminal and SARIF reports when rendered. The note itself preserves
+IR, findings, verdicts, exit codes and hook answers, as B6 does. The
+separate `is_conventional_test_path` predicate selects the narrower set
+that may promote the fallback production role to test in the IR.
 
 The path patterns derive from documented test conventions. The shared JVM
 rule combines source directories and extensions from multiple tools. Each
@@ -75,6 +76,28 @@ def _kotlin_multiplatform(directories: tuple[str, ...], _name: str) -> bool:
 
 def _rspec(directories: tuple[str, ...], name: str) -> bool:
     return name.endswith("_spec.rb") and _beneath("spec", directories)
+
+
+def is_conventional_test_path(path: str) -> bool:
+    """The two path conventions used for the test role (#671 round 2).
+
+    LAYOUTS is the broader advisory inventory. A new reporting row must not
+    implicitly change roles. RSpec's default search starts at the project's
+    `spec` directory; without a project manifest we accept only the root one.
+    """
+    if not path.endswith(("_test.go", "_spec.rb")):
+        return False
+    normalized = path.replace("\\", "/")
+    if is_artifact(normalized):
+        return False
+    *directories, name = normalized.split("/")
+    if name.endswith("_test.go"):
+        return _go(tuple(directories), name)
+    return (
+        normalized.startswith("spec/")
+        and _VENDOR not in directories
+        and not any(part.startswith(".") for part in (*directories, name))
+    )
 
 
 def _minitest(directories: tuple[str, ...], name: str) -> bool:

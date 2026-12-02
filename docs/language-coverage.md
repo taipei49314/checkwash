@@ -38,7 +38,8 @@ Five outputs are byte for byte what they are without it:
 - the answer `hook pre-tool-use` prints;
 - the file `--coverage-report` writes.
 
-The note also leaves findings and file roles unchanged.
+These guarantees compare the same role classification with and without the
+note. The separate role rule below can change IR and repair evidence.
 
 ## The table
 
@@ -171,21 +172,40 @@ SPEC §4b distinguishes files over the effective source byte limit
 
 ## Roles
 
-The file keeps the role SPEC §2 gives it. With the probe configuration,
-`pkg/calc/calc_test.go`,
-`crates/calc/tests/calc.rs`, `spec/calc_spec.rb` and
-`app/src/androidTest/java/CalcTest.java` are `prod`. A change to an existing
-`prod` file that CheckWash cannot analyse counts as production repair
-evidence for the findings that may take it (THREATMODEL item 4, row 2),
-unless the file's text holds one of the runner names CheckWash searches for
-(`roles._TEST_RUNNER_TOKENS`, such as `go test`, `cargo test` or `rspec`,
-matched in any case and mostly as plain substrings, so "perspective" holds
-one). So a comment added to `calc_test.go` can hold a removed JavaScript
-assertion at `warn`, and the same edit gives no evidence when a comment in
-the file says `go test`. JUnit, PHPUnit, XCTest, xUnit and GoogleTest are
-not among those names. The nine probe files with the `test` role gave no
-such evidence. They included a Java test under `src/test/java/`.
-[#671](https://github.com/taipei49314/checkwash/issues/671) tracks the role.
+In this development revision, two path conventions give an otherwise
+`prod` file the `test` role in IR. Both match case-sensitively and exclude
+CheckWash artifact paths.
+
+- **Go.** A `*_test.go` basename whose first character is neither `.` nor
+  `_`. Exclude directories named `testdata` or `vendor` and directories
+  beginning with `.` or `_`. [Go command documentation](https://pkg.go.dev/cmd/go)
+- **RSpec.** A `*_spec.rb` basename below the repository-root `spec/`
+  directory. Exclude dot-prefixed names or directories and any `vendor`
+  directory. [RSpec default file pattern](https://rspec.info/features/3-13/rspec-core/command-line/pattern-option/)
+
+For example, `pkg/calc/calc_test.go` and `spec/calc_spec.rb` now have role
+`test` under the default configuration. Editing them supplies no production
+repair evidence. A finding that depended on that evidence can change
+severity and verdict. The files still have no frontend. On a rename the
+engine checks for a new role at either end. If neither end gains its test
+role from these two conventions, the existing rename decision stands.
+This also preserves the handling of a rename already identified as an
+indirect CI runner. Leaving test supervision cannot turn the old test into
+production repair evidence. E7 (`SCOPE_DRIFT`) retains its existing rule
+for a path-only test role.
+
+Base-side role globs and CI detection keep precedence. A base-side
+`roles.test` list replaces that role's globs. The two path conventions
+apply afterward to any remaining fallback `prod` path, as the existing
+test-support rule does. File-size handling (§4b) and environment-link
+intake (D-208) continue to decide which changes reach file classification.
+
+The other advisory rows keep their previous role handling. For example,
+`crates/calc/tests/calc.rs`, `Tests/CalcTests/CalcTests.swift`,
+`app/src/androidTest/java/CalcTest.java` and a nested project's
+`packages/calc/spec/calc_spec.rb` get the advisory and retain the default
+`prod` role. `src/test/java/CalcTest.java` was already `test` through its
+`test` directory. These roles remain subject to the base-side config.
 
 ## Adding a language
 

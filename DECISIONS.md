@@ -127,3 +127,25 @@ Maintainer approval (2026-12-02, Asia/Taipei). Nelson approved the fourth
 version of the three protected passages for round 1 and authorized their
 application, verification and merge in PR #672. The approved review file
 has SHA-256 `5555d68d02ff5232658c83168d07da531548c4f29dcc4789208889b7d6ac3c70`.
+
+## D-224 (2026-12-02): assign a test role to two unsupported-language path conventions
+
+Issue #671's first round identified changed test-shaped paths in languages
+without a frontend. Its broader advisory table reads only paths and can
+include files a tool does not collect. For Q1, use a separate, conservative
+role rule. Apply it to otherwise `prod` paths bearing Go's test filename
+suffix or RSpec's spec filename suffix below the repository-root `spec/`,
+with the exclusions in SPEC §2. Go's package conventions and RSpec's
+default directory and file pattern support these two choices. Nested RSpec
+project roots, JVM source-directory conventions, Cargo test directories
+and Swift targets do not gain a new role from this decision.
+
+Keep the existing configured roles and CI evidence ahead of this rule.
+Apply the same path conventions to ordinary file classification and the
+old side's eligibility for production credit. Extend rename supervision
+only when the conventions actually give either endpoint a new test role.
+Existing direct and one-hop CI classification keeps precedence. This
+can change a finding's severity and verdict when it previously depended
+on that credit. E7 keeps its existing table-role fallback. Intake still
+decides whether a file is readable and reaches classification. The broader
+reporting rule, the test frontends and the severity policy are unchanged.

@@ -57,6 +57,9 @@ not analysed. In the development version after 0.14.0, changed paths that
 match the [language coverage](docs/language-coverage.md) table count
 toward one `analysis incomplete` note. Its scope is independent of
 the file's role and the project's actual test collection.
+A new frontend takes over the rows it reads. Adding a reporting row does
+not extend the two Go and RSpec path conventions that assign the test role.
+[Language coverage and roles](docs/language-coverage.md#roles)
 
 For assertion syntax changes, update the independently reviewed API inventory,
 add weakening/removal and preserving controls, and qualify the actual CLI
@@ -68,7 +71,7 @@ when the detector's existing fixtures still pass.
 
 ```bash
 pip install -e ".[dev]"
-pytest                      # 24366 tests (collected): fixtures, e2e, perf and coverage gates
+pytest                      # 24401 tests (collected): fixtures, e2e, perf and coverage gates
 checkwash demo              # sanity: 8 tampering cases blocked, offline
 checkwash bench --local     # in-clone reproduce; omit --local to require sweep clones
 ```
