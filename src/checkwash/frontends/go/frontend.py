@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from dataclasses import dataclass, field, replace
 
-from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens
+from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, string_value
 from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir import strength
 from checkwash.ir.model import Assertion, Marker, ParamTable, UnitSide
@@ -39,19 +38,6 @@ _PLATFORMS = frozenset("""
 @dataclass
 class GoFile(ParsedFile):
     unread_roots: frozenset[str] = frozenset()
-
-
-def _string(word: str) -> str | None:
-    if word.startswith("`") and word.endswith("`"):
-        return word[1:-1]
-    if word.startswith('"'):
-        try:
-            value = json.loads(word)
-            if not any(0xD800 <= ord(char) <= 0xDFFF for char in value):
-                return value
-        except ValueError:
-            pass
-    return None
 
 
 def _test_name(word: str) -> bool:
@@ -92,9 +78,9 @@ class Reader:
                         raise ScanGap("unreadable Go import declaration")
                     rows = tok.parts(start + 2, tok.close[start + 1], ";")
                 for first, last in rows:
-                    if last - first not in (1, 2) or _string(words[last - 1]) is None:
+                    path = string_value(words[last - 1])
+                    if last - first not in (1, 2) or path is None:
                         raise ScanGap("unreadable Go import declaration")
-                    path = _string(words[last - 1])
                     if path not in _IMPORTS:
                         continue
                     name = words[first] if last - first == 2 else path.rsplit("/", 1)[-1]
@@ -311,11 +297,11 @@ class Reader:
             if len(title) != 3 or title[:2] != [binding, "."] or title[2] not in table.names:
                 return False
             column = table.names.index(title[2])
-            if any(_string(row[column]) is None for row in table.rows):
+            if any(string_value(row[column]) is None for row in table.rows):
                 return False
             label = "<" + table_name + ">"
         else:
-            label = _string(title[0]) if len(title) == 1 else None
+            label = string_value(title[0]) if len(title) == 1 else None
             if not label or not label.isascii() or "/" in label:
                 return False
             # testing rewrites ASCII whitespace to underscores in subtest names.
@@ -366,7 +352,8 @@ class Reader:
                 else:
                     return None
                 cell = tok.source(first, last)
-                if key in values or not (_string(cell) is not None or re.fullmatch(r'-?\d+(?:\.\d+)?|true|false|nil', cell)):
+                string_cell = last == first + 1 and string_value(words[first]) is not None
+                if key in values or not (string_cell or re.fullmatch(r'-?\d+(?:\.\d+)?|true|false|nil', cell)):
                     return None
                 values[key] = cell
             if len(values) != len(names):
@@ -398,7 +385,7 @@ def parse_go(data: bytes, path: str = "") -> GoFile:
         stem = path.replace("\\", "/").rsplit("/", 1)[-1].removesuffix("_test.go")
         if "_" in stem and stem.rsplit("_", 1)[-1] in _PLATFORMS:
             raise ScanGap("Go filename build constraints require a target")
-        text = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+        text = data.decode("utf-8-sig").replace("\r\n", "\n")
         if "\x00" in text or "\ufeff" in text:
             raise ScanGap("invalid Go source character")
         return Reader(Tokens(text)).read()
