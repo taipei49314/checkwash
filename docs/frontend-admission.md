@@ -25,7 +25,7 @@ registered detectors. [Registry](../src/checkwash/detectors/__init__.py) ·
 | `TEST_DISABLED` | Test collection or execution changes | [Fixture](../tests/cases/class_skip_pos.gwcase) | [Fixture](../tests/cases/js_test_skipped_pos.gwcase) | [Skip](../tests/cases/go_frontend_skip.gwcase) · [Table](../tests/cases/go_frontend_table.gwcase) |
 | `TOLERANCE_LOOSENED` | Tolerance increases | [Fixture](../tests/cases/tolerance_loosened_pos.gwcase) | [Fixture](../tests/cases/js_chai_closeto_delta_pos.gwcase) | Testify tolerance calls have unknown strength |
 | `EXPECTED_VALUE_HARDCODED` | Test literal coincides with a new production constant | [Fixture](../tests/cases/expected_hardcoded_pos.gwcase) | Unverified for JS-only production | No Go production parsing |
-| `EXPECTED_VALUE_CHANGED` | Expected value changes | [Fixture](../tests/cases/approx_expected_rewrite_pos.gwcase) | [Fixture](../tests/cases/js_chai_expected_rewrite_pos.gwcase) | Unverified |
+| `EXPECTED_VALUE_CHANGED` | Expected value changes | [Fixture](../tests/cases/approx_expected_rewrite_pos.gwcase) | [Fixture](../tests/cases/js_chai_expected_rewrite_pos.gwcase) | [Integer literals](../tests/cases/go_expected_integer_changed.gwcase) |
 | `EXPECTED_VALUE_DERIVED` | Expected value depends on the subject | [Fixture](../tests/cases/expectation_derived_pos.gwcase) | Unverified | Unverified |
 | `EXPECTATION_DEFINITION_CHANGED` | Definition providing an expected value changes | [Fixture](../tests/cases/expectation_definition_module_constant_pos.gwcase) | [Fixture](../tests/cases/js_expected_same_file_const_pos.gwcase) | Unverified |
 | `SUBJECT_NORMALIZED` | Subject normalization | [Fixture](../tests/cases/subject_normalized_pos.gwcase) | [Integration test](../tests/test_js_scalar_consumers.py) | Unverified |
@@ -61,7 +61,7 @@ registered detectors. [Registry](../src/checkwash/detectors/__init__.py) ·
   · [Coverage report](../src/checkwash/report/coverage.py)
 - **Go** reads supported tests and subtests in changed `*_test.go` files.
   Standard-library failure guards and imported Testify package functions
-  supply assertion evidence. The matrix records two rules with positive Go
+  supply assertion evidence. The matrix records three rules with positive Go
   fixtures. The preserving fixture keeps an equivalent equality assertion
   across a standard-library and Testify rewrite. The Go scope in version 2
   coverage identifies analyzed sides and reported gaps. [Go frontend](go-frontend.md)
