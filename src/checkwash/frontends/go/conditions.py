@@ -11,6 +11,12 @@ _SWAP = {"==": "==", "!=": "!=", "<": ">", ">": "<", "<=": ">=", ">=": "<="}
 _SCALAR = re.compile(r'-?\d+(?:\.\d+)?|true|false|nil|"[^"\\]*"')
 
 
+def orient_comparison(relation: str, left: str, right: str) -> tuple[str, str, str]:
+    if _SCALAR.fullmatch(left) and not _SCALAR.fullmatch(right):
+        return _SWAP[relation], right, left
+    return relation, left, right
+
+
 def boolean_condition(tokens: Tokens, start: int, end: int, *,
                       negated: bool = False) -> tuple[str, str, str, bool] | None:
     """Return the asserted relation, subject, operand and remaining negation.
@@ -33,9 +39,7 @@ def boolean_condition(tokens: Tokens, start: int, end: int, *,
             operator = comparisons[0]
             left = tokens.source(start, operator)
             right = tokens.source(operator + 1, end)
-            relation = words[operator]
-            if _SCALAR.fullmatch(left) and not _SCALAR.fullmatch(right):
-                left, right, relation = right, left, _SWAP[relation]
+            relation, left, right = orient_comparison(words[operator], left, right)
             if relation in ("==", "!="):
                 equal = (relation == "==") != negated
                 if right == "nil":
@@ -43,8 +47,9 @@ def boolean_condition(tokens: Tokens, start: int, end: int, *,
                 return ("==" if equal else "!="), left, right, False
             return relation, left, right, negated
         if words[start] == "!":
-            start += 1
-            negated = not negated
+            while start < end and words[start] == "!":
+                start += 1
+                negated = not negated
             continue
         if end == start + 1 and words[start].isidentifier() and words[start] not in KEYWORDS:
             return ("false" if negated else "true"), words[start], "", False

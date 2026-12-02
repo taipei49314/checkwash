@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections import Counter
 from dataclasses import dataclass, field, replace
 
-from checkwash.frontends.go.conditions import boolean_condition
+from checkwash.frontends.go.conditions import boolean_condition, orient_comparison
 from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, string_value
 from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir import strength
@@ -34,10 +35,26 @@ _PLATFORMS = frozenset("""
     mips64p32 mips64p32le ppc ppc64 ppc64le riscv riscv64 s390 s390x sparc sparc64 wasm
 """.split())
 
+# Per unit and operand pair, count the comparison semantics that produced the
+# ordinary assertion IR. Only used for v2 diagnostics across API rewrites.
+_Comparison = tuple[str, str, tuple[str, ...], str]
+_TYPE_GAP = "Go and Testify comparison semantics depend on operand types"
+
+
+def _literal_type(source: str) -> str | None:
+    if re.fullmatch(r'-?[0-9]+', source):
+        return "int"
+    if re.fullmatch(r'-?[0-9]+\.[0-9]+', source):
+        return "float64"
+    if source.startswith('"') and _LITERAL.fullmatch(source):
+        return "string"
+    return None
+
 
 @dataclass
 class GoFile(ParsedFile):
     unread_roots: frozenset[str] = frozenset()
+    comparisons: Counter[_Comparison] = field(default_factory=Counter)
 
 
 def _test_name(word: str) -> bool:
@@ -52,6 +69,7 @@ class Reader:
     gaps: set[str] = field(default_factory=set)
     unread_roots: set[str] = field(default_factory=set)
     names: set[str] = field(default_factory=set)
+    comparisons: Counter[_Comparison] = field(default_factory=Counter)
 
     @property
     def words(self) -> list[str]:
@@ -121,7 +139,8 @@ class Reader:
                 continue
             self.unit(name, name, parameter, start, body, 0)
         return GoFile(parse_ok=True, units=self.units, declares_tests=bool(self.units),
-                      frontend_gaps=tuple(sorted(self.gaps)), unread_roots=frozenset(self.unread_roots))
+                      frontend_gaps=tuple(sorted(self.gaps)), unread_roots=frozenset(self.unread_roots),
+                      comparisons=self.comparisons)
 
     def parameter(self, opening: int) -> str | None:
         fields = self.words[opening + 1:self.tokens.close[opening]]
@@ -150,6 +169,7 @@ class Reader:
             side.param_cases = len(table.rows)
         self.units.append(ParsedUnit(name, span, side))
         tables: dict[str, ParamTable] = {}
+        scalar_types: dict[str, str] = {}
         packages = {alias for alias, path in self.imports.items() if path.startswith("github.com/stretchr/testify/")}
         if receiver in packages:
             self.gap(root, "locally shadowed Go testing binding")
@@ -162,12 +182,17 @@ class Reader:
             if head == "if":
                 if not self.failure_guard(first, last, receiver, side):
                     self.gap(root, "Go conditional outside the supported failure guard")
+                else:
+                    self.record_comparison(name, side.assertions[-1], "native", scalar_types)
                 continue
             if head == "for":
                 if not self.table_loop(first, last, receiver, name, root, depth, tables):
                     self.gap(root, "Go loop or subtest table outside the supported form")
                 continue
             if words[first + 1:first + 2] == [":="]:
+                literal_type = _literal_type(tok.source(first + 2, last))
+                if literal_type:
+                    scalar_types[head] = literal_type
                 tables.pop(head, None)
                 if words[first + 2:first + 6] == ["[", "]", "struct", "{"]:
                     declared = self.table(first + 5, last)
@@ -197,10 +222,38 @@ class Reader:
                 if not self.subtest(first, last, name, root, depth):
                     self.gap(root, "Go subtest name or callback outside the supported form")
             elif head in packages:
+                count = len(side.assertions)
                 self.testify(first, last, receiver, method, side, root)
+                if len(side.assertions) > count:
+                    self.record_comparison(name, side.assertions[-1], method.removesuffix("f"), scalar_types)
             elif (head == receiver and method not in {"Helper", "Log", "Logf", "Parallel", "Name"}
                   or head != receiver and receiver in words[first + 4:last - 1]):
                 self.gap(root, "Go testing binding used outside a supported call")
+
+    def record_comparison(self, unit: str, assertion: Assertion, method: str, scalar_types: dict[str, str]) -> None:
+        actual, expected = assertion.left, assertion.operand_source
+        if not actual:
+            return
+        native = method in {"native", "True", "False"}
+        if assertion.form == "non_null" or assertion.form == "compare_eq" and expected == "nil":
+            family, operands = "nil", (actual,)
+            if method in {"Nil", "NotNil"}:
+                semantics = "reflect-nil"
+            elif native:
+                semantics = "native-nil"
+            else:
+                semantics = "interface-nil"
+        elif assertion.form in {"compare_eq", "compare_ord"} and expected:
+            family, operands = assertion.form, tuple(sorted((actual, expected)))
+            left_type = scalar_types.get(actual) or _literal_type(actual)
+            right_type = scalar_types.get(expected) or _literal_type(expected)
+            if left_type and left_type == right_type:
+                semantics = "matching-scalars"
+            else:
+                semantics = "native" if native else "testify"
+        else:
+            return
+        self.comparisons[unit, family, operands, semantics] += 1
 
     def assertion(self, side: UnitSide, start: int, end: int, relation: str, actual: str, expected: str,
                   *, negated: bool = False) -> None:
@@ -264,7 +317,19 @@ class Reader:
         operand = 2 if relation in ("==", "!=") else 1
         actual = tok.source(*args[operand])
         expected = tok.source(*args[3 - operand]) if binary else ""
-        self.assertion(side, first, last, relation, actual, expected)
+        negated = False
+        if relation in ("true", "false"):
+            start, end = args[operand]
+            condition = boolean_condition(tok, start, end, negated=relation == "false")
+            if condition is not None:
+                relation, actual, expected, negated = condition
+            elif any(word in _RELATION or word in {"!", "&&", "||"} for word in self.words[start:end]):
+                self.gaps.add("Testify boolean expression outside the supported comparison")
+                self.assertion(side, first, last, "unknown", "", "")
+                return
+        elif relation in ("<", "<=", ">", ">="):
+            relation, actual, expected = orient_comparison(relation, actual, expected)
+        self.assertion(side, first, last, relation, actual, expected, negated=negated)
 
     def subtest(self, start: int, end: int, name: str, root: str, depth: int,
                 table: ParamTable | None = None, binding: str = "", table_name: str = "") -> bool:
@@ -380,6 +445,12 @@ def comparable_sides(before: GoFile | None, after: GoFile | None) -> tuple[GoFil
     sides = [parsed for parsed in (before, after) if parsed is not None]
     ok = all(parsed.parse_ok for parsed in sides)
     unread = {name for parsed in sides for name in parsed.unread_roots}
+    if ok and before is not None and after is not None:
+        removed = {key[:3] for key in before.comparisons - after.comparisons}
+        added = {key[:3] for key in after.comparisons - before.comparisons}
+        if removed & added:
+            before = replace(before, frontend_gaps=tuple(sorted({*before.frontend_gaps, _TYPE_GAP})))
+            after = replace(after, frontend_gaps=tuple(sorted({*after.frontend_gaps, _TYPE_GAP})))
     if ok and not unread:
         return before, after
 

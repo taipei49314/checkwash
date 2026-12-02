@@ -110,6 +110,58 @@ def test_import_binding_testify_operand_order_and_unknown_strength():
     assert parsed.frontend_gaps == ("Testify method outside the strength inventory",)
 
 
+@pytest.mark.parametrize("before,after", [
+    ("verify.Greater(check, got, 2)", "require.Less(check, 2, got)"),
+    ("verify.Equal(check, 7, got)", "require.True(check, got == 7)"),
+    ("verify.False(check, got != 7)", "require.True(check, 7 == got)"),
+    ("verify.True(check, ready)", "require.False(check, !ready)"),
+])
+def test_equivalent_testify_spellings_keep_evidence(before, after):
+    setup = "got := 7\nready := got > 0\n"
+    ir, findings, verdict, ctx = check(module(setup + before), module(setup + after))
+    unit = ir.files[0].units[0]
+    assert verdict == "pass" and not findings and not ctx.go_gaps
+    old, new = unit.before.assertions[0], unit.after.assertions[0]
+    assert (old.predicate, old.positive, old.left) == (new.predicate, new.positive, new.left)
+
+
+def test_testify_boolean_weakening_reaches_gate_and_unordered_negation_is_preserved():
+    setup = "got := 7\n"
+    _, findings, verdict, _ = check(module(setup + "require.True(check, got == 7)"),
+                                    module(setup + "require.True(check, got >= 7)"))
+    assert verdict == "block" and {f.rule for f in findings} == {"ASSERT_WEAKENED"}
+    parsed = parse_go(module("verify.False(check, got < 7.0)"))
+    [assertion] = parsed.units[0].side.assertions
+    assert (assertion.predicate, assertion.positive, assertion.left, assertion.right_literal) == ("lt", False, "got", "7.0")
+
+
+def test_testify_compound_boolean_reports_partial_evidence_and_long_negations_are_bounded():
+    parsed = parse_go(module("verify.True(check, a && b)\nrequire.False(check, " + "!" * 12001 + "ready)"))
+    compound, direct = parsed.units[0].side.assertions
+    assert compound.strength is None and parsed.frontend_gaps
+    assert (direct.predicate, direct.positive, direct.left) == ("truthy", True, "ready")
+
+
+@pytest.mark.parametrize("before,after", [
+    ("verify.NoError(check, err)", "require.Nil(check, err)"),
+    ("if err != nil { check.Fail() }", "require.Nil(check, err)"),
+    ("verify.NotNil(check, err)", "require.Error(check, err)"),
+    ("if got != want { check.Fail() }", "require.Equal(check, want, got)"),
+    ("if got != 7 { check.Fail() }", "require.Equal(check, 7, got)"),
+])
+def test_cross_api_comparisons_with_unresolved_types_report_both_sides(before, after):
+    _, _, _, ctx = check(module(before), module(after))
+    assert [(side, reason) for _, side, reason in ctx.go_gaps] == [
+        (side, "Go and Testify comparison semantics depend on operand types") for side in ("before", "after")]
+
+
+def test_unresolved_comparison_preserves_independent_weakening_in_same_file():
+    before = module("require.NoError(check, err)\nverify.Equal(check, 7, got)")
+    after = module("require.Nil(check, err)\nverify.Greater(check, got, 2)")
+    _, findings, verdict, ctx = check(before, after)
+    assert verdict == "block" and {f.rule for f in findings} == {"ASSERT_WEAKENED"} and ctx.go_gaps
+
+
 def test_report_context_tracks_both_sides_deduplicating_gap_notice():
     source = module('if enabled { check.Skip("optional") }')
     ir, findings, verdict, ctx = check(source, source + b"// trailing comment\n")
