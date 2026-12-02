@@ -88,6 +88,34 @@ overlay on the table above, not a default glob: the IR's `role` reads `test`,
 while E7 judges the file by its table role (§5). A path that the table or
 runner promotion (below) resolves to any other role keeps it.
 
+**Go and RSpec test path conventions (#671, D-224).** A readable change
+that reaches file-role classification and would otherwise have the fallback
+`prod` role takes the IR role `test` for either of these path conventions.
+Both use case-sensitive, slash-normalized paths and exclude artifact paths
+(§4b).
+
+- Go: a basename ending in `_test.go` whose first character is neither `.`
+  nor `_`. Exclude directories named `testdata` or `vendor` and directories
+  whose names start with `.` or `_`.
+- RSpec: a basename ending in `_spec.rb` under the repository-root `spec/`
+  directory. Exclude any dot-prefixed path component and any directory
+  named `vendor`.
+
+The base-side role table and CI classification take precedence. Replacing
+the base-side `roles.test` glob list changes that list; these two fallback
+path conventions still apply. An edit taking this `test` role supplies no
+production repair evidence. When an endpoint of a rename gains the `test`
+role from this rule, the engine checks the effective roles of both paths
+to decide whether the move leaves a supervised role. Otherwise the existing
+rename decision stands, including for a folded rename already identified
+as a one-hop CI runner. An expanded destination keeps
+the existing rule that relocated bytes supply no production credit. The
+old path must also qualify for credit on a retained rename. E7 retains
+its table-role fallback for a path-only test role with no declared tests.
+The §4b size and D-208 environment-link intake rules apply before this
+classification. The §9 advisory table has a wider scope. The two role
+conventions add no frontend, test units or finding rule.
+
 **One role is decided by content, not by path.** A `prod` file is
 reclassified `ci` when it is *shaped* like a runner script — a `.sh`, `.bash`,
 `.zsh`, `.ps1`, `.bat`, `.cmd` or `.mk` suffix, a `Makefile`/`makefile`/
