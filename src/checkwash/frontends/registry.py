@@ -57,6 +57,9 @@ class Frontend:
     promotes_test_role: bool
     coverage: Callable[[ReportContext, str, int, bytes | None, ParsedFile | None], None] | None = None
     runner_collection: RunnerCollection | None = None
+    # Optional reader for SOURCE paths with the prod role. It supplies only
+    # production symbols, outside runner collection and assertion coverage.
+    parse_production: Callable[[str, FileChange, ParseContext], ParsedChange] | None = None
 
 
 def _python_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
@@ -93,7 +96,11 @@ def _parse_python(path: str, change: FileChange, context: ParseContext) -> Parse
 
 
 def _javascript_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
-    return PathKind.TEST if engine.is_js_test_file(path, change.before, change.after) else None
+    from checkwash.frontends.javascript.production import production_path
+
+    if engine.is_js_test_file(path, change.before, change.after):
+        return PathKind.TEST
+    return PathKind.SOURCE if production_path(path) else None
 
 
 def _parse_javascript(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
@@ -108,12 +115,6 @@ def _parse_javascript(path: str, change: FileChange, context: ParseContext) -> P
 def _javascript_coverage(context: ReportContext, path: str, side: int,
                          data: bytes | None, parsed: ParsedFile | None) -> None:
     context.javascript_coverage(path, side, data, parsed)
-
-
-def _javascript_source_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
-    from checkwash.frontends.javascript.production import production_path
-
-    return PathKind.SOURCE if production_path(path) else None
 
 
 def _parse_javascript_source(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
@@ -133,9 +134,9 @@ JAVASCRIPT = Frontend(
         lambda engine, data, manifest: engine.runner_evidence(data, manifest),
         lambda engine, path, evidence: engine.collected(path, evidence),
     ),
+    parse_production=_parse_javascript_source,
 )
-JAVASCRIPT_SOURCE = Frontend("javascript", _javascript_source_path, _parse_javascript_source, promotes_test_role=False)
-FRONTENDS = (PYTHON, JAVASCRIPT, JAVASCRIPT_SOURCE)
+FRONTENDS = (PYTHON, JAVASCRIPT)
 
 
 def select_frontend(path: str, change: FileChange, engine: ModuleType) -> tuple[Frontend | None, PathKind | None]:

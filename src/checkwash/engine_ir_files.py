@@ -11,7 +11,7 @@ from checkwash.change import FileChange
 from checkwash.config import Config
 from checkwash.frontends.javascript.collection import collection_note, inventory_reader, settings_changes
 from checkwash.frontends.model import ParsedFile
-from checkwash.frontends.registry import JAVASCRIPT, JAVASCRIPT_SOURCE, PYTHON, Frontend, ParseContext, PathKind, select_frontend
+from checkwash.frontends.registry import JAVASCRIPT, PYTHON, Frontend, ParseContext, PathKind, select_frontend
 from checkwash.gating import GUARDRAIL_ADDITIVE_PATHS
 from checkwash.guardrail_additive import is_pure_line_addition
 from checkwash.ir.model import DiffGlobals, FileIR, IR, Marker, judged_as_test, normalize_text
@@ -73,7 +73,7 @@ def _classify_file_change(
         role = "test"
     elif role == "prod" and (eng.is_test_support_path(path) or is_conventional_test_path(path)):
         role = "test"
-    if frontend is JAVASCRIPT_SOURCE and role != "prod":
+    if path_kind is PathKind.SOURCE and frontend.parse_production is not None and role != "prod":
         frontend = None
     test_obligations = path_kind is PathKind.TEST and role != "test"
     judged_test = role == "test" or test_obligations
@@ -136,7 +136,9 @@ def _parse_and_record_sides(
     if frontend is None:
         return None, None, False
     context = ParseContext(role, judged_test, chain_resolver, intake.set_aside_helpers, manifest, _eng())
-    parsed = frontend.parse(path, change, context)
+    production_reader = frontend.parse_production if not judged_test else None
+    parser = production_reader or frontend.parse
+    parsed = parser(path, change, context)
     before_parsed, after_parsed = parsed.before, parsed.after
     collect, collect_helpers = parsed.collect_tests, parsed.collect_helpers
 
@@ -189,7 +191,7 @@ def _parse_and_record_sides(
                 units=sorted([*after_parsed.units, *after_helpers], key=lambda u: u.span),
             )
 
-    if report_context is not None and frontend is not JAVASCRIPT_SOURCE:
+    if report_context is not None and production_reader is None:
         if frontend.coverage is not None:
             frontend.coverage(report_context, path, 0, change.before, before_parsed)
             frontend.coverage(report_context, path, 1, change.after, after_parsed)
@@ -261,7 +263,7 @@ def _align_and_attach_file_ir(
     file_ir = eng.align_file(path, role, change.status, before_parsed, after_parsed)
     file_ir.test_obligations = test_obligations
     file_ir.native_assertion_context_unchanged = native_context_unchanged
-    if frontend and frontend.runner_collection and change.after is not None:
+    if judged_test and frontend and frontend.runner_collection and change.after is not None:
         head_runners = frontend.runner_collection.evidence(eng, change.after, manifest)
         collected_at_head[path] = frontend.runner_collection.collected(eng, path, head_runners)
         focus = after_parsed.focus if after_parsed is not None and after_parsed.parse_ok else None
@@ -702,7 +704,7 @@ def populate_files_and_globals(
             _classify_file_change(path, change, config, surface.one_hop, bool(collection_changes))
         )
         is_python = frontend is PYTHON
-        is_js_test = frontend is JAVASCRIPT
+        is_js_test = frontend is JAVASCRIPT and judged_test
         before_parsed, after_parsed, collect = _parse_and_record_sides(
             path, change, role, frontend, judged_test,
             manifest, chain_resolver, intake, root_searcher, report_context,
