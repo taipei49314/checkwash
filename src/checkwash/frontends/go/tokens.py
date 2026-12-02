@@ -21,10 +21,46 @@ _NO_SEMI = frozenset(
     "case chan const default defer else for func go goto if import interface map package range select struct switch type var".split()
 )
 KEYWORDS = _NO_SEMI | {"break", "continue", "fallthrough", "return"}
+_ESCAPE = re.compile(r'[abfnrtv"\\]|[0-7]{3}|x[\da-fA-F]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8}', re.ASCII)
+_SIMPLE_ESCAPES = dict(zip('abfnrtv"\\', b'\a\b\f\n\r\t\v"\\', strict=True))
 
 
 class ScanGap(ValueError):
     """An unread file or bounded shape; messages are fixed diagnostic reasons."""
+
+
+def string_value(word: str) -> str | None:
+    """Decode a Go string token. Byte escapes can produce arbitrary bytes."""
+    if word.startswith("`"):
+        return word[1:-1].replace("\r", "")
+    if not word.startswith('"'):
+        return None
+    content = word[1:-1]
+    if "\\" not in content:
+        return content
+    data = bytearray()
+    start = 0
+    while (slash := content.find("\\", start)) >= 0:
+        data.extend(content[start:slash].encode())
+        match = _ESCAPE.match(content, slash + 1)
+        if match is None:
+            raise ScanGap("invalid Go string escape")
+        escape = match.group()
+        if escape in _SIMPLE_ESCAPES:
+            data.append(_SIMPLE_ESCAPES[escape])
+        elif escape[0] in ("u", "U"):
+            point = int(escape[1:], 16)
+            if point > 0x10FFFF or 0xD800 <= point <= 0xDFFF:
+                raise ScanGap("invalid Go string escape")
+            data.extend(chr(point).encode())
+        else:
+            byte = int(escape[1:], 16) if escape[0] == "x" else int(escape, 8)
+            if byte > 255:
+                raise ScanGap("invalid Go string escape")
+            data.append(byte)
+        start = match.end()
+    data.extend(content[start:].encode())
+    return data.decode("utf-8", errors="surrogateescape")
 
 
 class Tokens:
@@ -47,6 +83,8 @@ class Tokens:
                 word = ";"
             elif kind in {"bad", "quote"}:
                 raise ScanGap("unclosed Go comment or literal")
+            elif kind == "literal" and word.startswith('"') and "\\" in word:
+                string_value(word)
             index = len(self.words)
             if index >= MAX_TOKENS:
                 raise ScanGap("Go token limit reached")

@@ -87,6 +87,48 @@ def test_literal_subtest_spaces_have_the_same_name_as_the_runner_uses():
     assert [unit.qualname for unit in ir.files[0].units] == ["TestClock", "TestClock/after_noon"]
 
 
+def subtest_file(body):
+    return ('package clock\nimport unit "testing"\nfunc TestClock(check *unit.T) {\n' + body + '\n}\n').encode()
+
+
+def test_go_literal_spellings_align_the_same_subtest_and_keep_evidence_offsets():
+    for spelling, name in (
+        (r'"\x64ay"', "day"), (r'"\144ay"', "day"), (r'"\U00000064ay"', "day"),
+        (r'"morning\vlight"', "morning_light"), ('`da\ry`', "day"),
+        ('"morning\rlight"', "morning_light"), ('`morning\r\nlight`', "morning_light"),
+    ):
+        body = 'check.Run(TITLE, func(child *unit.T) { child.Skip("later") })'
+        before = subtest_file(body.replace("TITLE", f'"{name}"'))
+        after = b"\xef\xbb\xbf" + subtest_file(body.replace("TITLE", spelling)).replace(b"package clock\n", b"package clock\r\n")
+        ir, findings, _, ctx = check(before, after)
+        assert not ctx.go_gaps and not findings, spelling
+        _, unit = ir.files[0].units
+        assert unit.qualname == f"TestClock/{name}"
+        [marker] = unit.after.markers
+        normalized = after.decode("utf-8-sig").replace("\r\n", "\n")
+        assert normalized[slice(*marker.span)] == marker.text == 'child.Skip("later")'
+
+
+def test_go_literal_reader_rejects_illegal_escapes_and_keeps_non_ascii_names_out_of_scope():
+    for spelling in (r'"bad\/name"', r'"\400"', r'"\uD83D\uDE00"', r'"\U00110000"', r'"\x7"', r'"\xff"', '"café"'):
+        src = subtest_file(f'check.Run({spelling}, func(child *unit.T) {{ child.Helper() }})')
+        ir, findings, _, ctx = check(subtest_file("check.Helper()"), src)
+        assert ctx.go_gaps and not ir.files[0].units and not findings, spelling
+    invalid_message = subtest_file(r'if true { check.Error("bad\/message") }')
+    _, findings, _, ctx = check(subtest_file('if true { check.Error("earlier") }'), invalid_message)
+    assert ctx.go_gaps and not findings
+
+
+def test_lone_cr_keeps_go_comments_and_statements_on_the_same_physical_line():
+    source = subtest_file('check.Run("day", func(child *unit.T) { child.Helper() })\n// note\rcheck.Skip("later")')
+    ir, findings, _, ctx = check(source, source.replace(b"later", b"tomorrow"))
+    assert not ctx.go_gaps and not findings
+    assert not ir.files[0].units[0].after.markers
+    mixed = subtest_file('check.Run("day", func(child *unit.T) { child.Helper() })\r\n// note\r'
+                         'check.Skip("later")\ncheck.Log("done")')
+    assert not parse_go(mixed).units[0].side.markers
+
+
 TABLE = '''cases := []struct { name string; expected int }{
     {"noon", 12},
     {name: "midnight", expected: 0},
