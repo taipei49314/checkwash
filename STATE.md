@@ -1,6 +1,17 @@
 # STATE — read this first when taking over
 
-Updated: 2026-12-02 (Nelson approved the fourth version of #671 round 1 for PR #672).
+Updated: 2026-12-02 (Nelson approved the role specification for #671 round 2).
+
+## 2026-12-02: conventional Go test and root RSpec paths take the test role (#673, D-224)
+
+Nelson approved the exact SPEC §2, D-224 and THREATMODEL row 194 passages
+in the round 2 draft (SHA-256
+`6102f55fe268c651bc43d379a1fb4c09b16f8b688a7e6f8116ea4c01ea98bd7f`).
+On a readable change that would otherwise take the fallback production role,
+eligible Go test filenames and root RSpec specs take the test role. An edit
+to either can no longer supply production repair evidence for another
+finding. Row 194 remains open for other layouts and for test semantics.
+The broader round 1 path advisory still applies. [PR #673](https://github.com/taipei49314/checkwash/pull/673)
 
 ## 2026-12-01: changed test files in languages without a frontend are named (#671 round 1, D-223)
 
