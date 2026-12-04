@@ -244,12 +244,13 @@ Four core limits to know before relying on a pass:
   note on `check` (`stderr`, terminal report and SARIF) when changed, and are
   not parsed as test units even if `pyproject.toml` collects them. JS/TS scans zero-configuration Jest
   and Node paths (`*.test.*`, `*.spec.*`, `__tests__/**`, `.js`/`.ts` under
-  `test/`, and `tests/` files importing `ava` or `tap`), without reading
-  `jest.config.*`, `vitest.config.*`, `.mocharc.*` or `package.json` `jest`
-  collection rules.
+  `test/`, and `tests/` files importing `ava` or `tap`).
 - **A JS/TS pass covers fewer patterns than Python.** Fewer assertion and
-  helper idioms are modelled in JS/TS, and runner config changes that silently
-  drop test files are not read.
+  helper idioms are modelled in JS/TS. A CI warning covers collection changes
+  in Jest, Vitest and Mocha configs, including `package.json`'s `jest` and `mocha` fields.
+  For supported literal selectors the warning names tracked paths that lose a
+  match. Dynamic configs and unsupported options identify the comparison as
+  incomplete. CLI overrides and the runner's effective suite remain unknown.
 - **Editing agent-instruction files blocks, except strict inert EOF appends to root `CLAUDE.md`.**
   Changes to root `AGENTS.md`, `.cursorrules`, `.claude/**`, `.checkwash/**`
   or `.greenwash/**`—and any prepend, mid-file insertion, adjacent append without
@@ -341,8 +342,10 @@ finding. For stricter enforcement, see the `fail-on: warn` and base-side
 In JS/TS (since v0.9.0, [#428](https://github.com/taipei49314/checkwash/issues/428)),
 each `test.each`, `it.each` and `test.for` table with a static title is a unit
 whose rows are counted when written as an inline array, tagged template or
-same-file `const` used only as a table; `describe.each` rows and computed-title
-tables remain unread.
+same-file `const` used only as a table. Countable `describe.each` rows multiply
+the cases of each enclosed test. A table title may also concatenate literal
+strings and local names with known literal-string values. Runtime-dependent
+titles are reported as incomplete in terminal and SARIF output.
 
 For the 60-case refactor corpus, **6 of 60** (4 of 57 strictly qualified) is
 the static source readback retained since the
@@ -493,5 +496,5 @@ mypy configuration review. [Setup and CI adoption guide](https://github.com/taip
 Use the preview to review changes to tool settings. Its recorded compatibility
 comparison still fails, and enforcement on real changes remains unverified.
 
-Alpha pre-release. 22 detectors, 24405 tests collected by pytest.
+Alpha pre-release. 22 detectors, 24460 tests collected by pytest.
 Zero runtime dependencies. [Apache-2.0](https://github.com/taipei49314/checkwash/blob/main/LICENSE).

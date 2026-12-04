@@ -19,6 +19,7 @@ from checkwash.frontends.javascript.frontend import (
     _code_positions,
     _conditional_arm,
     follows_new,
+    named_contexts,
     should_sites,
 )
 from checkwash.frontends.model import ParsedFile, normalize_source
@@ -81,6 +82,7 @@ def javascript_coverage_gaps(
     text = normalize_source(data)
     code = _code_positions(text)
     bindings = Bindings(text, code, _code_positions(text, keep_strings=True))
+    callbacks = named_contexts(text, code, bindings)
     masked = bindings.masked
     represented = {a.span[0] for unit in parsed.units for a in unit.side.assertions
                    if a.strength is not None}
@@ -106,6 +108,14 @@ def javascript_coverage_gaps(
             continue
         callee = text[start:match.end() - 1].strip()
         family = bindings.candidate(callee, start)
+        if family is None and callbacks:
+            scope = bindings.scope(start)
+            while scope is not None and family is None:
+                for view in callbacks.get(scope, ()):
+                    family = view.candidate(callee, start)
+                    if family is not None:
+                        break
+                scope = bindings.scopes[scope].parent
         if family is None:
             continue
         if "." not in callee and "[" not in callee:

@@ -291,6 +291,13 @@ class UnitSide:
     # assertion entries include their execution/definition context.
     oracle_context: str = ""
     oracle_assertion_contexts: dict[str, str] = field(default_factory=dict)
+    # Accept this optional wire key during replay. Only a side carrying JS
+    # footprint evidence stores it; it is outside the native unit fields.
+    js_changed_exports: dataclasses.InitVar[list[dict[str, str]] | None] = None
+
+    def __post_init__(self, js_changed_exports: list[dict[str, str]] | None) -> None:
+        if js_changed_exports is not None:
+            self.js_changed_exports = js_changed_exports
 
     @property
     def disabled(self) -> bool:
@@ -379,7 +386,7 @@ class ChangeEvidence:
 @dataclass
 class FileIR:
     path: str
-    language: str  # "python" | "unknown"
+    language: str  # "python", recognised production "javascript"/"typescript", or "unknown"
     role: str
     status: str  # added | modified | deleted
     units: list[Unit] = field(default_factory=list)
@@ -461,6 +468,11 @@ class FileIR:
     # side's first focus; TEST_DISABLED reports it when no unit of the file
     # already reports the focus.
     suite_focus_added: Marker | None = None
+    # How changed JS runner selectors match tracked names. Warning evidence,
+    # independent of any conclusion about which tests a CI command ran.
+    js_collection_note: str | None = field(default=None, metadata={"omit_if_none": True})
+    # JS/TS production declarations and static exports, separate from gate inputs.
+    js_production_symbols: list[dict[str, Any]] | None = field(default=None, metadata={"omit_if_none": True})
 
 
 def judged_as_test(file: FileIR) -> bool:
@@ -646,7 +658,11 @@ def param_tables(side: UnitSide | None) -> tuple[ParamTable, ...]:
 def to_jsonable(obj: Any) -> Any:
     """Dataclass tree → plain JSON-serializable structure (tuples become lists)."""
     if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
-        return {f.name: to_jsonable(getattr(obj, f.name)) for f in dataclasses.fields(obj)}
+        result = {f.name: to_jsonable(getattr(obj, f.name)) for f in dataclasses.fields(obj)
+                  if not (f.metadata.get("omit_if_none") and getattr(obj, f.name) is None)}
+        if isinstance(obj, UnitSide) and obj.js_changed_exports is not None:
+            result["js_changed_exports"] = to_jsonable(obj.js_changed_exports)
+        return result
     if isinstance(obj, (list, tuple)):
         return [to_jsonable(x) for x in obj]
     if isinstance(obj, dict):

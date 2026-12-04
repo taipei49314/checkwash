@@ -320,8 +320,24 @@ written, whose liveness is read as any unit's and whose rows are its test
 items: a deleted row, or a plain test turned into a table of no rows or of
 rows that cannot be counted, is reported as no longer running. In v0.8.0
 these tables are not scanned at all: their assertions, their rows and their
-deletion go unchecked. The rows of a `describe.each` table are still not
-read.
+deletion go unchecked. On the current branch, countable rows from each
+enclosing inline `describe.each` multiply a test's item count. A title can
+concatenate literal strings and local names with known literal-string values.
+A changed Jest `testMatch`, Vitest `test.include` or
+`test.exclude`, or Mocha `spec` or `ignore` can carry tracked-path evidence
+on `CI_WORKFLOW_TOUCHED`. CheckWash reads literal JSON, supported object
+exports and simple Mocha YAML. Supported glob segments include `*`, `?`,
+`**` and one brace list. Jest patterns start with `**/` or `<rootDir>/`.
+Paths are compared relative to the changed config's directory, excluding
+added, removed, renamed, hidden, generated and dependency paths. The
+comparison reads at most 64,000 config bytes and 4,096 eligible JS/TS paths.
+Dynamic expressions, unsupported settings and unavailable inventories are
+identified in the warning. The selectors alone provide no evidence about
+which config, CLI flags or working directory CI actually used.
+See the [Jest configuration reference](https://jestjs.io/docs/configuration#testmatch-arraystring),
+[Vitest include reference](https://vitest.dev/config/include) and
+[Mocha configuration reference](https://mochajs.org/running/configuring/).
+
 It is a bounded text scan, not a full JavaScript parser or a general assertion
 library model. JS/TS production semantics remain unread, so a modified
 production file the engine cannot parse is the only repair evidence a JS/TS

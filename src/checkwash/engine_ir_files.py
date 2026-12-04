@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from checkwash.change import FileChange
 from checkwash.config import Config
+from checkwash.frontends.javascript.collection import collection_note, inventory_reader, settings_changes
 from checkwash.frontends.model import ParsedFile
 from checkwash.frontends.registry import JAVASCRIPT, PYTHON, Frontend, ParseContext, PathKind, select_frontend
 from checkwash.gating import GUARDRAIL_ADDITIVE_PATHS
@@ -52,7 +53,8 @@ def _classify_file_change(
     change: FileChange,
     config: Config,
     one_hop: Any,
-) -> tuple[str, str, Frontend | None, bool, bool]:
+    runner_config: bool = False,
+) -> tuple[str, str, Frontend | None, bool, bool, bool]:
     """Resolve the public role, parsing frontend, and extra test obligations."""
     eng = _eng()
     role = config.role_of(path)
@@ -62,15 +64,20 @@ def _classify_file_change(
         or eng._test_commands_changed(path, change.before, change.after)
     ):
         role = "ci"
+    selectors_only = runner_config and role == "prod"
+    if selectors_only:
+        role = "ci"
     table_role = role
     frontend, path_kind = select_frontend(path, change, eng)
     if frontend and frontend.promotes_test_role and path_kind is PathKind.TEST and role not in eng._ROLES_BEFORE_TEST:
         role = "test"
     elif role == "prod" and (eng.is_test_support_path(path) or is_conventional_test_path(path)):
         role = "test"
+    if path_kind is PathKind.SOURCE and frontend.parse_production is not None and role != "prod":
+        frontend = None
     test_obligations = path_kind is PathKind.TEST and role != "test"
     judged_test = role == "test" or test_obligations
-    return role, table_role, frontend, test_obligations, judged_test
+    return role, table_role, frontend, test_obligations, judged_test, selectors_only
 
 
 def _project_modified_python_test_pair(
@@ -129,7 +136,9 @@ def _parse_and_record_sides(
     if frontend is None:
         return None, None, False
     context = ParseContext(role, judged_test, chain_resolver, intake.set_aside_helpers, manifest, _eng())
-    parsed = frontend.parse(path, change, context)
+    production_reader = frontend.parse_production if not judged_test else None
+    parser = production_reader or frontend.parse
+    parsed = parser(path, change, context)
     before_parsed, after_parsed = parsed.before, parsed.after
     collect, collect_helpers = parsed.collect_tests, parsed.collect_helpers
 
@@ -182,7 +191,7 @@ def _parse_and_record_sides(
                 units=sorted([*after_parsed.units, *after_helpers], key=lambda u: u.span),
             )
 
-    if report_context is not None:
+    if report_context is not None and production_reader is None:
         if frontend.coverage is not None:
             frontend.coverage(report_context, path, 0, change.before, before_parsed)
             frontend.coverage(report_context, path, 1, change.after, after_parsed)
@@ -254,7 +263,7 @@ def _align_and_attach_file_ir(
     file_ir = eng.align_file(path, role, change.status, before_parsed, after_parsed)
     file_ir.test_obligations = test_obligations
     file_ir.native_assertion_context_unchanged = native_context_unchanged
-    if frontend and frontend.runner_collection and change.after is not None:
+    if judged_test and frontend and frontend.runner_collection and change.after is not None:
         head_runners = frontend.runner_collection.evidence(eng, change.after, manifest)
         collected_at_head[path] = frontend.runner_collection.collected(eng, path, head_runners)
         focus = after_parsed.focus if after_parsed is not None and after_parsed.parse_ok else None
@@ -636,6 +645,7 @@ def populate_files_and_globals(
     oracle_resolver: CrossfileOracleResolver,
     head_collection: HeadCollectionResolver,
     root_searcher: Any = None,
+    root_path_lister: Any = None,
     report_context: ReportContext | None = None,
     policy_base: Any = None,
 ) -> FilePassResult:
@@ -669,6 +679,7 @@ def populate_files_and_globals(
                 unsupported_language_test_paths(change.path, change)
             )
 
+    js_inventory = inventory_reader(root_path_lister, [*intake.changes, *intake.unread_changes])
     for change in expanded_changes:
         path = change.path.replace("\\", "/")
         if eng.is_artifact(path):
@@ -688,11 +699,12 @@ def populate_files_and_globals(
                         report_context.unanalysed_test_files.append(unanalysed_path)
                         report_context.unanalysed_test_files.sort()
             continue
-        role, table_role, frontend, test_obligations, judged_test = (
-            _classify_file_change(path, change, config, surface.one_hop)
+        collection_changes = settings_changes(change)
+        role, table_role, frontend, test_obligations, judged_test, selectors_only = (
+            _classify_file_change(path, change, config, surface.one_hop, bool(collection_changes))
         )
         is_python = frontend is PYTHON
-        is_js_test = frontend is JAVASCRIPT
+        is_js_test = frontend is JAVASCRIPT and judged_test
         before_parsed, after_parsed, collect = _parse_and_record_sides(
             path, change, role, frontend, judged_test,
             manifest, chain_resolver, intake, root_searcher, report_context,
@@ -703,6 +715,10 @@ def populate_files_and_globals(
             single_context_change, before_parsed, after_parsed, manifest, surface, intake,
             root_searcher, oracle_resolver, before_by_path, collected_at_head,
         )
+        if role == "ci" and collection_changes:
+            file_ir.js_collection_note = collection_note(
+                path, collection_changes, js_inventory, moved=bool(change.old_path and change.old_path != path),
+            )
         if report_context is not None:
             for unanalysed_path in unanalysed_test_paths(
                 path,
@@ -729,6 +745,9 @@ def populate_files_and_globals(
                 g, path, change, config, is_python,
                 before_parsed, after_parsed, surface.shadow_evidence_paths,
             )
+        elif selectors_only:
+            # The selector document supplies path evidence, not shell commands.
+            g.ci_files_changed.append(path)
         else:
             _record_non_prod_role_change(
                 g, path, change, role, test_obligations, file_ir, surface, policy_base,
@@ -744,6 +763,9 @@ def populate_files_and_globals(
         surface.ir, expanded_changes, surface.rename_destinations,
         base_literals, before_by_path, after_by_path, intake.head_reader,
     )
+    from checkwash.frontends.javascript.production import attach_footprints
+
+    attach_footprints(surface.ir, before_by_path, after_by_path, expanded_changes, surface.shadow_evidence_paths)
     if snapshot_results:
         # Companion digests for additions and deletions are produced only
         # when the final globals establish their relationship to production.

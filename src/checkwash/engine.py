@@ -894,7 +894,8 @@ def build_ir(
         file_pass = _populate_files_and_globals(
             surface, intake, config, chain_resolver=chain_resolver,
             oracle_resolver=oracle_resolver, head_collection=head_collection,
-            root_searcher=root_searcher, report_context=report_context, policy_base=policy_base,
+            root_searcher=root_searcher, root_path_lister=root_path_lister,
+            report_context=report_context, policy_base=policy_base,
         )
         relocation = _RelocationContextResolver(
             intake.changes, file_pass.expanded_changes, chain_resolver=chain_resolver,

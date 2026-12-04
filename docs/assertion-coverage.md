@@ -6,6 +6,34 @@ detectors could not see them weaken. A green detector suite cannot establish
 coverage of syntax it never included. These checks are in the current source
 tree; they do not update an already-published wheel, zipapp or Action pin.
 
+## JavaScript and TypeScript production footprints
+
+`check --emit-ir` identifies changed top-level functions in JavaScript and
+TypeScript files with the production role. For example, editing the body of
+`export function sum(a, b) { return a + b; }` in `src/calc.mjs` records
+`sum` on that file. The optional `js_production_symbols` entries give the
+local name, change (`added`, `modified`, or `deleted`), and sorted export
+names on each side. The file language is `javascript` or `typescript` when
+both available sides fit the declaration grammar.
+
+The reader accepts top-level function declarations, direct `const` arrows
+and function expressions, ordinary ES imports, named and default function
+exports, and export lists such as `export { sum as total }`. It compares
+tokens, including literal contents and line breaks after `return`. Ordinary
+spacing and comments do not change a function's footprint. An unsupported
+module statement, an ambiguous declaration, or a cross-path rename leaves
+the comparison unavailable. CommonJS export assignments, classes, computed
+exports, package re-exports, JSX bodies, and general TypeScript syntax lie
+outside this grammar.
+
+If a test unit directly calls a changed export through an ES import with
+an explicit relative filename, that unit side's `js_changed_exports` lists
+the repository path and export name. Named, default and namespace imports
+can supply this link. Extensionless resolution, loader aliases and indirect
+calls through helpers remain unlinked. Each link describes a static call
+in that test side. Findings, severity and repair credit continue to use the
+existing gate inputs.
+
 ## Review the support inventory independently
 
 [`tests/data/javascript_assertion_support.json`](../tests/data/javascript_assertion_support.json)
@@ -42,10 +70,14 @@ strengthen an assertion inside that callback. A changed top-level assertion
 outside recognized test units remains unrepresented and is reported by coverage
 diagnostics; the supplement does not claim to analyze that top-level execution.
 
-Nested test callbacks own their own assertions. Declared or assigned helper
-functions and their default parameter expressions do not donate assertions to
-the surrounding test. Direct inline callback arguments to other calls retain
-the existing lexical coverage, including iterator callbacks, whatever the
+Nested test callbacks own their own assertions. A test can also name its
+callback directly. CheckWash resolves an unambiguous same-file function
+declaration or a `const` arrow or function expression available at that call.
+Each registration inherits its own assertions, with source locations in the
+function definition. Imports, reassignments and indirect calls through a
+helper stay outside this reading. Default parameter expressions do not
+donate assertions to the surrounding test. Direct inline callback arguments
+to other calls retain the existing lexical coverage, including iterator callbacks, whatever the
 call's receiver: `cases.forEach(cb)`, `[[1, 78.75]].forEach(cb)`,
 `Object.entries(cases).forEach(cb)`, `(cases).forEach(cb)` and
 `cases?.forEach(cb)` alike (#294); this does not prove that an arbitrary
@@ -89,8 +121,9 @@ negated precision is not assigned the same weakening direction. These additions
 do not implement general JS/TS parsing, arbitrary helper execution, suite
 collection, async completion, or production repair evidence. Since #428
 (v0.9.0), a `test.each`, `it.each` or `test.for` table is one unit whose
-callback is scanned as a test's and whose countable rows are read; a
-`describe.each` table's rows are not.
+callback is scanned as a test's and whose countable rows are read. Each
+surrounding inline `describe.each` callback contributes an independent table
+to that unit. A runtime-dependent table keeps the combined count unknown.
 
 ```bash
 python -m pytest tests/test_assertion_contract.py tests/test_js_coverage.py tests/test_js_chai.py
@@ -639,12 +672,15 @@ that imports or requires AVA or tap and not node:test, a `t` that nothing
 declares no longer reads as node:test's context, as it did before #480: it
 has no authority, and its calls of the runner's assertions are
 `unresolved` coverage candidates. Any other file keeps reading such a `t`
-as node:test's context. A test's
-callback is read where it is written: a function the test names instead,
-as AVA's macro form `test(title, macro, ...args)` does, lends the unit
-nothing ([#320](https://github.com/taipei49314/checkwash/issues/320)). A
-macro made with `test.macro(fn)` gets AVA's `t`, but its calls run outside
-every unit and are coverage notices only; a plain function's `t` is not read.
+as node:test's context. With `test(title, macro, ...args)`, the registration
+supplies AVA's context to the first parameter of a resolved local function
+or `const` callback. Each test naming that callback inherits its assertions.
+This also applies to direct named callbacks in Jest, Vitest, Mocha and
+node:test, including the latter's `test(title, options, callback)` form.
+Extra macro arguments do not supply assertion values through substitution.
+A macro created by `test.macro(fn)` remains outside the direct-function
+rule. Its AVA context operations still contribute coverage notices.
+[Named callback scope](https://github.com/taipei49314/checkwash/issues/320)
 
 tap's ES module also exports assertions by name. `import { ok } from 'tap'`
 is read for every name tap 16's `lib/tap.mjs` or tap 21's `dist/esm/main.js`

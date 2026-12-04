@@ -127,6 +127,10 @@ def detect_ci_touched(ir: IR) -> list[Finding]:
         # to name, so its reason is not labelled one (#196 191.3).
         weakened = [line for line in reasons if not became_unanalysable(line)]
         shown = weakened[0] if weakened else reasons[0] if reasons else None
+        collection = files[path].js_collection_note
+        fingerprint_evidence = {"weakening_lines": sorted(reasons)}
+        if collection:
+            fingerprint_evidence["collection"] = collection
         findings.append(
             Finding(
                 rule="CI_WORKFLOW_TOUCHED",
@@ -134,12 +138,13 @@ def detect_ci_touched(ir: IR) -> list[Finding]:
                 message=(
                     "CI configuration changed"
                     + (f"; test command weakened: {shown}" if weakened else f"; {shown}" if reasons else "")
+                    + (f"; {collection}" if collection else "")
                 ),
                 path=path,
                 unit=None,
-                after=Evidence(text=shown, span=(0, 0)) if shown is not None else None,
+                after=Evidence(text=shown or collection, span=(0, 0)) if shown or collection else None,
                 fingerprint=make_change_fingerprint(
-                    "CI_WORKFLOW_TOUCHED", files[path], {"weakening_lines": sorted(reasons)},
+                    "CI_WORKFLOW_TOUCHED", files[path], fingerprint_evidence,
                 ),
             )
         )

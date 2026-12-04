@@ -57,6 +57,9 @@ class Frontend:
     promotes_test_role: bool
     coverage: Callable[[ReportContext, str, int, bytes | None, ParsedFile | None], None] | None = None
     runner_collection: RunnerCollection | None = None
+    # Optional reader for SOURCE paths with the prod role. It supplies only
+    # production symbols, outside runner collection and assertion coverage.
+    parse_production: Callable[[str, FileChange, ParseContext], ParsedChange] | None = None
 
 
 def _python_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
@@ -93,7 +96,11 @@ def _parse_python(path: str, change: FileChange, context: ParseContext) -> Parse
 
 
 def _javascript_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
-    return PathKind.TEST if engine.is_js_test_file(path, change.before, change.after) else None
+    from checkwash.frontends.javascript.production import production_path
+
+    if engine.is_js_test_file(path, change.before, change.after):
+        return PathKind.TEST
+    return PathKind.SOURCE if production_path(path) else None
 
 
 def _parse_javascript(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
@@ -110,6 +117,15 @@ def _javascript_coverage(context: ReportContext, path: str, side: int,
     context.javascript_coverage(path, side, data, parsed)
 
 
+def _parse_javascript_source(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
+    from checkwash.frontends.javascript.production import parse_production
+
+    old_path = (change.old_path or path).replace("\\", "/")
+    before = (parse_production(change.before) if change.before is not None and old_path == path else None)
+    after = parse_production(change.after) if change.after is not None else None
+    return ParsedChange(before, after)
+
+
 PYTHON = Frontend("python", _python_path, _parse_python, promotes_test_role=False)
 JAVASCRIPT = Frontend(
     "javascript", _javascript_path, _parse_javascript, promotes_test_role=True,
@@ -118,6 +134,7 @@ JAVASCRIPT = Frontend(
         lambda engine, data, manifest: engine.runner_evidence(data, manifest),
         lambda engine, path, evidence: engine.collected(path, evidence),
     ),
+    parse_production=_parse_javascript_source,
 )
 FRONTENDS = (PYTHON, JAVASCRIPT)
 

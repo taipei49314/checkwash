@@ -152,10 +152,11 @@ manifest's test command is decided by its keys first (#174): `test` and
 further, the scripts that `test` or a `test:*` script names through a script
 runner (`npm run`, `yarn`, `pnpm`, `bun run`, `run-s`, `run-p`,
 `npm-run-all`, `pipenv run`). A diff that changes the test command makes the
-manifest `ci` for that diff, with no opaque exemption. A manifest contributes
-only its test command: dependency, version and metadata edits keep it
-`prod`, and the weakening scan and its narrowing base (§4) read only the test
-command (#196 185.1). A side Python cannot read is not a missing test
+manifest `ci` for that diff, with no opaque exemption. For the command-weakening scan and its narrowing base (§4), a manifest
+contributes its test command (#196 185.1). Dependency, version and other
+metadata edits alone keep the existing role. A change to a supported JS
+runner collection setting in `package.json` can separately supply CI
+selector evidence under §2b. A side Python cannot read is not a missing test
 command: any edit to it counts as a change, and the scan then reads the
 manifest whole.
 
@@ -458,10 +459,29 @@ folder cannot decide (`if (process.env.CI)`) leaves the registration live.
 Its assertions still reach the catch evidence, and a file whose only tests
 are registered in dead code still declares tests.
 
+**JS runner collection settings (#671, D-225).** Compare supported
+literal Jest `testMatch`, Vitest `test.include` and `test.exclude`, and
+Mocha `spec` and `ignore` in recognized runner configs. These include
+`jest.config.*`, `vitest.config.*`, `.mocharc.*` and the affected
+`package.json` `jest` or `mocha` property. Read config bytes without
+execution and compare the selectors against eligible tracked JS/TS paths
+relative to the config directory. Exclude added, deleted and renamed
+paths, dot components, recognized artifacts and the directory components
+`node_modules`, `dist` and `coverage`.
+Report the number of lost matches and up to three paths, report that no
+eligible path lost a match, or identify an undetermined comparison. The limits are 64,000 config bytes, 200,000 inventory entries
+and 4,096 eligible paths. A selector change can promote fallback `prod`
+to `ci` and supply a `CI_WORKFLOW_TOUCHED` warning. Selector evidence
+alone establishes neither command weakening nor actual CI collection.
+It does not change which paths enter the JS/TS test frontend.
+
 A JS/TS table on `test` or `it` (`test.each`, `it.each`, `test.for`, with
 chained modifiers such as `test.concurrent.each`, in the call and the
-tagged-template form) is one unit, named by its title as written, whose
-callback is read as a test's (#428). Its rows are its test items, as
+tagged-template form) is one unit, named by its resolved title, whose callback is read as a
+test's (#428, D-225). In addition to literal titles, the reader accepts
+supported sums of literal strings and local names bound to known literal
+strings. An unresolved table title contributes an analysis advisory and
+supplies no named table unit. Its rows are its test items, as
 `parametrize` rows are: deleting one deletes an item, and a plain test whose
 pair is a table of no rows, or of rows that cannot be counted, is the one item
 it was, lost. Rows are counted for an inline array literal with no spread or
@@ -475,10 +495,21 @@ names: `.each` spreads an array row into the parameters and `.for` passes it
 whole, and an object or template row goes to an object pattern by key. A cell
 is canonical: a Number or a quoted string by its value, anything else by its
 text without formatting. A table callback's first parameter is its row, not
-its test context; `.for` passes the context second and `.each` none. The rows
-of a `describe.each` table are not read, and the units inside it are read as
-any others. A TypeScript type argument after `.each` or `.for`
+its test context; `.for` passes the context second and `.each` none. A countable enclosing inline `describe.each` adds an independent row
+axis to each nested test registered in its callback. Counts multiply
+without expanding the Cartesian product. An unread axis leaves the
+combined count unknown. A TypeScript type argument after `.each` or `.for`
 (`test.each<Row>([...])`) ends the declaration, so such a table is no unit.
+
+**Direct named callbacks (#320, D-225).** A supported registration can
+name an available, unambiguous same-file function declaration or
+function-valued `const` with no reassignment. Attribute its assertions
+to each owning test using definition evidence, inherited provenance and
+the runner context of that registration. This includes the recognized
+Jest, Vitest, Mocha, node:test, AVA and tap forms and eligible options
+arguments. Additional macro arguments do not specialize assertion values.
+Imported callbacks, property expressions, dynamic factories and
+ambiguous bindings remain outside this rule.
 
 ### Bounded Python carriers and table projection
 
@@ -1595,6 +1626,25 @@ and that no other de-escalator holds. Evidence exists when:
    D-176 condition refuses this credit for comment-only and substantive
    opaque modifications alike; it does not prove that the modification is
    irrelevant or dishonest.
+
+**JS/TS production footprints (#671, D-225).** IR3's existing
+`FileIR.language` string can identify `javascript` or `typescript` for
+a supported non-synthetic production module whose available sides fit
+the declaration grammar. Compare token fingerprints for top-level named functions and supported
+`const` arrows or function expressions. Compare the names exported for
+each function separately. When both module sides remain supported, a
+change only to an import source creates no production-symbol entry. Cross-path renames, excluded files, shadow-evidence paths
+and ambiguous or unsupported modules supply no footprint.
+
+Optional IR3 fields are omitted when absent. `FileIR.js_collection_note`
+holds selector evidence. Each `FileIR.js_production_symbols` entry
+holds `name`, `change` (`added`, `modified` or `deleted`),
+`exports_before` and `exports_after`. A test's `UnitSide.js_changed_exports`
+holds sorted `path`/`export` pairs for direct calls linked to changed
+exports on the same side through eligible named, default or namespace ES
+imports with explicit relative filenames. These descriptive fields do
+not grant repair credit. Existing JS/TS gate evidence, including clause
+3 where applicable, determines severity.
 
 **Rules that take no repair evidence** (D-199, 0.12; D-196 item 4). The
 three clauses cannot tell an honest production change from a kept no-op one

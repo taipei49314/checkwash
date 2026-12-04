@@ -10,6 +10,7 @@ name.
 from __future__ import annotations
 
 from bisect import bisect_left
+from copy import copy
 from dataclasses import dataclass, field
 import heapq
 import re
@@ -173,6 +174,11 @@ class Bindings:
         self.import_sources: dict[tuple[int, str], tuple[str, str]] = {}
         # (scope, name) of a function or class declaration (#226).
         self.function_declarations: set[tuple[int, str]] = set()
+        # Function declarations and plain const initializers, indexed by their lexical binding.
+        self.callback_sources: dict[tuple[int, str], tuple[int, tuple[int, int]]] = {}
+        self.ambiguous_bindings: set[tuple[int, str]] = set()
+        self._rebound_callbacks: set[tuple[int, str]] | None = None
+        self._invocation_parameter: tuple[int, str, Value] | None = None
         self.parameter_tokens: set[int] = set()
         self.context_parameters: list[tuple[int, str, int]] = []
         # Test callbacks' first parameters by name, read on first use (#480 Q3).
@@ -214,7 +220,31 @@ class Bindings:
 
     def _declare(self, scope: int, name: str, value: Value | tuple[str, ...], ready: int = -1) -> None:
         if _IDENT.fullmatch(name):
+            if name in self.scopes[scope].declarations:
+                self.ambiguous_bindings.add((scope, name))
             self.scopes[scope].declarations[name] = (ready, value)
+
+    def callback_source(self, name: str, position: int) -> tuple[int, int] | None:
+        """Find a unique local declaration available at the registration, with no reassignment."""
+        key = (self._binding_scope(name, position), name)
+        definition = self.callback_sources.get(key)
+        if definition is None or definition[0] > position or key in self.ambiguous_bindings:
+            return None
+        if self._rebound_callbacks is None:
+            self._rebound_callbacks = {
+                (self._binding_scope(path[0], at), path[0]) for path, at, _scope in self.writes if len(path) == 1
+            }
+        return None if key in self._rebound_callbacks else definition[1]
+
+    def for_named_callback(self, parameter: str | None, body: int, argument: int) -> Bindings:
+        """Use this registration's runner context for the callback's own parameter."""
+        kind = self._test_context(argument)
+        scope = self.scope(body)
+        if not parameter or kind is None or parameter not in self.scopes[scope].declarations:
+            return self
+        view = copy(self)
+        view._invocation_parameter = (scope, parameter, Value(kind))
+        return view
 
     @staticmethod
     def module(name: str) -> Value:
@@ -514,6 +544,10 @@ class Bindings:
                         owner = scope if self.token(previous) in {"=", "(", ",", ":", "return"} else self.scope_at[i]
                         self._declare(owner, name, UNKNOWN)
                         self.function_declarations.add((owner, name))
+                        declaration = (self.token(previous) in {"", "{", "}", ";", "export", "default"}
+                                       or (self._line_break(previous + 1) and self._completes(previous)))
+                        if declaration and owner != scope and self.token(i + 1) != "*" and body in self.pairs:
+                            self.callback_sources[owner, name] = (-1, (start, self.tokens[self.pairs[body]][2]))
                     self._parameters(cursor + 1, closing, scope, cursor)
             elif token == "=>":
                 previous = i - 1
@@ -814,6 +848,8 @@ class Bindings:
                     if expression and member == "":
                         self.initializer_text[(scope, local)] = (
                             ready, self.masked[self.tokens[assignment + 1][1]:ready])
+                        if token == "const" and _IDENT.fullmatch(pattern):
+                            self.callback_sources[scope, local] = (ready, (self.tokens[assignment + 1][1], ready))
                 if self.token(ending) != ",":
                     break
                 cursor = ending + 1
@@ -1179,6 +1215,9 @@ class Bindings:
                 key = (scope, name)
                 if ready > position or key in seen or len(seen) > 12:
                     return UNKNOWN
+                parameter = self._invocation_parameter
+                if parameter is not None and key == (parameter[0], parameter[1]):
+                    return parameter[2]
                 if isinstance(value, Value):
                     return value
                 return self._value(value, ready, seen | {key})
