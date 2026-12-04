@@ -40,6 +40,7 @@ class _TypedComparison:
     assertion: Assertion
     semantics: str
     factories: tuple[str, ...]
+    statement: int | None
 
 
 @dataclass
@@ -84,7 +85,7 @@ def _literal_type(source: str) -> str | None:
 class GoFile(ParsedFile):
     unread_roots: frozenset[str] = frozenset()
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
-    typed_comparisons: dict[_Operands, _TypedComparison | None] = field(default_factory=dict)
+    typed_comparisons: dict[_Operands, list[_TypedComparison] | None] = field(default_factory=dict)
     bool_assertions: dict[tuple[str, str], list[tuple[Assertion, bytes]]] = field(default_factory=dict)
     other_bool_uses: frozenset[str] = frozenset()
 
@@ -102,7 +103,7 @@ class Reader:
     unread_roots: set[str] = field(default_factory=set)
     names: set[str] = field(default_factory=set)
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
-    typed_comparisons: dict[_Operands, _TypedComparison | None] = field(default_factory=dict)
+    typed_comparisons: dict[_Operands, list[_TypedComparison] | None] = field(default_factory=dict)
     bool_assertions: dict[tuple[str, str], list[tuple[Assertion, bytes]]] = field(default_factory=dict)
 
     @property
@@ -217,7 +218,7 @@ class Reader:
         if receiver in packages:
             self.gap(root, "locally shadowed Go testing binding")
         prefix = hashlib.sha256()
-        for first, last in tok.parts(body + 1, end - 1, ";"):
+        for statement, (first, last) in enumerate(tok.parts(body + 1, end - 1, ";")):
             # A rename of the assertion API must not hide a different value
             # assigned to the same local bool. Hash each prior statement once.
             preceding = prefix.digest()
@@ -234,7 +235,7 @@ class Reader:
                 if not self.failure_guard(first, last, receiver, side):
                     self.gap(root, "Go conditional outside the supported failure guard")
                 else:
-                    self.record_comparison(name, side.assertions[-1], "native", scalar_types, preceding, bindings)
+                    self.record_comparison(name, side.assertions[-1], "native", scalar_types, preceding, bindings, statement)
                 continue
             if head == "for":
                 if not self.table_loop(first, last, receiver, name, root, depth, tables):
@@ -280,14 +281,16 @@ class Reader:
                 count = len(side.assertions)
                 self.testify(first, last, receiver, method, side, root)
                 if len(side.assertions) > count:
+                    # A computed Testify message argument can mutate an operand before the next check.
+                    simple_args = all(b == a + 1 for a, b in tok.parts(first + 4, last - 1, ","))
                     self.record_comparison(name, side.assertions[-1], method.removesuffix("f"),
-                                           scalar_types, preceding, bindings)
+                                           scalar_types, preceding, bindings, statement if simple_args else None)
             elif (head == receiver and method not in {"Helper", "Log", "Logf", "Parallel", "Name"}
                   or head != receiver and receiver in words[first + 4:last - 1]):
                 self.gap(root, "Go testing binding used outside a supported call")
 
     def record_comparison(self, unit: str, assertion: Assertion, method: str, scalar_types: dict[str, str],
-                          preceding: bytes, bindings: _ReturnBindings | None) -> None:
+                          preceding: bytes, bindings: _ReturnBindings | None, statement: int | None) -> None:
         actual, expected = assertion.left, assertion.operand_source
         if not actual:
             return
@@ -317,12 +320,14 @@ class Reader:
         if family not in {"nil", "compare_eq"}:
             return
         key = (unit, family, operands)
-        if (bindings is None or "nil" in bindings.locals or key in self.typed_comparisons
+        if (bindings is None or "nil" in bindings.locals
                 or not all(operand in bindings.factories for operand in operands)):
             self.typed_comparisons[key] = None
             return
-        self.typed_comparisons[key] = _TypedComparison(
-            assertion, semantics, tuple(bindings.factories[operand] for operand in operands))
+        facts = self.typed_comparisons.setdefault(key, [])
+        if facts is not None:
+            factories = tuple(bindings.factories[operand] for operand in operands)
+            facts.append(_TypedComparison(assertion, semantics, factories, statement))
 
     def assertion(self, side: UnitSide, start: int, end: int, relation: str, actual: str, expected: str,
                   *, negated: bool = False) -> None:
@@ -553,6 +558,11 @@ def _boolean_rewrites(before: GoFile, after: GoFile) -> tuple[GoFile, GoFile]:
     return fold(before, old_by_span), fold(after, new_by_span)
 
 
+def _consecutive(facts: list[_TypedComparison]) -> bool:
+    start = facts[0].statement
+    return start is not None and all(fact.statement == start + i for i, fact in enumerate(facts))
+
+
 def _typed_rewrites(before: GoFile, after: GoFile, changes: set[_Operands],
                     return_types: Callable[[], dict[str, str]] | None) -> tuple[GoFile, GoFile]:
     old_assertions, new_assertions = {}, {}
@@ -560,30 +570,48 @@ def _typed_rewrites(before: GoFile, after: GoFile, changes: set[_Operands],
     unresolved = False
     for key in sorted(changes):
         old, new = before.typed_comparisons.get(key), after.typed_comparisons.get(key)
-        if old is None or new is None or old.factories != new.factories or return_types is None:
+        if not old or not new or return_types is None:
+            unresolved = True
+            continue
+        facts = old + new
+        factories = old[0].factories
+        repeated = len(old) > 1 or len(new) > 1
+        positive = old[0].assertion.positive
+        if (any(fact.factories != factories for fact in facts)
+                or repeated and (not _consecutive(old) or not _consecutive(new)
+                                 or any(fact.assertion.positive != positive for fact in facts))):
             unresolved = True
             continue
         if signatures is None:
             signatures = return_types()
-        types = tuple(signatures.get(name) for name in old.factories)
+        types = tuple(signatures.get(name) for name in factories)
         _, family, operands = key
         if (family == "nil" and types == ("error",)
-                and old.assertion.form == new.assertion.form == "non_null"):
+                and all(fact.assertion.form == "non_null" for fact in facts)):
             predicates = {"native-nil": "go_nil_interface", "interface-nil": "go_nil_interface",
                           "reflect-nil": "go_nil_value"}
+            strict = "go_nil_interface" if positive else "go_nil_value"
         elif (family == "compare_eq" and len(set(operands)) == 2 and types[0] and types[0].startswith("*")
-              and types[0] == types[1] and {old.semantics, new.semantics} == {"native", "testify"}):
+              and types[0] == types[1] and {fact.semantics for fact in facts} == {"native", "testify"}):
             predicates = {"native": "go_pointer_identity", "testify": "go_pointee_equal"}
+            strict = "go_pointer_identity" if positive else "go_pointee_equal"
         else:
             unresolved = True
             continue
-        for fact, by_span in ((old, old_assertions), (new, new_assertions)):
-            a = fact.assertion
-            if family == "compare_eq":
-                # Both comparisons are symmetric. Use the same subject even
-                # when the rewritten API spells the operands in reverse order.
-                a = replace(a, left=operands[0], operand_source=operands[1])
-            by_span[a.span] = replace(a, predicate=predicates[fact.semantics])
+        # Consecutive checks on the same values enforce their intersection.
+        # If the strict predicate survives, changing redundant copies does
+        # not widen that intersection. Count/removal evidence stays intact.
+        if repeated and (any(predicates[f.semantics] == strict for f in old)
+                         == any(predicates[f.semantics] == strict for f in new)):
+            continue
+        for group, by_span in ((old, old_assertions), (new, new_assertions)):
+            for fact in group:
+                a = fact.assertion
+                if family == "compare_eq":
+                    # Both comparisons are symmetric. Use the same subject even
+                    # when the rewritten API spells the operands in reverse order.
+                    a = replace(a, left=operands[0], operand_source=operands[1])
+                by_span[a.span] = replace(a, predicate=predicates[fact.semantics])
 
     before = _replace_assertions(before, old_assertions)
     after = _replace_assertions(after, new_assertions)

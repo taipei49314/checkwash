@@ -65,7 +65,7 @@ def go_test(setup, assertion):
     if "strings." in setup:
         imports.append('"strings"')
     for package in ("assert", "require"):
-        if assertion.startswith(package + "."):
+        if any(line.lstrip().startswith(package + ".") for line in assertion.splitlines()):
             imports.append(f'"github.com/stretchr/testify/{package}"')
     return ("package directcheck\n\nimport (\n    " + "\n    ".join(imports)
             + "\n)\n\nfunc TestSample(t *testing.T) {\n    " + setup + "\n    " + assertion + "\n}\n")
@@ -147,3 +147,56 @@ def test_type_evidence_tracks_both_git_snapshots(tmp_path, capsys, old_signature
     code, report, _ = committed_report(tmp_path, capsys, POINTERS, POINTER_GUARD, EQUAL,
                                        product(old_signature), product(new_signature))
     assert (code, report["verdict"], report["findings"]) == (0, "pass", [])
+
+
+@pytest.mark.parametrize("setup,strict,loose", [
+    pytest.param("err := TypedInput()", "require.NoError(t, err)", "require.Nil(t, err)", id="nil"),
+    pytest.param(POINTERS, POINTER_GUARD, EQUAL, id="pointer"),
+])
+@pytest.mark.parametrize("before,after,expected", [
+    pytest.param("strict loose strict", "loose loose loose", "block", id="only-loose-remain"),
+    pytest.param("strict loose strict", "loose strict strict", "pass", id="reorder-three"),
+    pytest.param("strict loose strict", "strict loose loose", "pass", id="one-strict-remains"),
+    pytest.param("strict loose", "loose strict", "pass", id="reorder-two"),
+    pytest.param("loose loose loose", "strict loose strict", "pass", id="restore-strict-checks"),
+])
+def test_repeated_typed_assertions(tmp_path, capsys, setup, strict, loose, before, after, expected):
+    statements = {"strict": strict, "loose": loose}
+    old = "\n    ".join(statements[kind] for kind in before.split())
+    new = "\n    ".join(statements[kind] for kind in after.split())
+    code, report, _ = committed_report(tmp_path, capsys, setup, old, new)
+
+    if expected == "pass":
+        assert (code, report["verdict"], report["findings"]) == (0, "pass", [])
+    else:
+        assert (code, report["verdict"]) == (1, "block")
+        assert {(f["rule"], f["severity"], f["allowlisted"], f["path"], f["unit"]) for f in report["findings"]} == {
+            ("ASSERT_WEAKENED", "high", False, "total_test.go", "TestSample")
+        }
+
+
+@pytest.mark.parametrize("keep_strict", [False, True], ids=["all-loose", "retain-strict"])
+def test_reordered_pointer_groups_keep_their_comparison_partner(tmp_path, capsys, keep_strict):
+    setup = POINTERS + "\n    zOther := ExpectedPointer()"
+    before, after = [], []
+    for right in ("want", "zOther"):
+        strict = f'if got != {right} {{ t.Errorf("original") }}'
+        loose = f"assert.Equal(t, {right}, got)"
+        before.extend([strict, loose, strict])
+    for right in ("zOther", "want"):
+        strict = f'if got != {right} {{ t.Errorf("updated") }}'
+        loose = f'assert.Equal(t, {right}, got, "updated")'
+        after.extend([loose, strict if keep_strict else loose, loose])
+
+    code, report, _ = committed_report(tmp_path, capsys, setup, "\n    ".join(before), "\n    ".join(after))
+    if keep_strict:
+        assert (code, report["verdict"], report["findings"]) == (0, "pass", [])
+    else:
+        assert (code, report["verdict"]) == (1, "block")
+        partners = set()
+        for finding in report["findings"]:
+            assert (finding["rule"], finding["severity"], finding["allowlisted"]) == ("ASSERT_WEAKENED", "high", False)
+            [right] = [name for name in ("want", "zOther") if name in finding["before"]["text"]]
+            assert f"assert.Equal(t, {right}, got," in finding["after"]["text"]
+            partners.add(right)
+        assert partners == {"want", "zOther"}

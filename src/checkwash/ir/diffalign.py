@@ -9,7 +9,8 @@ Order of operations:
 Assertion pairing inside a matched unit:
 1. exact normalized-text multiset matches; in Python, then the same parsed
    statement, so a quote or line respelled (black) pairs (#332)
-2. (form, normalized left operand) key, in span order
+2. proved Go pointer comparisons first match both operands; then
+   (form, normalized left operand) key, in span order
 3. leftovers: span-order fallback; in Python, among a unit's own
    assertions, an old assertion first takes a leftover that checks the same
    subject, written out or through one plain local binding (#434 A)
@@ -31,7 +32,7 @@ with its own (#196 190.3).
 from __future__ import annotations
 
 import ast
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from decimal import Decimal, InvalidOperation
 
 from checkwash.frontends.javascript.literals import comparable_operand
@@ -48,6 +49,7 @@ from checkwash.ir.model import (
     normalize_text,
     param_tables,
 )
+from checkwash.ir.predicate import GO_POINTER_MEMBERS
 from checkwash.ir.subjects import subject_key
 
 JACCARD_THRESHOLD = 0.8  # frozen, SPEC §7
@@ -259,6 +261,27 @@ def _match_assertions(
         b_rest = b_rest_tree
         a_rest = a_kept + [a for bucket in a_by_tree.values() for a in bucket]
         a_rest.sort(key=lambda x: x.span)
+
+    # Typed Go pointer predicates describe a relation between two named
+    # pointers. Sibling comparisons can share the left pointer while
+    # checking different right pointers. Keep the exact-text matches above
+    # and leave unmatched operands to the ordinary (form, left) stage.
+    if any(b.predicate in GO_POINTER_MEMBERS for b in b_rest):
+        by_operands = defaultdict(deque)
+        for a in a_rest:
+            if a.predicate in GO_POINTER_MEMBERS:
+                by_operands[a.left, a.operand_source].append(a)
+        remaining, taken = [], set()
+        for b in b_rest:
+            partners = by_operands.get((b.left, b.operand_source)) if b.predicate in GO_POINTER_MEMBERS else None
+            if partners:
+                a = partners.popleft()
+                pairs.append((b, a, False))
+                taken.add(a.id)
+            else:
+                remaining.append(b)
+        b_rest = remaining
+        a_rest = [a for a in a_rest if a.id not in taken]
 
     # 2. (form, left) key
     a_by_key: dict[tuple, list] = {}
