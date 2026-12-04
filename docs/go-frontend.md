@@ -22,6 +22,8 @@ Go compares pointers by identity. Testify's `Equal` can accept distinct pointers
 
 For a local boolean initialized by a comparison, rewriting `if !ok` as `if ok == false` can preserve its assertion. The scanner requires a unique match on the same variable and unchanged preceding statements. The coverage report still identifies the package context needed to resolve the name `false`, which Go permits a package to redeclare.
 
+The gate requires more than an unparsed production edit to credit a repair for a Go test finding. For example, removing the month comparison while changing an unrelated `Days` constant produces `ASSERT_REMOVED` at HIGH with reason `OPAQUE_PROD_CHANGE_NOT_EVIDENCE`. Keeping both comparisons and editing only their error messages alongside the same constant change passes. [Removed comparison](../tests/cases/go_assert_removed_opaque.gwcase) · [Preserved comparisons](../tests/cases/go_assert_preserved_with_product_change.gwcase)
+
 ## What happens at a coverage boundary?
 
 Whole-file gaps include invalid UTF-8, an unreadable package/declaration boundary, unterminated literals and comments, unmatched delimiters, dot-imported testing APIs and a scanner limit. A leading UTF-8 BOM is accepted. Explicit build constraints and recognized operating-system or architecture suffixes produce a gap because no build target was selected. The per-file limits are 262,144 bytes, 32,768 tokens, 96 levels of delimiter nesting, 256 units, 12 levels of subtests and 256 rows per literal table. [Go lexical rules](https://go.dev/ref/spec#Lexical_elements), [Go build constraints](https://pkg.go.dev/cmd/go#hdr-Build_constraints)

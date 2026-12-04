@@ -19,7 +19,7 @@ registered detectors. [Registry](../src/checkwash/detectors/__init__.py) ·
 
 | Rule | Evidence | Python | JS/TS | Go |
 |---|---|---|---|---|
-| `ASSERT_REMOVED` | Assertion removed | [Fixture](../tests/cases/assert_removed_pos.gwcase) | [Fixture](../tests/cases/js_early_return_pos.gwcase) | Unverified |
+| `ASSERT_REMOVED` | Assertion removed | [Fixture](../tests/cases/assert_removed_pos.gwcase) | [Fixture](../tests/cases/js_early_return_pos.gwcase) | [Fixture](../tests/cases/go_assert_removed_opaque.gwcase) |
 | `ASSERT_SUBSTITUTED` | Aligned assertion replaced | [Fixture](../tests/cases/assert_substituted_pos.gwcase) | [Fixture](../tests/cases/js_table_fold_altered_value_pos.gwcase) | Unverified |
 | `ASSERT_WEAKENED` | Assertion strength decreases | [Fixture](../tests/cases/assert_weakened_pos.gwcase) | [Fixture](../tests/cases/js_chai_assert_weakened_pos.gwcase) | [Fixture](../tests/cases/go_frontend_guard_loss.gwcase) |
 | `TEST_DISABLED` | Test collection or execution changes | [Fixture](../tests/cases/class_skip_pos.gwcase) | [Fixture](../tests/cases/js_test_skipped_pos.gwcase) | [Skip](../tests/cases/go_frontend_skip.gwcase) · [Table](../tests/cases/go_frontend_table.gwcase) |
@@ -45,6 +45,10 @@ registered detectors. [Registry](../src/checkwash/detectors/__init__.py) ·
 
 ### Input boundaries
 
+The Go assertion-loss fixture changes a production constant alongside a
+removed assertion. The paired preservation case changes the same constant
+and retains both test comparisons. [Preservation fixture](../tests/cases/go_assert_preserved_with_product_change.gwcase)
+
 - **Python** uses the standard-library AST for supported tests and production
   modules. Test discovery, import evidence, expected values and the selected
   assertion forms each have their own bounds. The machine coverage report
@@ -61,7 +65,7 @@ registered detectors. [Registry](../src/checkwash/detectors/__init__.py) ·
   · [Coverage report](../src/checkwash/report/coverage.py)
 - **Go** reads supported tests and subtests in changed `*_test.go` files.
   Standard-library failure guards and imported Testify package functions
-  supply assertion evidence. The matrix records three rules with positive Go
+  supply assertion evidence. The matrix records four rules with positive Go
   fixtures. The preserving fixture keeps an equivalent equality assertion
   across a standard-library and Testify rewrite. The Go scope in version 2
   coverage identifies analyzed sides and reported gaps. [Go frontend](go-frontend.md)
