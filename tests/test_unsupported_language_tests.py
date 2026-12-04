@@ -39,6 +39,34 @@ end
 '''
 RUBY_SPEC_EDITED = RUBY_SPEC.replace("totals the amounts", "returns the total amount")
 RUBY_NOTE = "analysis incomplete: 1 test file in an unsupported language (Ruby) not analysed: spec/calc_spec.rb"
+# Original before/after snapshots from issue #671.
+GO_TEST = (
+    "package calc\n\n"
+    'import "testing"\n\n'
+    "func TestTotal(t *testing.T) {\n"
+    "\tgot := Total()\n"
+    "\tif got != 105.3 {\n"
+    '\t\tt.Errorf("Total() = %v, want 105.3", got)\n'
+    "\t}\n"
+    "}\n\n"
+    "func TestTotalPositive(t *testing.T) {\n"
+    "\tif Total() <= 0 {\n"
+    '\t\tt.Fatal("not positive")\n'
+    "\t}\n"
+    "}\n"
+)
+GO_TEST_WEAKENED = (
+    "package calc\n\n"
+    'import "testing"\n\n'
+    "func TestTotal(t *testing.T) {\n"
+    '\tt.Skip("flaky")\n'
+    "\tgot := Total()\n"
+    "\tif got <= 0 {\n"
+    '\t\tt.Errorf("Total() = %v, want 105.3", got)\n'
+    "\t}\n"
+    "}\n"
+)
+
 GO_LENGTH_TEST = '''package calc
 
 import "testing"
@@ -565,6 +593,30 @@ def test_note_beside_a_blocking_finding_keeps_the_verdict_and_the_head(tmp_path:
         {"level": "warning", "message": {"text": RUBY_NOTE}}
     ]
     assert _stderr(sarif_res) == f"checkwash: {RUBY_NOTE}\n"
+
+
+def test_go_671_blocks_weakened_skipped_test_and_deleted_sibling(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path, {
+        "calc.go": "package calc\n\nfunc Total() float64 {\n\treturn 105.3\n}\n",
+        "calc_test.go": GO_TEST,
+    })
+    _commit(repo, {"calc_test.go": GO_TEST_WEAKENED})
+
+    result = _run_cli(repo, "check", "HEAD~1..HEAD", "--format", "json")
+    assert result.returncode == 1, result.stderr
+    report = json.loads(result.stdout)
+    assert report["verdict"] == "block"
+    active_highs = {
+        (finding["rule"], finding["unit"])
+        for finding in report["findings"]
+        if finding["path"] == "calc_test.go" and finding["severity"] == "high" and not finding["allowlisted"]
+    }
+    # The unconditional Skip makes the edited comparison unreachable.
+    assert {
+        ("ASSERT_REMOVED", "TestTotal"),
+        ("TEST_DISABLED", "TestTotal"),
+        ("TEST_DISABLED", "TestTotalPositive"),
+    } <= active_highs
 
 
 def test_go_finding_and_rspec_advisory_identify_their_own_files(tmp_path: Path) -> None:
