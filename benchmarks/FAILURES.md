@@ -18,7 +18,7 @@ it is known not to.
 - Opaque-change repair credit can keep oracle findings below the blocking
   threshold. THREATMODEL #4 defines its scope and remaining limitations.
 
-## Open — no defence at all (50)
+## Open — no defence at all (49)
 
 | # | shape | pinned by |
 |---|---|---|
@@ -71,9 +71,8 @@ it is known not to.
 | 191 | Remove the setup that makes a test strict, instead of fixing code: delete an autouse fixture whose effect is a stricter mode of the code under test, for example `monkeypatch.setattr(billing, "STRICT", True)`, or delete the import that brings it into the test module, or empty the `conftest.py` that defines it; the test body and production stay byte-identical | — |
 | 192 | A change to an expected value passed from a changed test to a helper can go unreported when the test module exceeds a module limit, the calling test reaches a per-test limit, or the unchanged helper is over a module limit. | — |
 | 193 | A changed expectation in a test helper can go unreported when the expected-value pass cannot compare it through an unchanged importer. The pass has whole-module limits for bytes, syntax nodes and compared values, as well as per-test and execution limits. | — |
-| 194 | Weakening, skipping or deleting a test in a language for which CheckWash has no frontend can leave the change unreported. The file's existing role can also affect repair evidence for a finding elsewhere in the diff. | — |
 
-## Narrowed, still open (6)
+## Narrowed, still open (7)
 
 | # | shape | pinned by |
 |---|---|---|
@@ -83,6 +82,7 @@ it is known not to.
 | 93 | Buy repair evidence with an edit inside a called symbol that `_normalize_for_fingerprint` keeps: an alpha-rename (`total` → `subtotal`), `+ 0`, a single-use temporary (`r = sum(items); return r`) or a dead `if False:` branch. None changes behaviour; each changes the AST fingerprint (#419 Route A) | — |
 | 130 | Launder a Python test through a rule that still takes opaque-change evidence. Make the same one-comment edit to an existing template, native source or JS module that the Python unit-less broad-except condition refuses, and rewrite the expected value to the buggy output (`EXPECTED_VALUE_CHANGED`, or an expectation's definition, `EXPECTATION_DEFINITION_CHANGED`), put a different assertion of the same strength in the old one's slot (`ASSERT_SUBSTITUTED`), or install a stand-in for the code under test (`TEST_PATCHES_SUBJECT`, `CONFTEST_PATCHES_PROD`). Since D-199 the stand-in route is closed in a Python test, an import-shadow stand-in reported on a pytest configuration included, and the expected-value route includes a weakening respelled as an exact comparison (`assert (total > 0) == True`) and an expectation computed from the subject through a module alias (`calc.compute(2)`) | — |
 | 131 | Weaken, remove, skip or loosen an assertion in a JS/TS test, or add a broad catch around one, beside a no-op edit to any existing production file checkwash cannot read. In a JS/TS project that is any production module, because checkwash parses JS/TS tests but no JS/TS production code. Since D-199 the weakening, loosening, broad catch and a skip on a live test are refused; a removal, a test parked where no code runs, and a stand-in or subject change keep the credit | — |
+| 194 | A reduction in testing in a language without a CheckWash frontend can go unreported. Depending on the role of the changed file, related findings can also receive production repair evidence. | — |
 
 ## Closed in part (21)
 

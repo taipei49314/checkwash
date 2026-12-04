@@ -51,8 +51,10 @@ and retains both test comparisons. [Preservation fixture](../tests/cases/go_asse
 
 - **Python** uses the standard-library AST for supported tests and production
   modules. Test discovery, import evidence, expected values and the selected
-  assertion forms each have their own bounds. The machine coverage report
-  has no Python scope. [Python frontend](../src/checkwash/frontends/python/frontend.py)
+  assertion forms each have their own bounds. In coverage version 2,
+  Python's `test_units_in_ir` scope lists the path, aligned unit count and
+  parse status of each judged Python test file, plus unanalysed test paths.
+  Version 1 contains the JS/TS assertion-candidate scope only. [Python frontend](../src/checkwash/frontends/python/frontend.py)
   · [Expected values](expected-provenance.md) · [Assertion coverage](assertion-coverage.md)
 - **JS/TS** uses a bounded scanner for test and supported setup forms.
   Discovery combines path defaults and, for some layouts, file-local runner
