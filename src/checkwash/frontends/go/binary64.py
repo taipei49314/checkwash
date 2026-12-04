@@ -1,13 +1,15 @@
-"""Accepted binary64 inputs for Testify's absolute difference at a small integer center."""
+"""Read binary64 bounds exactly, including Testify's rounded absolute difference."""
 
 from __future__ import annotations
 
-from decimal import Decimal
+import re
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 
 
 # Every finite binary64 is an integer multiple of the least subnormal, 2**-1074.
 _ONE = 1 << 1074
+_DECIMAL_FLOAT = re.compile(r"[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[+-]?[0-9]+[eE][+-]?[0-9]+")
 
 
 def _spacing(units: int) -> int:
@@ -21,6 +23,30 @@ def _floor_value(units: int) -> int:
     return units // step * step
 
 
+def _rounded_units(value: Decimal) -> int:
+    # Go converts the literal to binary64 by rounding to nearest, ties to even.
+    scaled = Fraction(value) * _ONE if value else Fraction(0)
+    step = _spacing(int(scaled))
+    return round(scaled / step) * step
+
+
+def lower_bound(source: str) -> int | None:
+    """A finite signed decimal float literal passed through an interface as float64."""
+    if len(source) > 64 or not _DECIMAL_FLOAT.fullmatch(source):
+        return None
+    try:
+        value = Decimal(source)
+    except InvalidOperation:
+        return None
+    if not value or value.adjusted() < -324:
+        return 0
+    if value.adjusted() > 308:
+        return None
+    units = _rounded_units(value)
+    # The first unrepresentable power of two is 2**1024 in actual units.
+    return units if abs(units).bit_length() <= 2098 else None
+
+
 def accepted_interval(center: int, tolerances: list[Decimal]) -> tuple[int, int] | None:
     """Inclusive endpoints in least-subnormal units, accounting for both roundings.
 
@@ -31,10 +57,7 @@ def accepted_interval(center: int, tolerances: list[Decimal]) -> tuple[int, int]
         return None
     # At a common center the tightest tolerance enforces the intersection.
     tolerance = min(tolerances)
-    scaled = Fraction(tolerance) * _ONE if tolerance else Fraction(0)
-    step = _spacing(int(scaled))
-    # Go converts the literal to binary64 by rounding to nearest, ties to even.
-    radius = round(scaled / step) * step
+    radius = _rounded_units(tolerance)
 
     # Testify compares the rounded subtraction. Halfway from radius to its
     # successor still rounds to radius iff its least significant bit is even.

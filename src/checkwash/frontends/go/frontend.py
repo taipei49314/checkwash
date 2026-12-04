@@ -10,7 +10,7 @@ from dataclasses import dataclass, field, replace
 
 from checkwash.frontends.go import integers
 from checkwash.frontends.go.conditions import boolean_condition, orient_comparison
-from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, filename_requires_target, string_value
+from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, filename_requires_target, small_integer, string_value
 from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir import strength
 from checkwash.ir.model import Assertion, Marker, ParamTable, UnitSide
@@ -86,6 +86,9 @@ def _literal_type(source: str) -> str | None:
 class GoFile(ParsedFile):
     integer_tests: dict[str, integers.IntegerTest] = field(default_factory=dict)
     integer_methods: dict[str, set[str]] = field(default_factory=dict)
+    # Direct Greater units; True if a threshold needs more than the existing
+    # small-integer comparison (or is dynamic and its type is unknown).
+    greater_bounds: dict[str, bool] = field(default_factory=dict)
     unread_roots: frozenset[str] = frozenset()
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
     typed_comparisons: dict[_Operands, list[_TypedComparison] | None] = field(default_factory=dict)
@@ -102,6 +105,7 @@ class Reader:
     tokens: Tokens
     integer_tests: dict[str, integers.IntegerTest] = field(default_factory=dict)
     integer_methods: dict[str, set[str]] = field(default_factory=dict)
+    greater_bounds: dict[str, bool] = field(default_factory=dict)
     imports: dict[str, str] = field(default_factory=dict)
     units: list[ParsedUnit] = field(default_factory=list)
     gaps: set[str] = field(default_factory=set)
@@ -184,7 +188,7 @@ class Reader:
         for group in self.bool_assertions.values():
             uses.subtract(a.right_literal for a, _ in group if a.right_literal in _BOOL_NAMES)
         return GoFile(parse_ok=True, units=self.units, declares_tests=bool(self.units),
-                      integer_tests=self.integer_tests, integer_methods=self.integer_methods,
+                      integer_tests=self.integer_tests, integer_methods=self.integer_methods, greater_bounds=self.greater_bounds,
                       frontend_gaps=tuple(sorted(self.gaps)), unread_roots=frozenset(self.unread_roots),
                       comparisons=self.comparisons, typed_comparisons=self.typed_comparisons,
                       bool_assertions=self.bool_assertions,
@@ -419,6 +423,11 @@ class Reader:
                 return
         elif relation in ("<", "<=", ">", ">="):
             relation, actual, expected = orient_comparison(relation, actual, expected)
+            if base == "Greater" and relation == ">":
+                start, end = args[2]
+                string_literal = end == start + 1 and expected.startswith(('"', "`"))
+                needs_type = small_integer(expected) is None and not string_literal
+                self.greater_bounds[unit] = self.greater_bounds.get(unit, False) or needs_type
         self.assertion(side, first, last, relation, actual, expected, negated=negated)
 
     def subtest(self, start: int, end: int, name: str, root: str, depth: int,
@@ -643,6 +652,7 @@ def comparable_sides(before: GoFile | None, after: GoFile | None, *,
     sides = [parsed for parsed in (before, after) if parsed is not None]
     ok = all(parsed.parse_ok for parsed in sides)
     unread = {name for parsed in sides for name in parsed.unread_roots}
+    greater = {name for parsed in sides for name, needs_type in parsed.greater_bounds.items() if needs_type}
     resolved: set[str] = set()
     if ok and before is not None and after is not None:
         before, after = _boolean_rewrites(before, after)
@@ -650,7 +660,10 @@ def comparable_sides(before: GoFile | None, after: GoFile | None, *,
         added = {key[:3] for key in after.comparisons - before.comparisons}
         if changes := removed & added:
             before, after = _typed_rewrites(before, after, changes, return_types)
-        numeric = before.integer_methods.keys() | after.integer_methods.keys()
+        # Keep rewrites between different comparison APIs on their existing
+        # predicate path. This proof only compares two direct Greater groups.
+        greater &= before.greater_bounds.keys() & after.greater_bounds.keys()
+        numeric = before.integer_methods.keys() | after.integer_methods.keys() | greater
         if numeric and return_types is not None:
             signatures = None
             old_by_span, new_by_span = {}, {}
@@ -673,7 +686,7 @@ def comparable_sides(before: GoFile | None, after: GoFile | None, *,
         # for Positive/NotZero. InDelta still records an unranked assertion.
         unread.update(unit.partition("/")[0] for unit, methods in parsed.integer_methods.items()
                       if unit not in resolved and methods & {"Positive", "NotZero"})
-    if ok and not unread and not resolved:
+    if ok and not unread and not resolved and not greater:
         return before, after
 
     def keep(parsed: GoFile | None) -> GoFile | None:
@@ -683,6 +696,8 @@ def comparable_sides(before: GoFile | None, after: GoFile | None, *,
         pending = {integers.METHOD_GAPS[method] for unit, methods in parsed.integer_methods.items()
                    if unit not in resolved for method in methods}
         gaps = tuple(gap for gap in parsed.frontend_gaps if gap not in integers.METHOD_GAPS.values() or gap in pending)
+        if greater - resolved:
+            gaps = tuple(sorted({*gaps, integers.GREATER_GAP}))
         return replace(parsed, units=units, frontend_gaps=gaps)
 
     return keep(before), keep(after)

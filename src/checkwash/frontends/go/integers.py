@@ -15,6 +15,7 @@ from checkwash.ir.model import Assertion
 
 
 _SIGN_GAP = "Go integer assertion requires a supported operand type and comparable checks"
+GREATER_GAP = "Go Greater requires a float64 operand and comparable lower bounds"
 METHOD_GAPS = {
     "Positive": _SIGN_GAP, "NotZero": _SIGN_GAP,
     "InDelta": "Go InDelta requires a supported numeric operand type and comparable tolerances",
@@ -52,6 +53,7 @@ class _Check:
     center: int = 0
     radius: int = 0
     epsilon: str = ""
+    lower_bound: int = 0
 
 
 @dataclass
@@ -105,6 +107,10 @@ def _read_check(tok: Tokens, start: int, end: int, a: Assertion,
         center, radius = small_integer(expected), _radius(epsilon)
         if actual == local and center is not None and radius is not None:
             return _Check(a, "delta", center, radius, epsilon)
+    if method == "Greater" and parts[1] == local:
+        bound = binary64.lower_bound(parts[2])
+        if bound is not None:
+            return _Check(a, "float-greater", lower_bound=bound)
     # Testify ordering requires the two operands to have the same dynamic
     # type. A bare zero passed as interface{} has type int.
     if method in {"Greater", "Less", "GreaterOrEqual", "LessOrEqual", "NotEqual"}:
@@ -173,10 +179,20 @@ def compare(old: IntegerTest, new: IntegerTest, typ: str | None):
         return None
     left = _unmatched(old.checks, new.checks)
     right = _unmatched(new.checks, old.checks)
-    if not left and not right and typ != "float64":
+    has_float_bound = any(c.kind == "float-greater" for c in all_checks)
+    if not left and not right and typ != "float64" and not has_float_bound:
         return (), ()
     if len(left) != len(right) or len(left) > 1:
         return None
+    if has_float_bound:
+        if typ != "float64" or not all(c.kind == "float-greater" for c in all_checks):
+            return None
+        # At the maximum lower bound the strict test fails. Lowering that
+        # maximum admits the old bound itself, even for adjacent floats.
+        if left and max(c.lower_bound for c in new.checks) < max(c.lower_bound for c in old.checks):
+            widened = replace(right[0].assertion, go_lower_bound_widened_from=left[0].assertion.operand_source)
+            return (), (widened,)
+        return (), ()
     if typ == "float64" or any(c.kind == "delta" for c in all_checks):
         if not all(c.kind == "delta" and c.center == old.checks[0].center for c in all_checks):
             return None
