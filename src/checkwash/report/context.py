@@ -14,7 +14,7 @@ from functools import cached_property
 from checkwash.change import EngineError
 from checkwash.findings import Evidence
 from checkwash.frontends.javascript.coverage import CoverageGap, javascript_coverage_gaps
-from checkwash.frontends.python.frontend import normalize_source
+from checkwash.frontends.model import normalize_source
 
 
 @dataclass

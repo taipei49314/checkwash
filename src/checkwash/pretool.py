@@ -162,7 +162,7 @@ def writes_python(file_path: str) -> bool:
 
 def parses(data: bytes) -> bool:
     """Whether the engine's Python frontend parses these bytes, as it decodes them."""
-    from checkwash.frontends.python.frontend import normalize_source
+    from checkwash.frontends.model import normalize_source
     from checkwash.frontends.python.syntax import parse_module
 
     try:

@@ -672,6 +672,10 @@ def _reviewed_on_branch(repo: str, tip: str, branch: str, run: _Run, *, today=No
 
 
 def _cmd_check(args: argparse.Namespace, *, frozen=None, analysis=None, view=None) -> int:
+    coverage_version = getattr(args, "coverage_report_version", 1)
+    if coverage_version != 1 and not args.coverage_report:
+        write_text("error: --coverage-report-version requires --coverage-report FILE\n", sys.stderr)
+        return 2
     repo = args.repo
     pytest_configs = None
     window = None
@@ -837,7 +841,7 @@ def _cmd_check(args: argparse.Namespace, *, frozen=None, analysis=None, view=Non
             return 2
         destination = (args._stage_coverage() if analysis is not None else args.coverage_report)
         with open(destination, "w", encoding="utf-8", newline="\n") as report:
-            report.write(coverage_to_json(ir, report_context))
+            report.write(coverage_to_json(ir, report_context, version=coverage_version))
 
     if report_context.importer_gaps and config.on_engine_error == "block" and not _hook_json(args):
         if analysis is not None:
@@ -1216,7 +1220,9 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--format", choices=["term", "json", "hook-json", "sarif"], default="term")
     check.add_argument("--fail-on", choices=list(SEVERITY_ORDER), default=None)
     check.add_argument("--emit-ir", action="store_true", help="print the IR JSON and exit")
-    check.add_argument("--coverage-report", metavar="FILE", help="write a separate JS assertion-coverage JSON report")
+    check.add_argument("--coverage-report", metavar="FILE", help="write a separate coverage JSON report")
+    check.add_argument("--coverage-report-version", type=int, choices=(1, 2), default=1,
+                       help="1 for the existing JS assertion report (default), 2 for per-language scopes")
     check.add_argument("--repo", default=".", help=_REPO_HELP)
     check.add_argument(
         "--hook-input", choices=["stdin"], default=None,

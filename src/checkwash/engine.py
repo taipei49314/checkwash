@@ -65,10 +65,9 @@ from checkwash.frontends.javascript.runners import (
     may_be_evidenced_test_path,
     runner_evidence,
 )
+from checkwash.frontends.model import ParsedFile, normalize_source
 from checkwash.frontends.python.frontend import (
-    ParsedFile,
     conftest_patch_targets,
-    normalize_source,
     parse_conftest_level,
     parse_python,
 )
@@ -905,7 +904,7 @@ def build_ir(
         relocation.mark_ir_file_contexts(surface.ir)
         bind_moved_providers(surface.ir, relocation, config)
         _record_move_credits(
-            surface.ir, file_pass.js_head_runners, head_collection, relocation.relocation_sources,
+            surface.ir, file_pass.collected_at_head, head_collection, relocation.relocation_sources,
         )
         _record_duplicate_survivors(
             surface.ir, head_searcher=head_searcher, head_reader=intake.head_reader,

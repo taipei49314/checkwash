@@ -149,3 +149,11 @@ can change a finding's severity and verdict when it previously depended
 on that credit. E7 keeps its existing table-role fallback. Intake still
 decides whether a file is readable and reaches classification. The broader
 reporting rule, the test frontends and the severity policy are unchanged.
+
+## D-225 (2026-12-02): version frontend coverage and bound JS/TS evidence
+
+Adopt a frontend registry for classification, parsing, collection and
+reporting. Preserve D-223's version 1 sidecar by default. Offer the
+per-language evidence specified in §9 through explicit version 2
+selection. A path, an aligned unit and an assertion candidate describe
+different observations and carry the scope stated in their own record.

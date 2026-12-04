@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING, Any
 from checkwash.analysis_limits import note_limit
 from checkwash.change import EngineError, FileChange
 from checkwash.config import Config
-from checkwash.frontends.python.frontend import ParsedFile, parse_conftest_level
+from checkwash.frontends.model import ParsedFile
+from checkwash.frontends.python.frontend import parse_conftest_level
 from checkwash.frontends.python.root_oracles import (
     project_root_oracles,
     root_caller_unchanged,
