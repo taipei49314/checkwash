@@ -8,6 +8,38 @@ import runpy
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+def test_frontend_matrix_covers_rules_and_cites_the_expected_fixtures():
+    from checkwash.cases import parse_case
+    from checkwash.detectors import REGISTRY
+    from checkwash.frontends.javascript.paths import _JEST_EXTENSIONS
+
+    guide = ROOT / "docs" / "frontend-admission.md"
+    table = guide.read_text(encoding="utf-8").split("### Input boundaries", 1)[0]
+    rules = []
+    for line in table.splitlines():
+        if not line.startswith("| `"):
+            continue
+        rule, evidence, python, javascript = (cell.strip() for cell in line.strip("|").split("|"))
+        rule = rule.strip("`")
+        rules.append(rule)
+        assert "](" in line, rule
+        for cell, extensions in ((evidence, set()), (python, {"py"}), (javascript, _JEST_EXTENSIONS)):
+            for link in re.findall(r"\]\(([^)]+)\)", cell):
+                witness = guide.parent / link
+                text = witness.read_text(encoding="utf-8")
+                if witness.suffix == ".gwcase":
+                    case = parse_case(text)
+                    assert rule in {entry["rule"] for entry in case.expect}, (rule, link)
+                    changed = case.before.keys() | case.after.keys()
+                    suffixes = {pathlib.Path(path).suffix.lstrip(".") for path in changed}
+                    assert not extensions or extensions & suffixes, (rule, link)
+                else:
+                    assert rule in text, (rule, link)
+
+    assert len(rules) == len(set(rules))
+    assert set(rules) == set(REGISTRY) | {"EXEMPTION_ADDED"}
+
+
 def test_failure_ledger_preserves_lettered_fixture_references(tmp_path):
     # The old digits-only expression discarded the entire 87a header.
     cases = tmp_path / "tests" / "cases"
