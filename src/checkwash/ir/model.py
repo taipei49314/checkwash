@@ -144,6 +144,9 @@ class Assertion:
     # Repair evidence reads the before half's for the finding about it
     # (471 Q3). Sorted. Optional, so IR_VERSION stays 2.
     fixture_reads: tuple[str, ...] = ()
+    # The previous direct Greater threshold, only when the Go frontend
+    # proved the new group admits more float64 values on the same binding.
+    go_lower_bound_widened_from: str | None = field(default=None, metadata={"omit_if_none": True})
 
 
 @dataclass
@@ -386,7 +389,7 @@ class ChangeEvidence:
 @dataclass
 class FileIR:
     path: str
-    language: str  # "python", recognised production "javascript"/"typescript", or "unknown"
+    language: str  # "python", "go", recognised production "javascript"/"typescript", or "unknown"
     role: str
     status: str  # added | modified | deleted
     units: list[Unit] = field(default_factory=list)

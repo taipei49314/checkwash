@@ -56,6 +56,14 @@ def _go(directories: tuple[str, ...], name: str) -> bool:
     )
 
 
+def is_go_test_path(path: str) -> bool:
+    """Default Go test paths used by the registered frontend and test role."""
+    if not path.endswith("_test.go") or is_artifact(path):
+        return False
+    *directories, name = path.replace("\\", "/").split("/")
+    return _go(tuple(directories), name)
+
+
 def _cargo(directories: tuple[str, ...], _name: str) -> bool:
     # A package keeps `tests` beside `src`. A `tests` directory inside `src`
     # is a module of the crate, which only its own source can mark as tests.
@@ -85,14 +93,14 @@ def is_conventional_test_path(path: str) -> bool:
     implicitly change roles. RSpec's default search starts at the project's
     `spec` directory; without a project manifest we accept only the root one.
     """
-    if not path.endswith(("_test.go", "_spec.rb")):
+    if path.endswith("_test.go"):
+        return is_go_test_path(path)
+    if not path.endswith("_spec.rb"):
         return False
     normalized = path.replace("\\", "/")
     if is_artifact(normalized):
         return False
     *directories, name = normalized.split("/")
-    if name.endswith("_test.go"):
-        return _go(tuple(directories), name)
     return (
         normalized.startswith("spec/")
         and _VENDOR not in directories
@@ -152,12 +160,6 @@ _JVM_RULE = (
 _ANDROID_RULE = "Any file beneath `src/androidTest/<sources>/`, where `<sources>` is `java` or `kotlin`"
 
 LAYOUTS: tuple[Layout, ...] = (
-    Layout(
-        "Go", "go",
-        "A file named `*_test.go`, unless its name begins with `_` or `.`, or a directory on its path "
-        "is named `testdata` or `vendor` or begins with `_` or `.`",
-        _go,
-    ),
     Layout("Rust", "rs", "Any file beneath a `tests` directory that is not inside a `src` directory", _cargo),
     Layout("Java", "java", _JVM_RULE, _jvm),
     Layout("Java", "java", _ANDROID_RULE, _android),
@@ -191,8 +193,8 @@ def unsupported_test_language(path: str) -> str | None:
 
     Decided by the path as written: extensions, file names and directory
     names match as the CheckWash table spells them, and nothing is
-    case-folded. An artifact path is in no row (SPEC §4b). In every row but
-    Go's, which names `vendor` itself, a `vendor` directory above the row's
+    case-folded. An artifact path is in no row (SPEC §4b). A `vendor`
+    directory above the row's
     own directory takes the path out; one below it is a directory of the
     project's own tests.
     """

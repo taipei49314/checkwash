@@ -25,6 +25,7 @@ from checkwash.findings import (
     unit_assertion_position,
     unit_finding_name,
 )
+from checkwash.frontends.go.tokens import small_integer
 from checkwash.frontends.javascript.literals import comparable_operand, operand_names
 from checkwash.ir.astutil import same_expr
 from checkwash.ir.expected_values import literal_value, same_value
@@ -178,6 +179,18 @@ def detect(ir: IR) -> list[Finding]:
                     else "despite increased assertion strength"
                 )
                 b_lit, a_lit = b.right_value, a.right_value
+                if file.language == "go":
+                    # Require comparable operands of the same Go assertion.
+                    if (b.form not in {"compare_eq", "compare_ord"} or b.form != a.form
+                            or b.left != a.left or b.predicate != a.predicate or b.positive != a.positive):
+                        continue
+                    if a.go_lower_bound_widened_from is not None and a.go_lower_bound_widened_from == b.operand_source:
+                        b_lit, a_lit = b.operand_source, a.operand_source
+                    else:
+                        old_integer, new_integer = small_integer(b.operand_source), small_integer(a.operand_source)
+                        if old_integer is None or new_integer is None:
+                            continue
+                        b_lit, a_lit = str(old_integer), str(new_integer)
                 b_call, a_call = b.unevaluated_expected, a.unevaluated_expected
                 js = file.path.lower().endswith(_JS_SUFFIXES)
                 if js and (b_lit is None) != (a_lit is None) and a_call is None:
@@ -194,12 +207,12 @@ def detect(ir: IR) -> list[Finding]:
                     # compares as Python's == does, so a folded
                     # `Decimal('78.75')` is the 78.75 it equals and `1` is
                     # `1.0` (226.Q2); JS records one canonical Number.
-                    if b_lit == a_lit or (not js and same_value(b_lit, a_lit)):
+                    if b_lit == a_lit or (file.language != "go" and not js and same_value(b_lit, a_lit)):
                         continue
-                    message = (
-                        f"expected value rewritten {b_lit} -> {a_lit} "
-                        f"{strength_description}"
-                    )
+                    if a.go_lower_bound_widened_from is not None:
+                        message = f"float64 Greater lower bound decreased from {b_lit} to {a_lit}"
+                    else:
+                        message = f"expected value rewritten {b_lit} -> {a_lit} {strength_description}"
                 elif b_lit is not None and a_call is not None:
                     # #226: a literal replaced by a call checkwash neither
                     # folds nor resolves (226.Q1). Subject must hold, as for

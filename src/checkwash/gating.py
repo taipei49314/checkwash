@@ -757,6 +757,7 @@ _GateContext = collections.namedtuple(
         "roles",
         "judged_tests",
         "python_files",
+        "go_test_files",
         "shadow_paths",
         "file_constants",
         "proven_assertions",
@@ -830,6 +831,7 @@ def _build_gate_context(
         roles=roles,
         judged_tests=judged_tests,
         python_files=python_files,
+        go_test_files={f.path for f in ir.files if f.language == "go" and judged_as_test(f)},
         shadow_paths=shadow_paths,
         file_constants=file_constants,
         proven_assertions=proven_assertions,
@@ -1224,9 +1226,11 @@ def _refuses_opaque_credit(
     test_or_conftest: bool,
     ctx: _GateContext,
 ) -> bool:
-    """Whether a Python test/conftest finding refuses the opaque-change fallback."""
-    # D-171 keeps the broad OPAQUE_REFUSED_RULES set empty. Only the
-    # narrow file-scoped BROAD_EXCEPT_ADDED condition below is enabled.
+    """Whether an oracle finding refuses the opaque production-change fallback."""
+    if f.path in ctx.go_test_files:
+        return True
+    # D-171 keeps the broad OPAQUE_REFUSED_RULES set empty. For Python,
+    # the narrow file-scoped BROAD_EXCEPT_ADDED condition below is enabled.
     # The following historical broad design remains disabled for all
     # other rules; it is retained to explain the earlier experiment.
     # D-199 replaced it with a wider refusal of every repair evidence,
@@ -1500,9 +1504,9 @@ def _e1_escalation_reason(
     # never sets `prod_opaque_change`. A suite control keeps its own
     # label, which it always reaches first here: an opaque change is
     # a production file in `prod_files_changed`. D-171's broad set
-    # remains empty. This label is reachable only for the separately
-    # admitted Python unit-less BROAD_EXCEPT_ADDED condition, when
-    # an opaque production change exists and the finding reaches E1.
+    # remains empty. Go test findings and the Python unit-less
+    # BROAD_EXCEPT_ADDED condition can reach this label when an
+    # opaque production change exists and the finding reaches E1.
     #
     # Every other finding here is the same class of claim (#473,
     # ruling Q2 and Q3, 2026-10-18). If the diff changed a

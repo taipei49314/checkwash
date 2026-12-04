@@ -88,6 +88,9 @@ class ReportContext:
     analysis_gaps: list[str] = field(default_factory=list)
     gap_snapshots: tuple[ImportSnapshot, ImportSnapshot] | None = None
     gap_base_paths: dict[str, str] = field(default_factory=dict)
+    go_files: list[tuple[str, str]] = field(default_factory=list)
+    go_gaps: list[tuple[str, str, str]] = field(default_factory=list)
+    _go_notes: set[tuple[str, str]] = field(default_factory=set, init=False, repr=False)
 
     def snapshot(self, path: str, side: int, data: bytes | None) -> None:
         if self.collect_locations and data is not None:
@@ -128,6 +131,19 @@ class ReportContext:
             self.coverage_gaps.sort(key=lambda gap: (
                 gap.path, gap.side != "before", gap.line, gap.column, gap.callee,
             ))
+
+    def go_coverage(self, path: str, side: int, data: bytes | None, parsed) -> None:
+        if data is None or parsed is None:
+            return
+        self.go_file_side(path, "before" if side == 0 else "after", parsed.frontend_gaps)
+
+    def go_file_side(self, path: str, side: str, reasons: Iterable[str]) -> None:
+        self.go_files.append((path, side))
+        for reason in reasons:
+            self.go_gaps.append((path, side, reason))
+            if (path, reason) not in self._go_notes:
+                self._go_notes.add((path, reason))
+                self.analysis_gaps.append(f"analysis incomplete: Go test {path!r}: {reason}")
 
     def location(self, path: str, evidence: Evidence) -> tuple[str, int] | None:
         # Primary locations point to head. Base-only evidence is not a span

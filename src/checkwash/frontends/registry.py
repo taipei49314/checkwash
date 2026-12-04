@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Container
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from types import ModuleType
 from typing import TYPE_CHECKING
 
 from checkwash.change import FileChange
+from checkwash.frontends.go.frontend import comparable_sides, parse_go
 from checkwash.frontends.model import ParsedFile
+from checkwash.unsupported_language_tests import is_go_test_path
 
 if TYPE_CHECKING:
     from checkwash.engine_ir_resolvers import ConftestChainResolver
@@ -33,6 +35,7 @@ class ParseContext:
     manifest: Manifest
     # The existing engine parser hooks remain replaceable by instrumented callers.
     engine: ModuleType
+    go_return_types: Callable[[str], dict[str, str]] | None = None
 
 
 @dataclass
@@ -57,6 +60,8 @@ class Frontend:
     promotes_test_role: bool
     coverage: Callable[[ReportContext, str, int, bytes | None, ParsedFile | None], None] | None = None
     runner_collection: RunnerCollection | None = None
+    fallback_role_only: bool = False
+    ir_language: str | None = None
     # Optional reader for SOURCE paths with the prod role. It supplies only
     # production symbols, outside runner collection and assertion coverage.
     parse_production: Callable[[str, FileChange, ParseContext], ParsedChange] | None = None
@@ -117,6 +122,25 @@ def _javascript_coverage(context: ReportContext, path: str, side: int,
     context.javascript_coverage(path, side, data, parsed)
 
 
+def _go_path(path: str, change: FileChange, engine: ModuleType) -> PathKind | None:
+    return PathKind.TEST if is_go_test_path(path) else None
+
+
+def _parse_go(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
+    old = change.old_path or path
+    before = parse_go(change.before, old) if change.before is not None and is_go_test_path(old) else None
+    after = parse_go(change.after, path) if change.after is not None else None
+    return_types = None
+    if context.go_return_types is not None and old == path:
+        return_types = lambda: context.go_return_types(path)
+    return ParsedChange(*comparable_sides(before, after, return_types=return_types))
+
+
+def _go_coverage(context: ReportContext, path: str, side: int,
+                 data: bytes | None, parsed: ParsedFile | None) -> None:
+    context.go_coverage(path, side, data, parsed)
+
+
 def _parse_javascript_source(path: str, change: FileChange, context: ParseContext) -> ParsedChange:
     from checkwash.frontends.javascript.production import parse_production
 
@@ -136,10 +160,20 @@ JAVASCRIPT = Frontend(
     ),
     parse_production=_parse_javascript_source,
 )
-FRONTENDS = (PYTHON, JAVASCRIPT)
+GO = Frontend("go", _go_path, _parse_go, promotes_test_role=True, coverage=_go_coverage,
+              fallback_role_only=True, ir_language="go")
+FRONTENDS = (PYTHON, JAVASCRIPT, GO)
+
+
+def destination_source(path: str, change: FileChange) -> FileChange:
+    """On a rename between Go and another language, only the head belongs to the destination parser."""
+    if change.old_path and change.old_path.endswith(".go") != path.endswith(".go"):
+        return replace(change, before=None)
+    return change
 
 
 def select_frontend(path: str, change: FileChange, engine: ModuleType) -> tuple[Frontend | None, PathKind | None]:
+    change = destination_source(path, change)
     for frontend in FRONTENDS:
         kind = frontend.classify(path, change, engine)
         if kind is not None:

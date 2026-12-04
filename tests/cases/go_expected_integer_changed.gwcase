@@ -1,0 +1,40 @@
+=== meta ===
+rule: EXPECTED_VALUE_CHANGED
+title: Read integer expectation changes from Testify and a standard-library bound
+origin: #671 Go direct assertions
+=== before: clock_test.go ===
+package clock
+
+import (
+    "testing"
+    "github.com/stretchr/testify/require"
+)
+
+func TestExact(t *testing.T) {
+    got := len("weekday")
+    require.Equal(t, 7, got)
+}
+
+func TestBound(t *testing.T) {
+    got := len("weekday")
+    if got >= 7 { t.Fatal("above limit") }
+}
+=== after: clock_test.go ===
+package clock
+
+import (
+    "testing"
+    "github.com/stretchr/testify/require"
+)
+
+func TestExact(t *testing.T) {
+    got := len("weekday")
+    require.Equal(t, 8, got)
+}
+
+func TestBound(t *testing.T) {
+    got := len("weekday")
+    if got >= 8 { t.Fatal("above limit") }
+}
+=== expect ===
+[{"rule":"EXPECTED_VALUE_CHANGED","severity":"high","unit":"TestExact"},{"rule":"EXPECTED_VALUE_CHANGED","severity":"high","unit":"TestBound"}]

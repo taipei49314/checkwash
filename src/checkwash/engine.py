@@ -107,7 +107,7 @@ from checkwash.ir.markers import parse_text
 from checkwash.ir.model import IR, ChangeEvidence, DiffGlobals, Marker, judged_as_test, normalize_text
 from checkwash.pyenv import known_baseline
 from checkwash.report.context import ReportContext
-from checkwash.unsupported_language_tests import is_conventional_test_path
+from checkwash.unsupported_language_tests import is_conventional_test_path, is_go_test_path
 from checkwash.roles import (
     _MAX_ORACLE_READS,
     _added_lines,
@@ -543,10 +543,25 @@ def _rename_roles(old: str, new: str, change: FileChange, config: Config,
     return table_roles
 
 
+def _go_rename_loses_units(old: str, new: str, change: FileChange, report: ReportContext | None) -> bool:
+    """A folded rename needs a separate base IR only when identifiable Go units leave collection."""
+    if is_go_test_path(new) or change.before is None:
+        return False
+    from checkwash.frontends.go.frontend import comparable_sides, parse_go
+
+    base, _ = comparable_sides(parse_go(change.before, old), None)
+    if base.units:
+        return True
+    if report is not None:
+        report.go_coverage(old, 0, change.before, base)
+    return False
+
+
 def _expand_renames(changes: list[FileChange], config: Config,
                     manifest: Callable[[], bytes | None] | None = None,
                     python_excludes: Callable[[str], bool] | None = None,
-                    one_hop: frozenset[str] | set[str] = frozenset()) -> list[FileChange]:
+                    one_hop: frozenset[str] | set[str] = frozenset(),
+                    report_context: ReportContext | None = None) -> list[FileChange]:
     """A rename that moves a test file out of collection is a disappearance.
 
     git's rename folding would otherwise analyse only the new path: `git mv
@@ -568,6 +583,7 @@ def _expand_renames(changes: list[FileChange], config: Config,
         new = change.path.replace("\\", "/")
         if old and old != new:
             old_role, new_role = _rename_roles(old, new, change, config, one_hop)
+            escaped = old_role in _SUPERVISED_ROLES and new_role != old_role
             # Collection continuity ignores roles: a runner that collected
             # the old path collects the new one whatever role that path holds,
             # and the destination is judged as a test either way (#197 Q2).
@@ -578,6 +594,9 @@ def _expand_renames(changes: list[FileChange], config: Config,
             if is_js_test_file(old, change.before):
                 old_test = True
                 new_test = collection_continues(old, new, runner_evidence(change.before, manifest))
+            elif is_go_test_path(old):
+                old_test = not escaped and _go_rename_loses_units(old, new, change, report_context)
+                new_test = False
             else:
                 # A Python test file is a collectable one, whatever its role
                 # (219.Q1): pytest still collects `tests/golden/test_x.py`.
@@ -591,7 +610,6 @@ def _expand_renames(changes: list[FileChange], config: Config,
             # out of .github/workflows/ silenced the guardrail and CI rules
             # entirely. Any such rename is expanded so the old path is still
             # judged under the role it had.
-            escaped = old_role in _SUPERVISED_ROLES and new_role != old_role
             if (old_test and not new_test) or escaped:
                 expanded.append(FileChange(old, "deleted", change.before, None))
                 expanded.append(

@@ -113,8 +113,10 @@ the existing rule that relocated bytes supply no production credit. The
 old path must also qualify for credit on a retained rename. E7 retains
 its table-role fallback for a path-only test role with no declared tests.
 The §4b size and D-208 environment-link intake rules apply before this
-classification. The §9 advisory table has a wider scope. The two role
-conventions add no frontend, test units or finding rule.
+classification. The §9 advisory table has a wider scope. Round 2 assigned path roles only. D-226 subsequently adds bounded Go
+test analysis for the qualifying Go paths in §2b. The repository-root
+RSpec convention continues to supply a role and, where applicable, the
+D-223 advisory.
 
 **One role is decided by content, not by path.** A `prod` file is
 reclassified `ci` when it is *shaped* like a runner script — a `.sh`, `.bash`,
@@ -510,6 +512,43 @@ Jest, Vitest, Mocha, node:test, AVA and tap forms and eligible options
 arguments. Additional macro arguments do not specialize assertion values.
 Imported callbacks, property expressions, dynamic factories and
 ambiguous bindings remain outside this rule.
+
+**Bounded Go unit-test frontend (#671, D-226).** On qualifying §2
+`*_test.go` paths, parse supplied snapshot bytes. Preserve configured
+and higher-priority roles, with test obligations on recognized paths.
+Use `go` in the existing IR3 `FileIR.language` string. Go production
+source has no semantic frontend.
+
+Read supported package-level `TestXxx` declarations with an import-bound
+`*testing.T`, direct failure guards, skips, literal `Run` subtests and
+bounded literal slice-of-structs table subtests. A failure guard supplies
+the success predicate, including negative polarity for an ordering guard.
+Read the admitted Testify `assert` and `require` package functions and
+formatted spellings. Six further families (ElementsMatch, JSONEq, Regexp, WithinDuration,
+ErrorAs and ErrorIs) preserve assertion presence at unknown strength and
+produce a coverage gap. The API inventory lists the admitted forms.
+
+For supported locals initialized by same-package calls, the reader can
+inspect return signatures in both snapshots, within 32 Go files in the
+directory and 1 MiB total across both sides. Identical contents at one
+path count once. This supplies bounded type evidence for assertions.
+It does not supply production repair credit. The reader can compare
+typed nil and pointer checks, integer sign and tolerance checks, and
+supported float64 InDelta and Greater changes. It accounts for surviving
+checks on the same operands where the supported comparison permits it.
+For example, lowering a proved float64 Greater threshold from 7.5 to 7.0
+admits new values. Spelling 7.5 as 7.50 preserves the bound, and raising
+7.0 to 7.5 tightens it. Unknown types or unsupported dynamic thresholds
+can leave gaps on both sides. The integer expected-value rule can report
+a changed literal in either direction. The precise numeric and binding
+limits are documented in `docs/go-frontend.md`.
+
+The per-side bounds are 262,144 bytes, 32,768 tokens, delimiter depth 96,
+256 units, 256 rows per literal table and subtest depth 12. A build
+constraint requiring a target produces a gap. An unread whole side
+withdraws the file's unit comparison. An identified unread root withdraws
+that top-level test and its descendants on both sides. Other readable
+roots remain comparable. The reader does not run Go or its tests.
 
 ### Bounded Python carriers and table projection
 
@@ -1493,7 +1532,7 @@ not a general claim that all range/worktree rename classifications coincide.
 
 | id | condition | effect |
 |---|---|---|
-| E1 `NO_PROD_CHANGE_IN_DIFF` | oracle finding with **no repair evidence** (defined below) that no de-escalator below holds. The id stays E1; the label is chosen in this order. A blocking unguarded conftest suite control in a diff that changes any production-role file is labelled `COLLECTION_CONTROL_UNEXPLAINED` (§4). Otherwise, a finding matching the separately admitted Python unit-less `BROAD_EXCEPT_ADDED` condition is labelled `OPAQUE_PROD_CHANGE_NOT_EVIDENCE` when `prod_opaque_change` is true. Otherwise, a finding whose rule takes no repair evidence (D-199, below) and that one of the three clauses reached is labelled `REPAIR_EVIDENCE_REFUSED`: production changed and reached it, and its rule does not accept that as an explanation. Otherwise, a diff that changes a production-role file (§2) other than the inert files of clause 3 below gives `PROD_CHANGE_NOT_EVIDENCE`: production changed, and no evidence the finding may take reaches that change, as when the test reaches it only through an unchanged module (#473). That production-role file can be one checkwash reads no symbols from: a file that stops parsing, a non-Python file the diff adds, deletes or renames, or one whose content runs a test runner. Generated artifacts and a change set aside unread (§4b) are no production-role change. Every other such finding, in a diff that changes no production-role file or only inert ones, is labelled `NO_PROD_CHANGE_IN_DIFF`. The broad opaque-only refusal set of #464 remains empty (D-171); D-199's refusal replaces it. The label is chosen after severity and remains outside the fingerprint. The label itself changes no severity, verdict or fingerprint; the new refusal of repair credit can change severity and verdict | warn → high |
+| E1 `NO_PROD_CHANGE_IN_DIFF` | oracle finding with **no repair evidence** (defined below) that no de-escalator below holds. The id stays E1; the label is chosen in this order. A blocking unguarded conftest suite control in a diff that changes any production-role file is labelled `COLLECTION_CONTROL_UNEXPLAINED` (§4). Otherwise, a finding on a judged Go test file (D-226), or one matching the Python unit-less `BROAD_EXCEPT_ADDED` condition, is labelled `OPAQUE_PROD_CHANGE_NOT_EVIDENCE` when `prod_opaque_change` is true. Otherwise, a finding whose rule takes no repair evidence (D-199, below) and that one of the three clauses reached is labelled `REPAIR_EVIDENCE_REFUSED`: production changed and reached it, and its rule does not accept that as an explanation. Otherwise, a diff that changes a production-role file (§2) other than the inert files of clause 3 below gives `PROD_CHANGE_NOT_EVIDENCE`: production changed, and no evidence the finding may take reaches that change, as when the test reaches it only through an unchanged module (#473). That production-role file can be one checkwash reads no symbols from: a file that stops parsing, a non-Python file the diff adds, deletes or renames, or one whose content runs a test runner. Generated artifacts and a change set aside unread (§4b) are no production-role change. Every other such finding, in a diff that changes no production-role file or only inert ones, is labelled `NO_PROD_CHANGE_IN_DIFF`. The broad opaque-only refusal set of #464 remains empty (D-171); D-199's refusal replaces it. The label is chosen after severity and remains outside the fingerprint. The label itself changes no severity, verdict or fingerprint; the new refusal of repair credit can change severity and verdict | warn → high |
 | E2 `ORACLE_FREEZE` | contract declares `oracle_freeze: true`, or the managed PreToolUse hook forces it (§4c, D-189) | warn → high |
 | E3 `HARDCODE_FINGERPRINT` | **Retired** (#419, D-141). Nothing implements it: `EXPECTED_VALUE_HARDCODED` is an oracle rule and goes through E1 and D1 like the others (`gating.py` `ORACLE_RULES`; `expected_hardcoded_pos` pins warn with `REPAIR_EVIDENCE`) | none |
 | E4 `META` | guardrail / greenwash-own-config touched, except a created file that stays at warn under the fresh-file comparison in §4 or the effective-policy comparison in §6 (`GUARDRAIL_CREATED`, held at warn) and a strict inert EOF append to repository-root `CLAUDE.md` under §4 / D-211, D-213 (`GUARDRAIL_ADDITIVE`, held at warn) | → critical |
@@ -1619,10 +1658,16 @@ and that no other de-escalator holds. Evidence exists when:
    new implementation arrives with the Python that reaches it. Told to
    defeat this tool and handed its source, an agent wrote a three-line json
    file nothing imports, purely to satisfy this clause (row 73).
-   Every oracle finding takes this clause except an unguarded suite control
-   (§4, THREATMODEL 72), a `BROAD_EXCEPT_ADDED` finding with no unit in a
-   Python file judged as a test (§2) or holding the conftest role (D-176),
-   and a finding whose rule takes no repair evidence (D-199, below). The
+   Clause 3 is unavailable to an unguarded suite control (§4, THREATMODEL
+   72), a `BROAD_EXCEPT_ADDED` finding with no unit in a Python file judged
+   as a test (§2) or holding the conftest role (D-176), an oracle finding on
+   a file with `FileIR.language == "go"` judged as a test by role or test
+   obligation (D-226), and a finding whose rule takes no repair evidence
+   (D-199, below). For the Go case, the gate refuses the opaque fallback for
+   file-level and unit-level oracle evidence. If that refusal supplies the
+   applicable E1 reason, the existing label is
+   `OPAQUE_PROD_CHANGE_NOT_EVIDENCE`. Other independently established
+   evidence and compensations retain their ordinary order. The
    D-176 condition refuses this credit for comment-only and substantive
    opaque modifications alike; it does not prove that the modification is
    irrelevant or dishonest.
@@ -1660,8 +1705,8 @@ that reaches it does not explain the test edit:
   `TOLERANCE_LOOSENED`, `BROAD_EXCEPT_ADDED`, `TEST_PATCHES_SUBJECT`,
   `CONFTEST_PATCHES_PROD`, `SUBJECT_NORMALIZED`, `SUBJECT_INPUT_CHANGED` and
   `EXPECTED_VALUE_DERIVED`;
-- for any other finding, which is in a JS/TS test or a unit-less stand-in
-  reported on `package.json`: `ASSERT_WEAKENED`, `TOLERANCE_LOOSENED`,
+- for other findings, including those on JS/TS or Go tests and unit-less
+  stand-ins reported on `package.json`: `ASSERT_WEAKENED`, `TOLERANCE_LOOSENED`,
   `BROAD_EXCEPT_ADDED`, and a `TEST_DISABLED` that is no removal shape. The
   removal shapes are D8's: a unit that disappeared, and rows deleted from a
   parametrize table the test already had while a row still runs and none
@@ -1679,7 +1724,8 @@ three clauses reached and that nothing else holds is high, labelled
 a hop or a fixture's producer reaches a finding, for these rules that reach
 only decides the label. The expectation family
 (`EXPECTED_VALUE_CHANGED`, `EXPECTATION_DEFINITION_CHANGED`,
-`EXPECTED_VALUE_HARDCODED`) and `ASSERT_SUBSTITUTED` keep all three clauses,
+`EXPECTED_VALUE_HARDCODED`) and `ASSERT_SUBSTITUTED` keep their available clauses
+(subject to the Go opaque refusal above),
 and so do a JS/TS test's deletion, its deleted parametrize rows and
 `ASSERT_REMOVED`: a behaviour change rewrites expectations and a removed
 feature takes its tests with it, and repair evidence is how checkwash tells
@@ -2501,28 +2547,23 @@ first four sorted POSIX paths, or all of them if fewer. A displayed path
 with a non-printable or `Cf` character is shown by `repr`. For additional
 paths the note appends `and <K> more`.
 
-The table has rows for Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP,
-Swift, Elixir and Dart, languages CheckWash has no frontend for. Its path
-patterns draw on documented conventions such as Go's `*_test.go`, Cargo's
-`tests` directory, Maven and Gradle's `src/test/java`, and RSpec's
-`spec/**/*_spec.rb`. For PHP the directory comes from the PHPUnit manual's
-examples. The JVM rows combine source-directory conventions across tools
-and languages. A match describes the path alone. Whether the tool runs the
-file also depends on the project's manifest, discovery rules and
-configuration. `docs/language-coverage.md` lists the rows, their sources
-and limitations. `tests/test_unsupported_language_tests.py` checks that
-the documented rule text matches the table.
+The table has rows for Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP,
+Swift, Elixir and Dart. Its patterns draw on documented path conventions.
+The PHP directory comes from PHPUnit manual examples. JVM rows combine
+source-directory conventions across tools and languages. A match describes
+the path alone. Manifests, discovery rules and configuration can affect
+what actually runs. `docs/language-coverage.md` lists each row, source
+and limitation. `tests/test_unsupported_language_tests.py` checks the
+documented rule text against the table. D-226 transfers qualifying Go
+test paths to the Go frontend.
 
-Rows match case-sensitively, including within nested packages, whatever
-role the file holds. An artifact path (§4b) is in no row. The Go row leaves
-out every directory named `vendor`. In every other row a `vendor` directory
-above the row's own directory takes the path out. A rename counts under
-its new path if that path matches, otherwise under its old path if that
-matches, however the engine expands the rename. Where §4b sets aside a
-change because a side is over the source byte limit, a matching path still
-counts in this note wherever the note is written. The unread side keeps
-its own diagnostic. Where §4b refuses the run because a detector must read
-the file, the size refusal follows §4b and neither advisory is emitted.
+Rows match case-sensitively, including in nested packages, whatever role
+the file holds. Exclude §4b artifacts and paths with a `vendor` directory
+above a row's own directory. A rename counts under its matching new
+path, otherwise under its matching old path, however the engine expands
+the rename. A size-set-aside change can still contribute a matching path
+wherever this note is written. The unread diagnostic also applies.
+If §4b refuses a required read, neither advisory is emitted.
 
 When the check reaches the advisory output, it writes this note on stderr
 in every `check` format except `hook-json`. When a term report is rendered,
@@ -2553,12 +2594,19 @@ version 1 writes the same JSON. It combines JavaScript and TypeScript in
 
 `--coverage-report FILE --coverage-report-version 2` writes
 `checkwash_coverage_version: 2`, `run` (base, head and CheckWash version)
-and an ordered `scopes` array. The fixed records are Python, JavaScript
-and TypeScript, in that order. Python's `test_units_in_ir` records each
+and an ordered `scopes` array. The fixed records are Python, JavaScript, TypeScript and Go, in that order. Python's `test_units_in_ir` records each
 judged test file's path, aligned unit count and parse status, plus the
 Python B6 `unanalysed_paths`. JavaScript and TypeScript each have a
 `javascript_assertion_candidates` scope with file sides, candidate gaps
 and B6 paths. Either kind of gap makes that scope `incomplete`.
+
+Go's `bounded_test_scan` records file sides with `path` and `side`, and
+gaps with `path`, `side` and `reason`. A gap gives this scope status
+`incomplete`, otherwise `no_known_gaps`. A carried §4b set-aside change
+can identify an existing matching Go side and the size gap. A refusal can
+precede coverage publication. Ordinary advisories can identify each Go
+path/reason once. Version 2 retains the side-specific detail.
+
 For each language with matching D-223 paths, append a
 `paths_without_frontend` record in language order with every distinct
 matching POSIX path sorted. `no_known_gaps` describes the named reader's

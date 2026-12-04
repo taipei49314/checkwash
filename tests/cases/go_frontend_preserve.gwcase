@@ -1,0 +1,27 @@
+=== meta ===
+rule: ASSERT_WEAKENED
+title: Keep an equivalent import-bound equality assertion
+origin: #671 Go frontend
+=== before: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) {
+    got := len("day")
+    if got != 3 { t.Fatal("length") }
+}
+=== after: clock_test.go ===
+package clock
+
+import (
+    "testing"
+    "github.com/stretchr/testify/require"
+)
+
+func TestClock(t *testing.T) {
+    got := len("day")
+    require.Equal(t, 3, got)
+}
+=== expect ===
+[]

@@ -71,6 +71,12 @@ _SPELLING = {
     "le": ("<= bound", "not <= bound"),
     "gt": ("> bound", "not > bound"),
     "ge": (">= bound", "not >= bound"),
+    "go_nil_interface": ("nil error interface", "non-nil error interface"),
+    "go_nil_value": ("nil interface or typed nil value", "non-nil underlying value"),
+    "go_pointer_identity": ("same pointer", "distinct pointers"),
+    "go_pointee_equal": ("pointers equal by contents", "pointers unequal by contents"),
+    "go_int_positive": ("positive integer", "non-positive integer"),
+    "go_int_nonzero": ("nonzero integer", "zero integer"),
 }
 
 # The value space each family partitions. Presence: null, undefined, true,
@@ -89,6 +95,16 @@ _PRESENCE_MEMBERS = {
 }
 _EQUALITY_UNIVERSE = frozenset({"strict", "loose", "unequal"})
 _EQUALITY_MEMBERS = {"eq_strict": frozenset({"strict"}), "eq_loose": frozenset({"strict", "loose"})}
+# These predicates require type evidence supplied by the Go frontend for a
+# particular pair. They do not participate in the JS/Python key families.
+_GO_NIL_UNIVERSE = frozenset({"nil", "typed_nil", "value"})
+_GO_NIL_MEMBERS = {"go_nil_interface": frozenset({"nil"}), "go_nil_value": frozenset({"nil", "typed_nil"})}
+_GO_INT_UNIVERSE = frozenset({"negative", "zero", "positive"})
+_GO_INT_MEMBERS = {"go_int_positive": frozenset({"positive"}), "go_int_nonzero": frozenset({"negative", "positive"})}
+_GO_POINTER_UNIVERSE = frozenset({"same", "equal_contents", "different"})
+GO_POINTER_MEMBERS = {
+    "go_pointer_identity": frozenset({"same"}), "go_pointee_equal": frozenset({"same", "equal_contents"}),
+}
 # Keys whose literal spelling is one equality: `.to.be.null` is
 # `.to.equal(null)`, `toBe(true)` is `=== true`, `assert.equal(x, null)` is
 # `== null`.
@@ -203,6 +219,18 @@ def _upper(key: str, positive: bool) -> bool:
     return (key in {"lt", "le"}) == positive
 
 
+def _set_relation(old: frozenset[str], new: frozenset[str]) -> str:
+    if old == new:
+        return SAME
+    if new < old:
+        return STRONGER
+    if old < new:
+        return WIDENED
+    if not old & new:
+        return CONTRADICTS
+    return UNVERIFIABLE
+
+
 def relation(before: Assertion, after: Assertion) -> str | None:
     """How the new assertion relates to the old one, or None when the keys cannot tell.
 
@@ -212,7 +240,19 @@ def relation(before: Assertion, after: Assertion) -> str | None:
     """
     old_key, new_key = before.predicate, after.predicate
     if old_key not in KEYS or new_key not in KEYS:
-        return None
+        if old_key in _GO_NIL_MEMBERS and new_key in _GO_NIL_MEMBERS:
+            universe, members = _GO_NIL_UNIVERSE, _GO_NIL_MEMBERS
+        elif old_key in _GO_INT_MEMBERS and new_key in _GO_INT_MEMBERS:
+            universe, members = _GO_INT_UNIVERSE, _GO_INT_MEMBERS
+        elif (old_key in GO_POINTER_MEMBERS and new_key in GO_POINTER_MEMBERS
+              and before.operand_source == after.operand_source):
+            universe, members = _GO_POINTER_UNIVERSE, GO_POINTER_MEMBERS
+        else:
+            return None
+        if old_key == new_key and before.positive != after.positive:
+            return OPPOSITE
+        return _set_relation(_accepted(old_key, before.positive, universe, members),
+                             _accepted(new_key, after.positive, universe, members))
     old_positive, new_positive = before.positive, after.positive
     old_base, new_base = _literal_base(before), _literal_base(after)
     if old_base is not None and new_base is not None and old_positive == new_positive:
@@ -257,12 +297,4 @@ def relation(before: Assertion, after: Assertion) -> str | None:
         return None
     old = _accepted(old_key, old_positive, universe, members)
     new = _accepted(new_key, new_positive, universe, members)
-    if old == new:
-        return SAME
-    if new < old:
-        return STRONGER
-    if old < new:
-        return WIDENED
-    if not old & new:
-        return CONTRADICTS
-    return UNVERIFIABLE
+    return _set_relation(old, new)

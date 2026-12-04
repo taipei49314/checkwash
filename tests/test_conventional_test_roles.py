@@ -8,7 +8,7 @@ from checkwash.report.context import ReportContext
 
 
 @pytest.mark.parametrize("path,role,advised", [
-    ("pkg/clock/clock_test.go", "test", True),
+    ("pkg/clock/clock_test.go", "test", False),
     ("spec/clock_spec.rb", "test", True),
     ("spec/models/clock_spec.rb", "test", True),
     ("pkg/clock/clock.go", "prod", False),

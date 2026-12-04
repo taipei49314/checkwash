@@ -164,3 +164,17 @@ selector evidence for path-match warnings. Carry changed JS/TS production
 functions and directly imported calls in optional IR3 footprints. Actual
 CI collection and JS/TS repair credit require their existing independent
 evidence.
+
+## D-226 (2026-12-02): admit bounded Go test analysis and refuse opaque repair credit
+
+Admit the Go test frontend on D-224's qualifying Go paths. Its
+standard-library and Testify evidence, test obligations and limits are
+specified in §2b. Bounded same-package signatures can inform the
+comparison of test predicates. Transfer Go out of D-223's unsupported-layout table.
+Expose identifiable gaps on ordinary reporting channels and in the
+version 2 `bounded_test_scan` scope. A gap alone supplies no finding.
+
+Refuse the opaque production fallback for an oracle finding on a judged
+Go test file. Use the recorded `go` language and the existing role or
+test obligation. The other repair-evidence clauses and normal gate
+ordering still apply. Retain IR version 3 and the findings version.

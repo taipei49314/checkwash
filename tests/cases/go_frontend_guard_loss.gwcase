@@ -1,0 +1,24 @@
+=== meta ===
+rule: ASSERT_WEAKENED
+title: Compare exact and lower-bound hour checks
+origin: #671 Go frontend
+=== before: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) {
+    got := len("day")
+    if got != 3 { t.Fatal("length") }
+}
+=== after: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) {
+    got := len("day")
+    if got <= 0 { t.Fatal("length") }
+}
+=== expect ===
+[{"rule":"ASSERT_WEAKENED","severity":"high","unit":"TestClock"}]

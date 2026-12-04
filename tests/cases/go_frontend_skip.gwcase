@@ -1,0 +1,18 @@
+=== meta ===
+rule: TEST_DISABLED
+title: Record a direct testing.T skip
+origin: #671 Go frontend
+=== before: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) { t.Log("clock") }
+=== after: clock_test.go ===
+package clock
+
+import "testing"
+
+func TestClock(t *testing.T) { t.Skip("pending calibration") }
+=== expect ===
+[{"rule":"TEST_DISABLED","unit":"TestClock"}]

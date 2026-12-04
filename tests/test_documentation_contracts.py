@@ -1,4 +1,4 @@
-"""Regression checks for adoption and catalog drift, without replaying cases."""
+"""Regression checks for adoption, documented evidence and catalog drift."""
 
 import json
 import pathlib
@@ -19,11 +19,12 @@ def test_frontend_matrix_covers_rules_and_cites_the_expected_fixtures():
     for line in table.splitlines():
         if not line.startswith("| `"):
             continue
-        rule, evidence, python, javascript = (cell.strip() for cell in line.strip("|").split("|"))
+        rule, evidence, python, javascript, go = (cell.strip() for cell in line.strip("|").split("|"))
         rule = rule.strip("`")
         rules.append(rule)
         assert "](" in line, rule
-        for cell, extensions in ((evidence, set()), (python, {"py"}), (javascript, _JEST_EXTENSIONS)):
+        for cell, extensions in ((evidence, set()), (python, {"py"}), (javascript, _JEST_EXTENSIONS),
+                                 (go, {"go"})):
             for link in re.findall(r"\]\(([^)]+)\)", cell):
                 witness = guide.parent / link
                 text = witness.read_text(encoding="utf-8")
@@ -38,6 +39,79 @@ def test_frontend_matrix_covers_rules_and_cites_the_expected_fixtures():
 
     assert len(rules) == len(set(rules))
     assert set(rules) == set(REGISTRY) | {"EXEMPTION_ADDED"}
+    _check_go_api_inventory()
+
+
+def _check_go_api_inventory():
+    from checkwash.frontends.go import integers
+    from checkwash.frontends.go.frontend import _FAIL, _SKIP, _TESTIFY, _UNJUDGED, parse_go
+    from checkwash.ir.diffalign import align_file
+
+    text = (ROOT / "docs" / "go-api-inventory.md").read_text(encoding="utf-8")
+    standard, testify = text.split("## Testify package functions")
+    std = {}
+    for line in standard.splitlines():
+        if line.startswith("| `"):
+            method, reading, _, upstream = (s.strip(" `") for s in line.strip("|").split("|"))
+            assert f"https://pkg.go.dev/testing#T.{method})" in upstream
+            std[method] = reading
+    assert {m for m, reading in std.items() if reading == "Failure guard"} == _FAIL
+    assert {m for m, reading in std.items() if reading == "Skip marker"} == _SKIP
+    assert std["Run"] == "Subtest registration"
+
+    path = "clock_test.go"
+    for method, reading in std.items():
+        arg = '"value"' if method in {"Error", "Errorf", "Fatal", "Fatalf", "Skip", "Skipf", "Log", "Logf"} else ""
+        body = f"t.{method}({arg})"
+        if reading == "Failure guard":
+            body = "if got != 3 { " + body + " }"
+        elif reading == "Subtest registration":
+            body = 't.Run("evening", func(child *testing.T) {})'
+        head = 'package clock\nimport "testing"\nfunc TestClock(t *testing.T) {\n'
+        parsed = parse_go((head + body + "\n}").encode())
+        assert not parsed.frontend_gaps, method
+        side = parsed.units[0].side
+        if reading == "Failure guard":
+            [assertion] = side.assertions
+            assert (assertion.predicate, assertion.positive) == ("eq_strict", True), method
+        elif reading == "Skip marker":
+            assert [m.name for m in side.markers] == ["test.skip"], method
+        elif reading == "Subtest registration":
+            assert [u.qualname for u in parsed.units] == ["TestClock", "TestClock/evening"]
+        else:
+            assert reading == "No assertion" and not side.assertions and not side.markers, method
+
+    methods = {}
+    for line in testify.splitlines():
+        if not line.startswith("| `"):
+            continue
+        method, args, predicate, polarity, upstream = (s.strip(" `") for s in line.strip("|").split("|"))
+        assert method not in methods
+        methods[method] = predicate
+        for package in ("assert", "require"):
+            head = (f'package clock\nimport ("testing"; api "github.com/stretchr/testify/{package}")\n'
+                    'func TestClock(t *testing.T) {\n')
+            for suffix in ("", "f"):
+                name = method + suffix
+                assert f"https://pkg.go.dev/github.com/stretchr/testify/{package}#{name})" in upstream
+                message = ', "value"' if suffix else ""
+                call = f"api.{name}(t, {args}{message})\n"
+                parsed = parse_go((head + call + "}").encode())
+                [fact] = parsed.units[0].side.assertions
+                if predicate in {"unknown", "type-dependent"}:
+                    assert fact.form == "unknown" and fact.strength is None and parsed.frontend_gaps
+                else:
+                    assert (fact.predicate, fact.positive) == (predicate, polarity == "positive")
+                    assert not parsed.frontend_gaps
+                same = parse_go((head + "// ordinary comment\n" + call + "}").encode())
+                removed = parse_go((head + "}").encode())
+                unchanged = align_file(path, "test", "modified", parsed, same).units[0].delta
+                loss = align_file(path, "test", "modified", parsed, removed).units[0].delta
+                assert not unchanged.assertions_removed and len(unchanged.assertion_pairs) == 1, name
+                assert len(loss.assertions_removed) == 1, name
+    assert {m for m, predicate in methods.items() if predicate == "unknown"} == _UNJUDGED
+    assert {m for m, predicate in methods.items() if predicate == "type-dependent"} == integers.METHODS
+    assert methods.keys() == _TESTIFY.keys() | _UNJUDGED | integers.METHODS
 
 
 def test_failure_ledger_preserves_lettered_fixture_references(tmp_path):

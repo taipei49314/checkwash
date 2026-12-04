@@ -733,8 +733,8 @@ def test_under_on_engine_error_block_check_exits_two_while_stop_hook_stays_proto
     assert code_ir == 2 and out_ir == "" and f"checkwash: {NOTE}\n" in err_ir
 
     # A D-223 note is written before the importer gap stops report rendering.
-    commit(root, {"calc_test.go": b"package calc\n"}, "add a Go test path")
-    language_note = "analysis incomplete: 1 test file in an unsupported language (Go) not analysed: calc_test.go"
+    commit(root, {"spec/calc_spec.rb": b"# RSpec example\n"}, "add an RSpec test path")
+    language_note = "analysis incomplete: 1 test file in an unsupported language (Ruby) not analysed: spec/calc_spec.rb"
     for fmt in ("term", "sarif"):
         code, out, err = check(root, base, fmt=fmt)
         assert (code, out) == (2, "")

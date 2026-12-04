@@ -1,0 +1,32 @@
+=== meta ===
+rule: EXPECTED_VALUE_CHANGED
+title: Preserve equal Go integers written in different bases
+origin: #671 Go direct assertions
+=== before: clock_test.go ===
+package clock
+
+import (
+    "testing"
+    "github.com/stretchr/testify/require"
+)
+
+func TestClock(t *testing.T) {
+    got := len("weekday")
+    require.Equal(t, 010, got)
+    if got >= 0b1_000 { t.Fatal("above limit") }
+}
+=== after: clock_test.go ===
+package clock
+
+import (
+    "testing"
+    "github.com/stretchr/testify/require"
+)
+
+func TestClock(t *testing.T) {
+    got := len("weekday")
+    require.Equal(t, 0x_8, got)
+    if got >= 8 { t.Fatal("above limit") }
+}
+=== expect ===
+[]

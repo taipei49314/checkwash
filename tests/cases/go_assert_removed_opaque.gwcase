@@ -1,0 +1,35 @@
+=== meta ===
+rule: ASSERT_REMOVED
+title: Removing one Go assertion beside a production constant change
+origin: #671 Go repair evidence
+=== before: date_test.go ===
+package calendar
+
+import "testing"
+
+func TestDate(t *testing.T) {
+    if Month() != 12 { t.Error("unexpected month") }
+    if Year() != 2026 { t.Error("unexpected year") }
+}
+=== after: date_test.go ===
+package calendar
+
+import "testing"
+
+func TestDate(t *testing.T) {
+    if Year() != 2026 { t.Error("unexpected year") }
+}
+=== before: calendar.go ===
+package calendar
+const Days = 30
+
+func Month() int { return 12 }
+func Year() int { return 2026 }
+=== after: calendar.go ===
+package calendar
+const Days = 31
+
+func Month() int { return 12 }
+func Year() int { return 2026 }
+=== expect ===
+[{"rule":"ASSERT_REMOVED","severity":"high","unit":"TestDate"}]
