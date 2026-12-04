@@ -334,6 +334,26 @@ matched Run 11's candidate. The corrected Python comparison again
 returned 1,726 passes and 74 blocks.
 [Corrected candidate comparison](../../docs/RELEASING.md#corrected-candidate-comparison)
 
+## Run 13. Published 0.14.0 and the 0.15.0 candidate
+
+The v0.14.0 public zipapp (tag commit
+`411d0bfb6628198bc80851d2cba046d0d8862af9`) and the integrated engine
+at `efc9beb43bb99e4a8824df77c248bbbf3213b35c`, source tree
+`f5e8ea1a39d288e66912796bc0d1a4add519a78d`, each passed 1,748 of the
+1,800 in-sample JS/TS commits and blocked 50. Both engines returned exit 2
+on the same two commits. The strict snapshot reader refused symlink
+`.agents/skills/apollo-client` in Apollo Client and `docs/README.md` in
+Undici. Both errors retained their original stderr. [Apollo Client commit](https://github.com/apollographql/apollo-client/commit/8a51ea636600dbe4b48477d32f30469b7d36b152) · [Undici commit](https://github.com/nodejs/undici/commit/0f1f8903189d2353fd42be35e7bbc0aa9fb4b26f)
+
+Each commit kept its outcome. The candidate added 22
+`CI_WORKFLOW_TOUCHED` warnings across 21 commits where the runner's test
+collection could not be compared statically. Twelve other commits had
+different stderr diagnostics. The remaining 1,767 JS/TS pairs had
+identical exits, stdout and stderr. The companion Python set had 1,726
+matching passes and 74 matching blocks. The 7,200 first-parent CLI calls
+ran on LAPTOP-01AGNPJU under Windows CPython 3.11.9.
+[Release comparison](../../docs/RELEASING.md#fixed-corpus-comparison-for-0150)
+
 ## What these runs do not show
 
 - **A false-positive rate.** The 39 commits that v0.7.0 and v0.8.0 both

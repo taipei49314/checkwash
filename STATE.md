@@ -6283,7 +6283,7 @@ how the measurements moved; their original dates and values remain history.
 
 | authoritative number | value |
 |---|---|
-| version | v0.14.0 |
+| version | v0.15.0 |
 | last published CLI | v0.14.0 |
 | last published CLI commit | 411d0bfb6628198bc80851d2cba046d0d8862af9 |
 | detectors | 22 |

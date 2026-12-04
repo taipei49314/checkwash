@@ -1,5 +1,82 @@
 # Releasing
 
+## 0.15.0 pre-tag authorization
+
+On 2026-12-05 (Asia/Taipei), Nelson authorized the seven rounds of
+[#671](https://github.com/taipei49314/checkwash/issues/671) and one release
+PR for v0.15.0. His instructions establish the review and stopping points:
+
+> 採方案 B，版號 v0.15.0，完成七輪整合與發版前驗收，停在建立 tag 之前。
+>
+> 授權準備、驗證並合併 v0.15.0 release PR。依當期 RELEASING.md 完成與 v0.14.0 的固定語料比較，將實際改判、新 HIGH 例外或平台缺口交我裁決，等待時繼續其他可做的工作。最後驗證 main 上預定打 tag 的確切提交，完成 source-at-M 檢查，交付 SHA、驗收收據、已知限制與能否發版的結論。到此停止，由我另行下令打 tag 與公開發布。
+
+The previous public release is v0.14.0. Its tag object
+`1f37f84bfecc9cd7dfdd27173b5099afc27f10e4` points to Action commit
+`411d0bfb6628198bc80851d2cba046d0d8862af9`. Its public zipapp is
+1,135,562 bytes with SHA-256
+`a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c`.
+Tag creation and public distribution require a separate instruction.
+[Candidate guide and limits](releases/v0.15.0-candidate.md)
+
+The release base is the [merge of #678](https://github.com/taipei49314/checkwash/commit/50f137fa172e0fe2db2d69f97a73f74575017905).
+The release bridge runs the reviewed collector at `50f137fa172e0fe2db2d69f97a73f74575017905`
+from `review/collector-d-0150-20261205`. [Seven-round integration](https://github.com/taipei49314/checkwash/issues/671)
+
+All 260 files in the release base's `src/` match the fixed-corpus
+candidate, including their Git modes and blob IDs. Both identify source tree
+`f5e8ea1a39d288e66912796bc0d1a4add519a78d`.
+
+### Fixed-corpus comparison for 0.15.0
+
+The public v0.14.0 zipapp and the integrated candidate at
+`efc9beb43bb99e4a8824df77c248bbbf3213b35c` each checked all 3,600 fixed
+commits against their first parents. The candidate's 260 source files
+matched Git tree `f5e8ea1a39d288e66912796bc0d1a4add519a78d` before and
+after the run. D-196 permits the release source to differ from this tree
+only in the version string and the release's own Action pin.
+
+On 2026-12-05 (Asia/Taipei), Windows CPython 3.11.9 on LAPTOP-01AGNPJU
+completed 7,200 CLI calls with `check --format json`. Both engines passed
+1,726 Python commits and blocked 74. Both passed 1,748 JS/TS commits,
+blocked 50 and returned the same two strict-snapshot symlink errors.
+All 3,600 exits matched and every analysed commit kept its verdict. The
+list of movements for owner review is empty. The candidate added 22
+`CI_WORKFLOW_TOUCHED` warnings across 21 JS/TS reports. Twelve other
+JS/TS commits differed only in their stderr analysis notes. Every Python
+pair had identical stdout and stderr. These counts cover the fixed
+in-sample histories. [Results by language](releases/v0.15.0-candidate.md#fixed-corpus-comparison) · [JS/TS replay record](../benchmarks/javascript-replay/results.md#run-13-published-0140-and-the-0150-candidate)
+
+The 3,600-member manifest has SHA-256
+`f6281caad596c5d6f054dd8f0050abb21d63a803fa7bf2fa3f6c694d05559de2`.
+The raw audit verified 21,600 stdout, stderr and exit records, with SHA-256
+`8ab0fc39960034b28588c303285c756e85b9000db331a38185f08ea50398df43`
+for its summary. The retained evidence archive
+`checkwash-v0.15.0-fixed-corpus-evidence.zip` has SHA-256
+`82b06f9d20905a0f34a70dcf7c9d812367682b0c7c219b40e78255215f68fb73`.
+
+### D-176 remaining-history review for 0.15.0
+
+In a separate first-parent replay, both engines passed uvloop commits
+`7b202ccf`, `2081db89` and `9cba7493` with zero findings. For each
+commit, stdout, stderr and exit matched byte for byte. The three-pair
+receipt has SHA-256
+`3d2abbc451bc005fe06eb01bcfad199a8be2784f3720c4eb59a9c538dd90955e`
+and is included in the evidence archive. The candidate's Python
+failure-relay recognizer matches the published blob. The gate adds
+opaque-credit refusal for judged Go tests and retains the Python
+`BROAD_EXCEPT_ADDED` condition.
+
+A legitimate Python failure relay outside the recognizer's scope can
+still block beside an opaque production edit. After independent review,
+the **Codex release coordinator** accepts the unmeasured D-176 risk for
+v0.15.0 on source tree `f5e8ea1a39d288e66912796bc0d1a4add519a78d`
+and the version and own-pin edits allowed by D-196. This decision draws on
+the three uvloop pairs and the 3,600 fixed commits above. The earlier R4
+census left 6,554 comparisons incomplete, including one partial result.
+Their outcomes remain unknown. Nelson retains the decision on actual
+verdict movements, new HIGH exceptions and platform gaps.
+[Historical census](d176-cost-disposition-0.10.0.md) · [Delegation](#takeover-execution-and-current-cost-decision)
+
 ## 0.14.0 publication and pin promotion
 
 The published CLI and advertised Action are version 0.14.0. Tag object `1f37f84bfecc9cd7dfdd27173b5099afc27f10e4` peels to A `411d0bfb6628198bc80851d2cba046d0d8862af9` and identifies release merge M `f30ed3e26a15c7b31bd70a5b495f4c4e4bb87c25`. [Publication evidence and platform scope](releases/v0.14.0-publication-verification.md) · [Installation guide](install.md)
