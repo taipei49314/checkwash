@@ -98,7 +98,7 @@ def _check_go_api_inventory():
                 call = f"api.{name}(t, {args}{message})\n"
                 parsed = parse_go((head + call + "}").encode())
                 [fact] = parsed.units[0].side.assertions
-                if predicate in {"unknown", "integer-dependent"}:
+                if predicate in {"unknown", "type-dependent"}:
                     assert fact.form == "unknown" and fact.strength is None and parsed.frontend_gaps
                 else:
                     assert (fact.predicate, fact.positive) == (predicate, polarity == "positive")
@@ -110,7 +110,7 @@ def _check_go_api_inventory():
                 assert not unchanged.assertions_removed and len(unchanged.assertion_pairs) == 1, name
                 assert len(loss.assertions_removed) == 1, name
     assert {m for m, predicate in methods.items() if predicate == "unknown"} == _UNJUDGED
-    assert {m for m, predicate in methods.items() if predicate == "integer-dependent"} == integers.METHODS
+    assert {m for m, predicate in methods.items() if predicate == "type-dependent"} == integers.METHODS
     assert methods.keys() == _TESTIFY.keys() | _UNJUDGED | integers.METHODS
 
 

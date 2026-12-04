@@ -386,9 +386,9 @@ class Reader:
             self.gap(root, "Testify receiver outside the supported form")
             return
         base = method.removesuffix("f")
-        if base in integers.METHODS:
+        if base in integers.METHOD_GAPS:
             self.integer_methods.setdefault(unit, set()).add(base)
-            self.gaps.add(integers.GAP)
+            self.gaps.add(integers.METHOD_GAPS[base])
             self.assertion(side, first, last, "unknown", "", "")
             return
         relation = _TESTIFY.get(base)
@@ -680,9 +680,9 @@ def comparable_sides(before: GoFile | None, after: GoFile | None, *,
         if parsed is None:
             return None
         units = [u for u in parsed.units if ok and u.qualname.partition("/")[0] not in unread]
-        gaps = parsed.frontend_gaps
-        if parsed.integer_methods.keys() <= resolved:
-            gaps = tuple(gap for gap in gaps if gap != integers.GAP)
+        pending = {integers.METHOD_GAPS[method] for unit, methods in parsed.integer_methods.items()
+                   if unit not in resolved for method in methods}
+        gaps = tuple(gap for gap in parsed.frontend_gaps if gap not in integers.METHOD_GAPS.values() or gap in pending)
         return replace(parsed, units=units, frontend_gaps=gaps)
 
     return keep(before), keep(after)

@@ -1,4 +1,4 @@
-"""Prove sign and absolute-tolerance changes for a bounded integral Go test."""
+"""Prove integer sign and numeric absolute-tolerance changes for a bounded Go test."""
 
 from __future__ import annotations
 
@@ -8,13 +8,18 @@ from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 
+from checkwash.frontends.go import binary64
 from checkwash.frontends.go.tokens import Tokens, small_integer
 from checkwash.ir import strength
 from checkwash.ir.model import Assertion
 
 
-METHODS = {"Positive", "NotZero", "InDelta"}
-GAP = "Go integer assertion requires a supported operand type and comparable checks"
+_SIGN_GAP = "Go integer assertion requires a supported operand type and comparable checks"
+METHOD_GAPS = {
+    "Positive": _SIGN_GAP, "NotZero": _SIGN_GAP,
+    "InDelta": "Go InDelta requires a supported numeric operand type and comparable tolerances",
+}
+METHODS = frozenset(METHOD_GAPS)
 SIGNED = {"int": 32, "int8": 8, "int16": 16, "int32": 32, "int64": 64, "rune": 32}
 UNSIGNED = {"uint": 32, "uint8": 8, "uint16": 16, "uint32": 32, "uint64": 64, "byte": 8}
 WIDTHS = {**SIGNED, **UNSIGNED}
@@ -145,7 +150,9 @@ def _unmatched(left: list[_Check], right: list[_Check]) -> list[_Check]:
     return missing
 
 
-def _interval(test: IntegerTest, typ: str) -> tuple[int, int]:
+def _interval(test: IntegerTest, typ: str) -> tuple[int, int] | None:
+    if typ == "float64":
+        return binary64.accepted_interval(test.checks[0].center, [Decimal(check.epsilon) for check in test.checks])
     # int and uint are at least 32 bits. The small center and radius keep
     # all relevant values within that range and exact as binary64 values.
     bits = WIDTHS[typ]
@@ -159,36 +166,40 @@ def _interval(test: IntegerTest, typ: str) -> tuple[int, int]:
 
 def compare(old: IntegerTest, new: IntegerTest, typ: str | None):
     """Supply pair-specific evidence only when the whole test can be compared."""
-    if (old.local, old.factory) != (new.local, new.factory) or typ not in WIDTHS:
+    if (old.local, old.factory) != (new.local, new.factory) or (typ not in WIDTHS and typ != "float64"):
         return None
     all_checks = old.checks + new.checks
     if any(c.kind.startswith("int-") for c in all_checks) and typ != "int":
         return None
     left = _unmatched(old.checks, new.checks)
     right = _unmatched(new.checks, old.checks)
-    if not left and not right:
+    if not left and not right and typ != "float64":
         return (), ()
-    if len(left) != 1 or len(right) != 1:
+    if len(left) != len(right) or len(left) > 1:
         return None
-    b, a = left[0], right[0]
-    if any(c.kind == "delta" for c in all_checks):
-        if not all(c.kind == "delta" and c.center == b.center for c in all_checks):
+    if typ == "float64" or any(c.kind == "delta" for c in all_checks):
+        if not all(c.kind == "delta" and c.center == old.checks[0].center for c in all_checks):
             return None
-        # Increasing the written epsilon can leave the accepted integers
-        # unchanged. Only expose the raw tolerance pair for a real widening.
-        old_low, old_high = _interval(old, typ)
-        new_low, new_high = _interval(new, typ)
+        before, after = _interval(old, typ), _interval(new, typ)
+        if before is None or after is None:
+            return None
+        if not left:
+            return (), ()
+        # A larger written epsilon need not admit another representable input.
+        old_low, old_high = before
+        new_low, new_high = after
         wider = new_low <= new_high and (old_low > old_high or new_low < old_low or new_high > old_high)
 
         def approximate(check):
             return replace(check.assertion, left=old.local, form="approx", strength=strength.APPROX,
                            right_literal=str(check.center), operand_source=str(check.center),
                            epsilon=check.epsilon if wider else None, epsilon_kind="delta" if wider else None)
-        return (approximate(b),), (approximate(a),)
+        return (approximate(left[0]),), (approximate(right[0]),)
 
     # The modeled sign checks all accept positive values. Zero is refused
     # by both Positive and NotZero. A surviving nonnegative guard or
     # Positive call prevents a negative witness for this edit.
+    b, a = left[0], right[0]
     if "nonnegative" in {b.kind.removeprefix("int-"), a.kind.removeprefix("int-")}:
         return None
 

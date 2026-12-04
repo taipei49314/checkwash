@@ -39,7 +39,7 @@ def _declarations(path: str, data: bytes):
             result = None
             if words[start + 2:start + 4] == ["(", ")"] and words[end - 1] == "}":
                 result_start = start + 4
-                if ((words[result_start] == "error" or words[result_start] in WIDTHS)
+                if ((words[result_start] in {"error", "float64"} or words[result_start] in WIDTHS)
                         and words[result_start + 1] == "{"):
                     result = words[result_start]
                 elif (words[result_start] == "*" and words[result_start + 1] in _SCALARS
