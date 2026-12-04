@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from checkwash.change import FileChange
 from checkwash.config import Config
+from checkwash.frontends.go.signatures import package_return_types
 from checkwash.frontends.javascript.collection import collection_note, inventory_reader, settings_changes
 from checkwash.frontends.model import ParsedFile
 from checkwash.frontends.registry import (
@@ -134,12 +135,13 @@ def _parse_and_record_sides(
     report_context: ReportContext | None,
     before_by_path: dict[str, ParsedFile],
     after_by_path: dict[str, ParsedFile],
+    go_return_types,
 ) -> tuple[ParsedFile | None, ParsedFile | None, bool]:
     """Parse before/after sides, run Python pair projections, and record report snapshots."""
     if frontend is None:
         return None, None, False
     change = destination_source(path, change)
-    context = ParseContext(role, judged_test, chain_resolver, intake.set_aside_helpers, manifest, _eng())
+    context = ParseContext(role, judged_test, chain_resolver, intake.set_aside_helpers, manifest, _eng(), go_return_types)
     production_reader = frontend.parse_production if not judged_test else None
     parser = production_reader or frontend.parse
     parsed = parser(path, change, context)
@@ -695,6 +697,7 @@ def populate_files_and_globals(
                     report_context.go_file_side(side_path, side, ("Go change set aside at source byte limit",))
 
     js_inventory = inventory_reader(root_path_lister, [*intake.changes, *intake.unread_changes])
+    go_return_types = package_return_types((*intake.changes, *intake.unread_changes), root_path_lister, intake.root_reader)
     for change in expanded_changes:
         path = change.path.replace("\\", "/")
         if eng.is_artifact(path):
@@ -723,7 +726,7 @@ def populate_files_and_globals(
         before_parsed, after_parsed, collect = _parse_and_record_sides(
             path, change, role, frontend, judged_test,
             manifest, chain_resolver, intake, root_searcher, report_context,
-            before_by_path, after_by_path,
+            before_by_path, after_by_path, go_return_types,
         )
         file_ir = _align_and_attach_file_ir(
             path, change, role, frontend, test_obligations, judged_test, collect,

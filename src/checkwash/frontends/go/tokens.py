@@ -21,12 +21,22 @@ _NO_SEMI = frozenset(
     "case chan const default defer else for func go goto if import interface map package range select struct switch type var".split()
 )
 KEYWORDS = _NO_SEMI | {"break", "continue", "fallthrough", "return"}
+_PLATFORMS = frozenset("""
+    aix android darwin dragonfly freebsd hurd illumos ios js linux nacl netbsd openbsd plan9 solaris wasip1
+    windows zos 386 amd64 amd64p32 arm armbe arm64 arm64be loong64 mips mipsle mips64 mips64le
+    mips64p32 mips64p32le ppc ppc64 ppc64le riscv riscv64 s390 s390x sparc sparc64 wasm
+""".split())
 _ESCAPE = re.compile(r'[abfnrtv"\\]|[0-7]{3}|x[\da-fA-F]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8}', re.ASCII)
 _SIMPLE_ESCAPES = dict(zip('abfnrtv"\\', b'\a\b\f\n\r\t\v"\\', strict=True))
 
 
 class ScanGap(ValueError):
     """An unread file or bounded shape; messages are fixed diagnostic reasons."""
+
+
+def filename_requires_target(path: str) -> bool:
+    stem = path.replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".go").removesuffix("_test")
+    return "_" in stem and stem.rsplit("_", 1)[-1] in _PLATFORMS
 
 
 def small_integer(source: str | None) -> int | None:

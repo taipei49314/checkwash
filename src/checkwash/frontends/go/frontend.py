@@ -5,10 +5,11 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from checkwash.frontends.go.conditions import boolean_condition, orient_comparison
-from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, string_value
+from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, filename_requires_target, string_value
 from checkwash.frontends.model import ParsedFile, ParsedUnit
 from checkwash.ir import strength
 from checkwash.ir.model import Assertion, Marker, ParamTable, UnitSide
@@ -28,16 +29,42 @@ _MAX_UNITS = 256
 _MAX_ROWS = 256
 _MAX_SUBTEST_DEPTH = 12
 _LITERAL = re.compile(r'-?\d+(?:\.\d+)?|true|false|nil|"[^"\\]*"')
-# Filename constraints recognized by go/build (syslist.go), without selecting a target.
-_PLATFORMS = frozenset("""
-    aix android darwin dragonfly freebsd hurd illumos ios js linux nacl netbsd openbsd plan9 solaris wasip1
-    windows zos 386 amd64 amd64p32 arm armbe arm64 arm64be loong64 mips mipsle mips64 mips64le
-    mips64p32 mips64p32le ppc ppc64 ppc64le riscv riscv64 s390 s390x sparc sparc64 wasm
-""".split())
 
-# Per unit and operand pair, count the comparison semantics that produced the
-# ordinary assertion IR. Only used for v2 diagnostics across API rewrites.
+# Per unit and operand pair, count the semantics that produced the ordinary IR.
 _Comparison = tuple[str, str, tuple[str, ...], str]
+_Operands = tuple[str, str, tuple[str, ...]]
+
+
+@dataclass
+class _TypedComparison:
+    assertion: Assertion
+    semantics: str
+    factories: tuple[str, ...]
+
+
+@dataclass
+class _ReturnBindings:
+    """Simple, unshadowed package calls bound by local short declarations."""
+
+    locals: set[str] = field(default_factory=set)
+    factories: dict[str, str] = field(default_factory=dict)
+
+    def statement(self, words: list[str]) -> None:
+        name = words[0]
+        if len(words) == 5 and words[1] == ":=" and words[3:] == ["(", ")"]:
+            factory = words[2]
+            self.factories.pop(name, None)
+            if factory.isidentifier() and factory not in self.locals:
+                self.factories[name] = factory
+            self.locals.add(name)
+        elif name in {"var", "const", "type"} or ":=" in words or "=" in words:
+            # Unmodelled bindings may shadow a package function or the builtin nil.
+            for word in words:
+                if word.isidentifier():
+                    self.locals.add(word)
+                    self.factories.pop(word, None)
+
+
 _TYPE_GAP = "Go and Testify comparison semantics depend on operand types"
 _BOOL_GAP = "Go true or false binding in a boolean rewrite requires package context"
 _BOOL_NAMES = {"true", "false"}
@@ -57,6 +84,7 @@ def _literal_type(source: str) -> str | None:
 class GoFile(ParsedFile):
     unread_roots: frozenset[str] = frozenset()
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
+    typed_comparisons: dict[_Operands, _TypedComparison | None] = field(default_factory=dict)
     bool_assertions: dict[tuple[str, str], list[tuple[Assertion, bytes]]] = field(default_factory=dict)
     other_bool_uses: frozenset[str] = frozenset()
 
@@ -74,6 +102,7 @@ class Reader:
     unread_roots: set[str] = field(default_factory=set)
     names: set[str] = field(default_factory=set)
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
+    typed_comparisons: dict[_Operands, _TypedComparison | None] = field(default_factory=dict)
     bool_assertions: dict[tuple[str, str], list[tuple[Assertion, bytes]]] = field(default_factory=dict)
 
     @property
@@ -150,7 +179,8 @@ class Reader:
             uses.subtract(a.right_literal for a, _ in group if a.right_literal in _BOOL_NAMES)
         return GoFile(parse_ok=True, units=self.units, declares_tests=bool(self.units),
                       frontend_gaps=tuple(sorted(self.gaps)), unread_roots=frozenset(self.unread_roots),
-                      comparisons=self.comparisons, bool_assertions=self.bool_assertions,
+                      comparisons=self.comparisons, typed_comparisons=self.typed_comparisons,
+                      bool_assertions=self.bool_assertions,
                       other_bool_uses=frozenset(name for name, count in uses.items() if count > 0))
 
     def parameter(self, opening: int) -> str | None:
@@ -181,6 +211,8 @@ class Reader:
         self.units.append(ParsedUnit(name, span, side))
         tables: dict[str, ParamTable] = {}
         scalar_types: dict[str, str] = {}
+        # A subtest may close over locals that shadow package functions.
+        bindings = _ReturnBindings({receiver}) if depth == 0 else None
         packages = {alias for alias, path in self.imports.items() if path.startswith("github.com/stretchr/testify/")}
         if receiver in packages:
             self.gap(root, "locally shadowed Go testing binding")
@@ -192,6 +224,8 @@ class Reader:
             prefix.update(tok.source(first, last).encode())
             prefix.update(b"\0")
             head = words[first]
+            if bindings is not None:
+                bindings.statement(words[first:last])
             if words[last - 1] in _INCOMPLETE_END:
                 raise ScanGap("incomplete Go statement")
             if head in {"return", "panic"}:
@@ -200,7 +234,7 @@ class Reader:
                 if not self.failure_guard(first, last, receiver, side):
                     self.gap(root, "Go conditional outside the supported failure guard")
                 else:
-                    self.record_comparison(name, side.assertions[-1], "native", scalar_types, preceding)
+                    self.record_comparison(name, side.assertions[-1], "native", scalar_types, preceding, bindings)
                 continue
             if head == "for":
                 if not self.table_loop(first, last, receiver, name, root, depth, tables):
@@ -246,13 +280,14 @@ class Reader:
                 count = len(side.assertions)
                 self.testify(first, last, receiver, method, side, root)
                 if len(side.assertions) > count:
-                    self.record_comparison(name, side.assertions[-1], method.removesuffix("f"), scalar_types, preceding)
+                    self.record_comparison(name, side.assertions[-1], method.removesuffix("f"),
+                                           scalar_types, preceding, bindings)
             elif (head == receiver and method not in {"Helper", "Log", "Logf", "Parallel", "Name"}
                   or head != receiver and receiver in words[first + 4:last - 1]):
                 self.gap(root, "Go testing binding used outside a supported call")
 
     def record_comparison(self, unit: str, assertion: Assertion, method: str, scalar_types: dict[str, str],
-                          preceding: bytes) -> None:
+                          preceding: bytes, bindings: _ReturnBindings | None) -> None:
         actual, expected = assertion.left, assertion.operand_source
         if not actual:
             return
@@ -279,6 +314,15 @@ class Reader:
         else:
             return
         self.comparisons[unit, family, operands, semantics] += 1
+        if family not in {"nil", "compare_eq"}:
+            return
+        key = (unit, family, operands)
+        if (bindings is None or "nil" in bindings.locals or key in self.typed_comparisons
+                or not all(operand in bindings.factories for operand in operands)):
+            self.typed_comparisons[key] = None
+            return
+        self.typed_comparisons[key] = _TypedComparison(
+            assertion, semantics, tuple(bindings.factories[operand] for operand in operands))
 
     def assertion(self, side: UnitSide, start: int, end: int, relation: str, actual: str, expected: str,
                   *, negated: bool = False) -> None:
@@ -452,8 +496,7 @@ def parse_go(data: bytes, path: str = "") -> GoFile:
     try:
         if len(data) > MAX_BYTES:
             raise ScanGap("Go source byte limit reached")
-        stem = path.replace("\\", "/").rsplit("/", 1)[-1].removesuffix("_test.go")
-        if "_" in stem and stem.rsplit("_", 1)[-1] in _PLATFORMS:
+        if filename_requires_target(path):
             raise ScanGap("Go filename build constraints require a target")
         text = data.decode("utf-8-sig").replace("\r\n", "\n")
         if "\x00" in text or "\ufeff" in text:
@@ -463,6 +506,19 @@ def parse_go(data: bytes, path: str = "") -> GoFile:
         return GoFile(parse_ok=False, frontend_gaps=("Go source is not UTF-8",))
     except ScanGap as exc:
         return GoFile(parse_ok=False, frontend_gaps=(str(exc),))
+
+
+def _replace_assertions(parsed: GoFile, by_span: dict[tuple[int, int], Assertion]) -> GoFile:
+    if not by_span:
+        return parsed
+    units = []
+    for unit in parsed.units:
+        assertions = unit.side.assertions
+        if any(a.span in by_span for a in assertions):
+            assertions = [by_span.get(a.span, a) for a in assertions]
+            unit = replace(unit, side=replace(unit.side, assertions=assertions))
+        units.append(unit)
+    return replace(parsed, units=units)
 
 
 def _boolean_rewrites(before: GoFile, after: GoFile) -> tuple[GoFile, GoFile]:
@@ -492,19 +548,53 @@ def _boolean_rewrites(before: GoFile, after: GoFile) -> tuple[GoFile, GoFile]:
         return before, after
 
     def fold(parsed: GoFile, by_span: dict[tuple[int, int], Assertion]) -> GoFile:
-        units = []
-        for unit in parsed.units:
-            assertions = unit.side.assertions
-            if any(a.span in by_span for a in assertions):
-                assertions = [by_span.get(a.span, a) for a in assertions]
-                unit = replace(unit, side=replace(unit.side, assertions=assertions))
-            units.append(unit)
-        return replace(parsed, units=units, frontend_gaps=tuple(sorted({*parsed.frontend_gaps, _BOOL_GAP})))
+        return replace(_replace_assertions(parsed, by_span), frontend_gaps=tuple(sorted({*parsed.frontend_gaps, _BOOL_GAP})))
 
     return fold(before, old_by_span), fold(after, new_by_span)
 
 
-def comparable_sides(before: GoFile | None, after: GoFile | None) -> tuple[GoFile | None, GoFile | None]:
+def _typed_rewrites(before: GoFile, after: GoFile, changes: set[_Operands],
+                    return_types: Callable[[], dict[str, str]] | None) -> tuple[GoFile, GoFile]:
+    old_assertions, new_assertions = {}, {}
+    signatures = None
+    unresolved = False
+    for key in sorted(changes):
+        old, new = before.typed_comparisons.get(key), after.typed_comparisons.get(key)
+        if old is None or new is None or old.factories != new.factories or return_types is None:
+            unresolved = True
+            continue
+        if signatures is None:
+            signatures = return_types()
+        types = tuple(signatures.get(name) for name in old.factories)
+        _, family, operands = key
+        if (family == "nil" and types == ("error",)
+                and old.assertion.form == new.assertion.form == "non_null"):
+            predicates = {"native-nil": "go_nil_interface", "interface-nil": "go_nil_interface",
+                          "reflect-nil": "go_nil_value"}
+        elif (family == "compare_eq" and len(set(operands)) == 2 and types[0] and types[0].startswith("*")
+              and types[0] == types[1] and {old.semantics, new.semantics} == {"native", "testify"}):
+            predicates = {"native": "go_pointer_identity", "testify": "go_pointee_equal"}
+        else:
+            unresolved = True
+            continue
+        for fact, by_span in ((old, old_assertions), (new, new_assertions)):
+            a = fact.assertion
+            if family == "compare_eq":
+                # Both comparisons are symmetric. Use the same subject even
+                # when the rewritten API spells the operands in reverse order.
+                a = replace(a, left=operands[0], operand_source=operands[1])
+            by_span[a.span] = replace(a, predicate=predicates[fact.semantics])
+
+    before = _replace_assertions(before, old_assertions)
+    after = _replace_assertions(after, new_assertions)
+    if unresolved:
+        before = replace(before, frontend_gaps=tuple(sorted({*before.frontend_gaps, _TYPE_GAP})))
+        after = replace(after, frontend_gaps=tuple(sorted({*after.frontend_gaps, _TYPE_GAP})))
+    return before, after
+
+
+def comparable_sides(before: GoFile | None, after: GoFile | None, *,
+                     return_types: Callable[[], dict[str, str]] | None = None) -> tuple[GoFile | None, GoFile | None]:
     """Unknown syntax on a side is not evidence that the other side's tests disappeared."""
     sides = [parsed for parsed in (before, after) if parsed is not None]
     ok = all(parsed.parse_ok for parsed in sides)
@@ -513,9 +603,8 @@ def comparable_sides(before: GoFile | None, after: GoFile | None) -> tuple[GoFil
         before, after = _boolean_rewrites(before, after)
         removed = {key[:3] for key in before.comparisons - after.comparisons}
         added = {key[:3] for key in after.comparisons - before.comparisons}
-        if removed & added:
-            before = replace(before, frontend_gaps=tuple(sorted({*before.frontend_gaps, _TYPE_GAP})))
-            after = replace(after, frontend_gaps=tuple(sorted({*after.frontend_gaps, _TYPE_GAP})))
+        if changes := removed & added:
+            before, after = _typed_rewrites(before, after, changes, return_types)
     if ok and not unread:
         return before, after
 

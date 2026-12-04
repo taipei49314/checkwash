@@ -1,6 +1,6 @@
 # Go test frontend
 
-CheckWash reads changed Go unit-test source directly from the compared snapshots. It does not invoke Go, resolve modules, load plugins, run tests or execute source code. Go production files have no semantic frontend.
+CheckWash reads changed Go unit tests directly from the compared snapshots. It can also read same-package function signatures to interpret a test assertion. Go production edits remain opaque for repair evidence. The scanner does not invoke Go, resolve modules, load plugins, run tests or execute source code.
 
 ## Which files and units are read?
 
@@ -18,7 +18,9 @@ The two Testify packages expose the same admitted forms. Equality calls spell ex
 
 Changing `require.Equal(t, 7, got)` to `require.True(t, got > 0)` can report `ASSERT_WEAKENED`. Changing the expected integer from 7 to 8 can report `EXPECTED_VALUE_CHANGED`. The latter rule applies in either direction when both sides have the same subject, comparison and polarity. It reads signed Go integer literals of up to 64 characters with absolute value at most 2²⁴, including equivalent base and underscore spellings. Floats, conversions and named constants fall outside this value check. [Changed integers](../tests/cases/go_expected_integer_changed.gwcase) · [Equivalent spellings](../tests/cases/go_expected_integer_preserved.gwcase)
 
-Go compares pointers by identity. Testify's `Equal` can accept distinct pointers to equal contents. Testify's `Nil` can also accept an error interface holding a typed nil pointer, while `NoError` requires a nil error interface. When a rewrite between these forms keeps the operands and their types cannot establish equivalence, version 2 coverage marks both sides incomplete. The verdict can still be `pass`. [Testify equality](https://pkg.go.dev/github.com/stretchr/testify@v1.11.1/assert#Equal) · [Testify Nil](https://pkg.go.dev/github.com/stretchr/testify@v1.11.1/assert#Nil) · [Testify NoError](https://pkg.go.dev/github.com/stretchr/testify@v1.11.1/assert#NoError)
+For a value of type `error`, replacing `NoError` or a Go failure guard on `err != nil` with `Nil` admits an interface holding a typed nil pointer. Replacing `NotNil` with `Error` admits the same value. For two pointers to the same built-in scalar type, replacing a Go equality check with Testify's `Equal` admits different pointers to equal contents. CheckWash reports these widenings as `ASSERT_WEAKENED`. Rewriting the error guard as `NoError` keeps the same accepted values. [Permanent Git comparisons](../tests/test_go_typed_assertion_changes.py) · [Testify equality](https://pkg.go.dev/github.com/stretchr/testify@v1.11.1/assert#Equal) · [Testify Nil](https://pkg.go.dev/github.com/stretchr/testify@v1.11.1/assert#Nil)
+
+This comparison needs a unique pair of checks on the same operands. For locals initialized by direct calls to package functions with no arguments, the scanner checks their return signatures in both snapshots. It reads at most 32 Go files in the test directory and 1 MiB of source across the two snapshots, counting identical file contents at the same path once. Its evidence describes values admitted by the assertion for that static type. Unsupported bindings, unavailable package context and ambiguous types retain the v2 coverage diagnostic. A coverage gap alone adds no finding.
 
 For a local boolean initialized by a comparison, rewriting `if !ok` as `if ok == false` can preserve its assertion. The scanner requires a unique match on the same variable and unchanged preceding statements. The coverage report still identifies the package context needed to resolve the name `false`, which Go permits a package to redeclare.
 

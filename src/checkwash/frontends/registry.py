@@ -35,6 +35,7 @@ class ParseContext:
     manifest: Manifest
     # The existing engine parser hooks remain replaceable by instrumented callers.
     engine: ModuleType
+    go_return_types: Callable[[str], dict[str, str]] | None = None
 
 
 @dataclass
@@ -129,7 +130,10 @@ def _parse_go(path: str, change: FileChange, context: ParseContext) -> ParsedCha
     old = change.old_path or path
     before = parse_go(change.before, old) if change.before is not None and is_go_test_path(old) else None
     after = parse_go(change.after, path) if change.after is not None else None
-    return ParsedChange(*comparable_sides(before, after))
+    return_types = None
+    if context.go_return_types is not None and old == path:
+        return_types = lambda: context.go_return_types(path)
+    return ParsedChange(*comparable_sides(before, after, return_types=return_types))
 
 
 def _go_coverage(context: ReportContext, path: str, side: int,

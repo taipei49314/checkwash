@@ -256,7 +256,11 @@ def detect(ir: IR) -> list[Finding]:
                                 else 999
                             ),
                             strength_after=a.strength,
-                            subject_changed=False,
+                            # A pointer's address and its contents are
+                            # distinct subjects even at the same lattice rung.
+                            subject_changed=(b.predicate in P.GO_POINTER_MEMBERS
+                                             and a.predicate in P.GO_POINTER_MEMBERS
+                                             and b.predicate != a.predicate),
                         )
                     )
                     continue
