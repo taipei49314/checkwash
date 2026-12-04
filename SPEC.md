@@ -2436,9 +2436,9 @@ paths shown by `repr`, plus `and <K> more`). It is written on stderr in
 every `check` format except `hook-json`, as a `!` line of the term report
 (whose zero-finding head then reads "analysis incomplete"), and as a SARIF
 `warning` tool execution notification (after `importer_gaps` and before
-`unread_sides`). It never alters IR, findings, verdicts, exit codes,
-`--format json` stdout, `--emit-ir`, `--format hook-json`, `hook
-pre-tool-use` or `--coverage-report`.
+`unread_sides`). B6 does not alter IR, findings, verdicts, exit codes, JSON or hook output,
+the PreToolUse answer or the default version 1 coverage file. Version 2
+records its paths in the corresponding frontend's `unanalysed_paths`.
 
 **Test files in languages without a frontend (#671, D-223).** In a `check`
 run with a report context, the changed, added, deleted and renamed files
@@ -2486,14 +2486,35 @@ report from being rendered. For example, under `on_engine_error=block`, a
 D-206 importer gap can end the check with exit 2 after the stderr
 advisories and before either report.
 
-The note preserves the verdict and exit code under either `on_engine_error`
-policy. The stdout of `--format json`, `--emit-ir` and `--format hook-json`
-(alone or with `--emit-ir`), the answer `hook pre-tool-use` prints and the
-file `--coverage-report` writes are byte for byte what they would be
-without the note. Findings and IR file roles keep their existing values.
-A path outside every row contributes nothing to this
-note. Tests of languages without a frontend remain outside test-rule
-analysis, including at paths a project configures (THREATMODEL row 194).
+The D-223 note preserves the verdict and exit code under either
+`on_engine_error` policy. On the same analysis, enabling this advisory
+does not change findings, IR file roles, the stdout of `--format json`,
+`--emit-ir` or `--format hook-json` (alone or with `--emit-ir`), the
+PreToolUse answer or the version 1 coverage file. Version 2 records its
+matched paths in `paths_without_frontend`. A path outside every row
+contributes nothing to this advisory. Tests in languages without a
+frontend remain outside test-rule analysis, including at project-configured
+paths (THREATMODEL row 194).
+
+**Versioned source coverage (#671, D-225).** On a check that reaches the
+coverage writer, `--coverage-report FILE` defaults to version 1. Explicit
+version 1 writes the same JSON. It combines JavaScript and TypeScript in
+`javascript_assertion_candidates` with its existing files, gaps and status.
+
+`--coverage-report FILE --coverage-report-version 2` writes
+`checkwash_coverage_version: 2`, `run` (base, head and CheckWash version)
+and an ordered `scopes` array. The fixed records are Python, JavaScript
+and TypeScript, in that order. Python's `test_units_in_ir` records each
+judged test file's path, aligned unit count and parse status, plus the
+Python B6 `unanalysed_paths`. JavaScript and TypeScript each have a
+`javascript_assertion_candidates` scope with file sides, candidate gaps
+and B6 paths. Either kind of gap makes that scope `incomplete`.
+For each language with matching D-223 paths, append a
+`paths_without_frontend` record in language order with every distinct
+matching POSIX path sorted. `no_known_gaps` describes the named reader's
+observations. Coverage selection does not alter the verdict, normal
+report channels or exit code. Version 2 without a coverage file is a
+usage error with exit 2. Existing coverage-file publication rules apply.
 
 **Which directory a command reads (#416).** `check`, `sweep`, `allow`, `doctor` and the `quality` forms that read a repository (a range, the worktree review, `init`, `doctor`) first ask Git about `--repo` (default `.`) with `git -C <--repo> rev-parse --is-inside-work-tree --show-prefix`. If Git answers `true` with a non-empty prefix, a second query, `git -C <--repo> rev-parse --show-toplevel`, names the root. Its answer must decode as UTF-8, be a single line, be absolute and name an existing directory. The command then uses that root in place of `--repo` for every later Git call and working-tree read. A run from a subdirectory therefore analyses the whole repository. For `check`, `sweep`, `doctor` and the `quality` forms its stdout and exit code are those of the same run at the root; `allow` writes the root ledger and names it under Git's spelling of the root. This is not the behaviour of `git -C <subdirectory>`, under which `ls-tree` and `git grep` stay scoped to the subdirectory. The root is never `--repo` joined with `--show-cdup`.
 
