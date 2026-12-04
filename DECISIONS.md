@@ -149,3 +149,32 @@ can change a finding's severity and verdict when it previously depended
 on that credit. E7 keeps its existing table-role fallback. Intake still
 decides whether a file is readable and reaches classification. The broader
 reporting rule, the test frontends and the severity policy are unchanged.
+
+## D-225 (2026-12-02): version frontend coverage and bound JS/TS evidence
+
+Adopt a frontend registry for classification, parsing, collection and
+reporting. Preserve D-223's version 1 sidecar by default. Offer the
+per-language evidence specified in §9 through explicit version 2
+selection. A path, an aligned unit and an assertion candidate describe
+different observations and carry the scope stated in their own record.
+
+Round 6 (#671, #320) records literal runner selectors, enclosing suite
+tables, bounded computed titles and direct same-file callbacks. Use
+selector evidence for path-match warnings. Carry changed JS/TS production
+functions and directly imported calls in optional IR3 footprints. Actual
+CI collection and JS/TS repair credit require their existing independent
+evidence.
+
+## D-226 (2026-12-02): admit bounded Go test analysis and refuse opaque repair credit
+
+Admit the Go test frontend on D-224's qualifying Go paths. Its
+standard-library and Testify evidence, test obligations and limits are
+specified in §2b. Bounded same-package signatures can inform the
+comparison of test predicates. Transfer Go out of D-223's unsupported-layout table.
+Expose identifiable gaps on ordinary reporting channels and in the
+version 2 `bounded_test_scan` scope. A gap alone supplies no finding.
+
+Refuse the opaque production fallback for an oracle finding on a judged
+Go test file. Use the recorded `go` language and the existing role or
+test obligation. The other repair-evidence clauses and normal gate
+ordering still apply. Retain IR version 3 and the findings version.

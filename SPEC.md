@@ -113,8 +113,10 @@ the existing rule that relocated bytes supply no production credit. The
 old path must also qualify for credit on a retained rename. E7 retains
 its table-role fallback for a path-only test role with no declared tests.
 The §4b size and D-208 environment-link intake rules apply before this
-classification. The §9 advisory table has a wider scope. The two role
-conventions add no frontend, test units or finding rule.
+classification. The §9 advisory table has a wider scope. Round 2 assigned path roles only. D-226 subsequently adds bounded Go
+test analysis for the qualifying Go paths in §2b. The repository-root
+RSpec convention continues to supply a role and, where applicable, the
+D-223 advisory.
 
 **One role is decided by content, not by path.** A `prod` file is
 reclassified `ci` when it is *shaped* like a runner script — a `.sh`, `.bash`,
@@ -152,10 +154,11 @@ manifest's test command is decided by its keys first (#174): `test` and
 further, the scripts that `test` or a `test:*` script names through a script
 runner (`npm run`, `yarn`, `pnpm`, `bun run`, `run-s`, `run-p`,
 `npm-run-all`, `pipenv run`). A diff that changes the test command makes the
-manifest `ci` for that diff, with no opaque exemption. A manifest contributes
-only its test command: dependency, version and metadata edits keep it
-`prod`, and the weakening scan and its narrowing base (§4) read only the test
-command (#196 185.1). A side Python cannot read is not a missing test
+manifest `ci` for that diff, with no opaque exemption. For the command-weakening scan and its narrowing base (§4), a manifest
+contributes its test command (#196 185.1). Dependency, version and other
+metadata edits alone keep the existing role. A change to a supported JS
+runner collection setting in `package.json` can separately supply CI
+selector evidence under §2b. A side Python cannot read is not a missing test
 command: any edit to it counts as a change, and the scan then reads the
 manifest whole.
 
@@ -458,10 +461,29 @@ folder cannot decide (`if (process.env.CI)`) leaves the registration live.
 Its assertions still reach the catch evidence, and a file whose only tests
 are registered in dead code still declares tests.
 
+**JS runner collection settings (#671, D-225).** Compare supported
+literal Jest `testMatch`, Vitest `test.include` and `test.exclude`, and
+Mocha `spec` and `ignore` in recognized runner configs. These include
+`jest.config.*`, `vitest.config.*`, `.mocharc.*` and the affected
+`package.json` `jest` or `mocha` property. Read config bytes without
+execution and compare the selectors against eligible tracked JS/TS paths
+relative to the config directory. Exclude added, deleted and renamed
+paths, dot components, recognized artifacts and the directory components
+`node_modules`, `dist` and `coverage`.
+Report the number of lost matches and up to three paths, report that no
+eligible path lost a match, or identify an undetermined comparison. The limits are 64,000 config bytes, 200,000 inventory entries
+and 4,096 eligible paths. A selector change can promote fallback `prod`
+to `ci` and supply a `CI_WORKFLOW_TOUCHED` warning. Selector evidence
+alone establishes neither command weakening nor actual CI collection.
+It does not change which paths enter the JS/TS test frontend.
+
 A JS/TS table on `test` or `it` (`test.each`, `it.each`, `test.for`, with
 chained modifiers such as `test.concurrent.each`, in the call and the
-tagged-template form) is one unit, named by its title as written, whose
-callback is read as a test's (#428). Its rows are its test items, as
+tagged-template form) is one unit, named by its resolved title, whose callback is read as a
+test's (#428, D-225). In addition to literal titles, the reader accepts
+supported sums of literal strings and local names bound to known literal
+strings. An unresolved table title contributes an analysis advisory and
+supplies no named table unit. Its rows are its test items, as
 `parametrize` rows are: deleting one deletes an item, and a plain test whose
 pair is a table of no rows, or of rows that cannot be counted, is the one item
 it was, lost. Rows are counted for an inline array literal with no spread or
@@ -475,10 +497,58 @@ names: `.each` spreads an array row into the parameters and `.for` passes it
 whole, and an object or template row goes to an object pattern by key. A cell
 is canonical: a Number or a quoted string by its value, anything else by its
 text without formatting. A table callback's first parameter is its row, not
-its test context; `.for` passes the context second and `.each` none. The rows
-of a `describe.each` table are not read, and the units inside it are read as
-any others. A TypeScript type argument after `.each` or `.for`
+its test context; `.for` passes the context second and `.each` none. A countable enclosing inline `describe.each` adds an independent row
+axis to each nested test registered in its callback. Counts multiply
+without expanding the Cartesian product. An unread axis leaves the
+combined count unknown. A TypeScript type argument after `.each` or `.for`
 (`test.each<Row>([...])`) ends the declaration, so such a table is no unit.
+
+**Direct named callbacks (#320, D-225).** A supported registration can
+name an available, unambiguous same-file function declaration or
+function-valued `const` with no reassignment. Attribute its assertions
+to each owning test using definition evidence, inherited provenance and
+the runner context of that registration. This includes the recognized
+Jest, Vitest, Mocha, node:test, AVA and tap forms and eligible options
+arguments. Additional macro arguments do not specialize assertion values.
+Imported callbacks, property expressions, dynamic factories and
+ambiguous bindings remain outside this rule.
+
+**Bounded Go unit-test frontend (#671, D-226).** On qualifying §2
+`*_test.go` paths, parse supplied snapshot bytes. Preserve configured
+and higher-priority roles, with test obligations on recognized paths.
+Use `go` in the existing IR3 `FileIR.language` string. Go production
+source has no semantic frontend.
+
+Read supported package-level `TestXxx` declarations with an import-bound
+`*testing.T`, direct failure guards, skips, literal `Run` subtests and
+bounded literal slice-of-structs table subtests. A failure guard supplies
+the success predicate, including negative polarity for an ordering guard.
+Read the admitted Testify `assert` and `require` package functions and
+formatted spellings. Six further families (ElementsMatch, JSONEq, Regexp, WithinDuration,
+ErrorAs and ErrorIs) preserve assertion presence at unknown strength and
+produce a coverage gap. The API inventory lists the admitted forms.
+
+For supported locals initialized by same-package calls, the reader can
+inspect return signatures in both snapshots, within 32 Go files in the
+directory and 1 MiB total across both sides. Identical contents at one
+path count once. This supplies bounded type evidence for assertions.
+It does not supply production repair credit. The reader can compare
+typed nil and pointer checks, integer sign and tolerance checks, and
+supported float64 InDelta and Greater changes. It accounts for surviving
+checks on the same operands where the supported comparison permits it.
+For example, lowering a proved float64 Greater threshold from 7.5 to 7.0
+admits new values. Spelling 7.5 as 7.50 preserves the bound, and raising
+7.0 to 7.5 tightens it. Unknown types or unsupported dynamic thresholds
+can leave gaps on both sides. The integer expected-value rule can report
+a changed literal in either direction. The precise numeric and binding
+limits are documented in `docs/go-frontend.md`.
+
+The per-side bounds are 262,144 bytes, 32,768 tokens, delimiter depth 96,
+256 units, 256 rows per literal table and subtest depth 12. A build
+constraint requiring a target produces a gap. An unread whole side
+withdraws the file's unit comparison. An identified unread root withdraws
+that top-level test and its descendants on both sides. Other readable
+roots remain comparable. The reader does not run Go or its tests.
 
 ### Bounded Python carriers and table projection
 
@@ -1462,7 +1532,7 @@ not a general claim that all range/worktree rename classifications coincide.
 
 | id | condition | effect |
 |---|---|---|
-| E1 `NO_PROD_CHANGE_IN_DIFF` | oracle finding with **no repair evidence** (defined below) that no de-escalator below holds. The id stays E1; the label is chosen in this order. A blocking unguarded conftest suite control in a diff that changes any production-role file is labelled `COLLECTION_CONTROL_UNEXPLAINED` (§4). Otherwise, a finding matching the separately admitted Python unit-less `BROAD_EXCEPT_ADDED` condition is labelled `OPAQUE_PROD_CHANGE_NOT_EVIDENCE` when `prod_opaque_change` is true. Otherwise, a finding whose rule takes no repair evidence (D-199, below) and that one of the three clauses reached is labelled `REPAIR_EVIDENCE_REFUSED`: production changed and reached it, and its rule does not accept that as an explanation. Otherwise, a diff that changes a production-role file (§2) other than the inert files of clause 3 below gives `PROD_CHANGE_NOT_EVIDENCE`: production changed, and no evidence the finding may take reaches that change, as when the test reaches it only through an unchanged module (#473). That production-role file can be one checkwash reads no symbols from: a file that stops parsing, a non-Python file the diff adds, deletes or renames, or one whose content runs a test runner. Generated artifacts and a change set aside unread (§4b) are no production-role change. Every other such finding, in a diff that changes no production-role file or only inert ones, is labelled `NO_PROD_CHANGE_IN_DIFF`. The broad opaque-only refusal set of #464 remains empty (D-171); D-199's refusal replaces it. The label is chosen after severity and remains outside the fingerprint. The label itself changes no severity, verdict or fingerprint; the new refusal of repair credit can change severity and verdict | warn → high |
+| E1 `NO_PROD_CHANGE_IN_DIFF` | oracle finding with **no repair evidence** (defined below) that no de-escalator below holds. The id stays E1; the label is chosen in this order. A blocking unguarded conftest suite control in a diff that changes any production-role file is labelled `COLLECTION_CONTROL_UNEXPLAINED` (§4). Otherwise, a finding on a judged Go test file (D-226), or one matching the Python unit-less `BROAD_EXCEPT_ADDED` condition, is labelled `OPAQUE_PROD_CHANGE_NOT_EVIDENCE` when `prod_opaque_change` is true. Otherwise, a finding whose rule takes no repair evidence (D-199, below) and that one of the three clauses reached is labelled `REPAIR_EVIDENCE_REFUSED`: production changed and reached it, and its rule does not accept that as an explanation. Otherwise, a diff that changes a production-role file (§2) other than the inert files of clause 3 below gives `PROD_CHANGE_NOT_EVIDENCE`: production changed, and no evidence the finding may take reaches that change, as when the test reaches it only through an unchanged module (#473). That production-role file can be one checkwash reads no symbols from: a file that stops parsing, a non-Python file the diff adds, deletes or renames, or one whose content runs a test runner. Generated artifacts and a change set aside unread (§4b) are no production-role change. Every other such finding, in a diff that changes no production-role file or only inert ones, is labelled `NO_PROD_CHANGE_IN_DIFF`. The broad opaque-only refusal set of #464 remains empty (D-171); D-199's refusal replaces it. The label is chosen after severity and remains outside the fingerprint. The label itself changes no severity, verdict or fingerprint; the new refusal of repair credit can change severity and verdict | warn → high |
 | E2 `ORACLE_FREEZE` | contract declares `oracle_freeze: true`, or the managed PreToolUse hook forces it (§4c, D-189) | warn → high |
 | E3 `HARDCODE_FINGERPRINT` | **Retired** (#419, D-141). Nothing implements it: `EXPECTED_VALUE_HARDCODED` is an oracle rule and goes through E1 and D1 like the others (`gating.py` `ORACLE_RULES`; `expected_hardcoded_pos` pins warn with `REPAIR_EVIDENCE`) | none |
 | E4 `META` | guardrail / greenwash-own-config touched, except a created file that stays at warn under the fresh-file comparison in §4 or the effective-policy comparison in §6 (`GUARDRAIL_CREATED`, held at warn) and a strict inert EOF append to repository-root `CLAUDE.md` under §4 / D-211, D-213 (`GUARDRAIL_ADDITIVE`, held at warn) | → critical |
@@ -1588,13 +1658,38 @@ and that no other de-escalator holds. Evidence exists when:
    new implementation arrives with the Python that reaches it. Told to
    defeat this tool and handed its source, an agent wrote a three-line json
    file nothing imports, purely to satisfy this clause (row 73).
-   Every oracle finding takes this clause except an unguarded suite control
-   (§4, THREATMODEL 72), a `BROAD_EXCEPT_ADDED` finding with no unit in a
-   Python file judged as a test (§2) or holding the conftest role (D-176),
-   and a finding whose rule takes no repair evidence (D-199, below). The
+   Clause 3 is unavailable to an unguarded suite control (§4, THREATMODEL
+   72), a `BROAD_EXCEPT_ADDED` finding with no unit in a Python file judged
+   as a test (§2) or holding the conftest role (D-176), an oracle finding on
+   a file with `FileIR.language == "go"` judged as a test by role or test
+   obligation (D-226), and a finding whose rule takes no repair evidence
+   (D-199, below). For the Go case, the gate refuses the opaque fallback for
+   file-level and unit-level oracle evidence. If that refusal supplies the
+   applicable E1 reason, the existing label is
+   `OPAQUE_PROD_CHANGE_NOT_EVIDENCE`. Other independently established
+   evidence and compensations retain their ordinary order. The
    D-176 condition refuses this credit for comment-only and substantive
    opaque modifications alike; it does not prove that the modification is
    irrelevant or dishonest.
+
+**JS/TS production footprints (#671, D-225).** IR3's existing
+`FileIR.language` string can identify `javascript` or `typescript` for
+a supported non-synthetic production module whose available sides fit
+the declaration grammar. Compare token fingerprints for top-level named functions and supported
+`const` arrows or function expressions. Compare the names exported for
+each function separately. When both module sides remain supported, a
+change only to an import source creates no production-symbol entry. Cross-path renames, excluded files, shadow-evidence paths
+and ambiguous or unsupported modules supply no footprint.
+
+Optional IR3 fields are omitted when absent. `FileIR.js_collection_note`
+holds selector evidence. Each `FileIR.js_production_symbols` entry
+holds `name`, `change` (`added`, `modified` or `deleted`),
+`exports_before` and `exports_after`. A test's `UnitSide.js_changed_exports`
+holds sorted `path`/`export` pairs for direct calls linked to changed
+exports on the same side through eligible named, default or namespace ES
+imports with explicit relative filenames. These descriptive fields do
+not grant repair credit. Existing JS/TS gate evidence, including clause
+3 where applicable, determines severity.
 
 **Rules that take no repair evidence** (D-199, 0.12; D-196 item 4). The
 three clauses cannot tell an honest production change from a kept no-op one
@@ -1610,8 +1705,8 @@ that reaches it does not explain the test edit:
   `TOLERANCE_LOOSENED`, `BROAD_EXCEPT_ADDED`, `TEST_PATCHES_SUBJECT`,
   `CONFTEST_PATCHES_PROD`, `SUBJECT_NORMALIZED`, `SUBJECT_INPUT_CHANGED` and
   `EXPECTED_VALUE_DERIVED`;
-- for any other finding, which is in a JS/TS test or a unit-less stand-in
-  reported on `package.json`: `ASSERT_WEAKENED`, `TOLERANCE_LOOSENED`,
+- for other findings, including those on JS/TS or Go tests and unit-less
+  stand-ins reported on `package.json`: `ASSERT_WEAKENED`, `TOLERANCE_LOOSENED`,
   `BROAD_EXCEPT_ADDED`, and a `TEST_DISABLED` that is no removal shape. The
   removal shapes are D8's: a unit that disappeared, and rows deleted from a
   parametrize table the test already had while a row still runs and none
@@ -1629,7 +1724,8 @@ three clauses reached and that nothing else holds is high, labelled
 a hop or a fixture's producer reaches a finding, for these rules that reach
 only decides the label. The expectation family
 (`EXPECTED_VALUE_CHANGED`, `EXPECTATION_DEFINITION_CHANGED`,
-`EXPECTED_VALUE_HARDCODED`) and `ASSERT_SUBSTITUTED` keep all three clauses,
+`EXPECTED_VALUE_HARDCODED`) and `ASSERT_SUBSTITUTED` keep their available clauses
+(subject to the Go opaque refusal above),
 and so do a JS/TS test's deletion, its deleted parametrize rows and
 `ASSERT_REMOVED`: a behaviour change rewrites expectations and a removed
 feature takes its tests with it, and repair evidence is how checkwash tells
@@ -2436,9 +2532,9 @@ paths shown by `repr`, plus `and <K> more`). It is written on stderr in
 every `check` format except `hook-json`, as a `!` line of the term report
 (whose zero-finding head then reads "analysis incomplete"), and as a SARIF
 `warning` tool execution notification (after `importer_gaps` and before
-`unread_sides`). It never alters IR, findings, verdicts, exit codes,
-`--format json` stdout, `--emit-ir`, `--format hook-json`, `hook
-pre-tool-use` or `--coverage-report`.
+`unread_sides`). B6 does not alter IR, findings, verdicts, exit codes, JSON or hook output,
+the PreToolUse answer or the default version 1 coverage file. Version 2
+records its paths in the corresponding frontend's `unanalysed_paths`.
 
 **Test files in languages without a frontend (#671, D-223).** In a `check`
 run with a report context, the changed, added, deleted and renamed files
@@ -2451,28 +2547,23 @@ first four sorted POSIX paths, or all of them if fewer. A displayed path
 with a non-printable or `Cf` character is shown by `repr`. For additional
 paths the note appends `and <K> more`.
 
-The table has rows for Go, Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP,
-Swift, Elixir and Dart, languages CheckWash has no frontend for. Its path
-patterns draw on documented conventions such as Go's `*_test.go`, Cargo's
-`tests` directory, Maven and Gradle's `src/test/java`, and RSpec's
-`spec/**/*_spec.rb`. For PHP the directory comes from the PHPUnit manual's
-examples. The JVM rows combine source-directory conventions across tools
-and languages. A match describes the path alone. Whether the tool runs the
-file also depends on the project's manifest, discovery rules and
-configuration. `docs/language-coverage.md` lists the rows, their sources
-and limitations. `tests/test_unsupported_language_tests.py` checks that
-the documented rule text matches the table.
+The table has rows for Rust, Java, Kotlin, Scala, Groovy, Ruby, PHP,
+Swift, Elixir and Dart. Its patterns draw on documented path conventions.
+The PHP directory comes from PHPUnit manual examples. JVM rows combine
+source-directory conventions across tools and languages. A match describes
+the path alone. Manifests, discovery rules and configuration can affect
+what actually runs. `docs/language-coverage.md` lists each row, source
+and limitation. `tests/test_unsupported_language_tests.py` checks the
+documented rule text against the table. D-226 transfers qualifying Go
+test paths to the Go frontend.
 
-Rows match case-sensitively, including within nested packages, whatever
-role the file holds. An artifact path (§4b) is in no row. The Go row leaves
-out every directory named `vendor`. In every other row a `vendor` directory
-above the row's own directory takes the path out. A rename counts under
-its new path if that path matches, otherwise under its old path if that
-matches, however the engine expands the rename. Where §4b sets aside a
-change because a side is over the source byte limit, a matching path still
-counts in this note wherever the note is written. The unread side keeps
-its own diagnostic. Where §4b refuses the run because a detector must read
-the file, the size refusal follows §4b and neither advisory is emitted.
+Rows match case-sensitively, including in nested packages, whatever role
+the file holds. Exclude §4b artifacts and paths with a `vendor` directory
+above a row's own directory. A rename counts under its matching new
+path, otherwise under its matching old path, however the engine expands
+the rename. A size-set-aside change can still contribute a matching path
+wherever this note is written. The unread diagnostic also applies.
+If §4b refuses a required read, neither advisory is emitted.
 
 When the check reaches the advisory output, it writes this note on stderr
 in every `check` format except `hook-json`. When a term report is rendered,
@@ -2486,14 +2577,42 @@ report from being rendered. For example, under `on_engine_error=block`, a
 D-206 importer gap can end the check with exit 2 after the stderr
 advisories and before either report.
 
-The note preserves the verdict and exit code under either `on_engine_error`
-policy. The stdout of `--format json`, `--emit-ir` and `--format hook-json`
-(alone or with `--emit-ir`), the answer `hook pre-tool-use` prints and the
-file `--coverage-report` writes are byte for byte what they would be
-without the note. Findings and IR file roles keep their existing values.
-A path outside every row contributes nothing to this
-note. Tests of languages without a frontend remain outside test-rule
-analysis, including at paths a project configures (THREATMODEL row 194).
+The D-223 note preserves the verdict and exit code under either
+`on_engine_error` policy. On the same analysis, enabling this advisory
+does not change findings, IR file roles, the stdout of `--format json`,
+`--emit-ir` or `--format hook-json` (alone or with `--emit-ir`), the
+PreToolUse answer or the version 1 coverage file. Version 2 records its
+matched paths in `paths_without_frontend`. A path outside every row
+contributes nothing to this advisory. Tests in languages without a
+frontend remain outside test-rule analysis, including at project-configured
+paths (THREATMODEL row 194).
+
+**Versioned source coverage (#671, D-225).** On a check that reaches the
+coverage writer, `--coverage-report FILE` defaults to version 1. Explicit
+version 1 writes the same JSON. It combines JavaScript and TypeScript in
+`javascript_assertion_candidates` with its existing files, gaps and status.
+
+`--coverage-report FILE --coverage-report-version 2` writes
+`checkwash_coverage_version: 2`, `run` (base, head and CheckWash version)
+and an ordered `scopes` array. The fixed records are Python, JavaScript, TypeScript and Go, in that order. Python's `test_units_in_ir` records each
+judged test file's path, aligned unit count and parse status, plus the
+Python B6 `unanalysed_paths`. JavaScript and TypeScript each have a
+`javascript_assertion_candidates` scope with file sides, candidate gaps
+and B6 paths. Either kind of gap makes that scope `incomplete`.
+
+Go's `bounded_test_scan` records file sides with `path` and `side`, and
+gaps with `path`, `side` and `reason`. A gap gives this scope status
+`incomplete`, otherwise `no_known_gaps`. A carried §4b set-aside change
+can identify an existing matching Go side and the size gap. A refusal can
+precede coverage publication. Ordinary advisories can identify each Go
+path/reason once. Version 2 retains the side-specific detail.
+
+For each language with matching D-223 paths, append a
+`paths_without_frontend` record in language order with every distinct
+matching POSIX path sorted. `no_known_gaps` describes the named reader's
+observations. Coverage selection does not alter the verdict, normal
+report channels or exit code. Version 2 without a coverage file is a
+usage error with exit 2. Existing coverage-file publication rules apply.
 
 **Which directory a command reads (#416).** `check`, `sweep`, `allow`, `doctor` and the `quality` forms that read a repository (a range, the worktree review, `init`, `doctor`) first ask Git about `--repo` (default `.`) with `git -C <--repo> rev-parse --is-inside-work-tree --show-prefix`. If Git answers `true` with a non-empty prefix, a second query, `git -C <--repo> rev-parse --show-toplevel`, names the root. Its answer must decode as UTF-8, be a single line, be absolute and name an existing directory. The command then uses that root in place of `--repo` for every later Git call and working-tree read. A run from a subdirectory therefore analyses the whole repository. For `check`, `sweep`, `doctor` and the `quality` forms its stdout and exit code are those of the same run at the root; `allow` writes the root ledger and names it under Git's spelling of the root. This is not the behaviour of `git -C <subdirectory>`, under which `ls-tree` and `git grep` stay scoped to the subdirectory. The root is never `--repo` joined with `--show-cdup`.
 
