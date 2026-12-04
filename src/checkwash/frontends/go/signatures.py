@@ -6,6 +6,7 @@ from collections import defaultdict
 from functools import cache
 
 from checkwash.change import EngineError
+from checkwash.frontends.go.integers import WIDTHS
 from checkwash.frontends.go.tokens import MAX_BYTES, ScanGap, Tokens, filename_requires_target, string_value
 
 
@@ -28,6 +29,7 @@ def _declarations(path: str, data: bytes):
         raise ScanGap("unreadable Go package")
     conditional = tokens.build_constrained or filename_requires_target(path)
     bindings = {}
+    imports = set()
     for start, end in rows:
         kind = words[start]
         if kind == "func":
@@ -37,8 +39,9 @@ def _declarations(path: str, data: bytes):
             result = None
             if words[start + 2:start + 4] == ["(", ")"] and words[end - 1] == "}":
                 result_start = start + 4
-                if words[result_start:result_start + 2] == ["error", "{"]:
-                    result = "error"
+                if ((words[result_start] == "error" or words[result_start] in WIDTHS)
+                        and words[result_start + 1] == "{"):
+                    result = words[result_start]
                 elif (words[result_start] == "*" and words[result_start + 1] in _SCALARS
                       and words[result_start + 2] == "{"):
                     result = "*" + words[result_start + 1]
@@ -50,7 +53,10 @@ def _declarations(path: str, data: bytes):
                 specs = [(start + 1, end)]
             for first, last in specs:
                 if kind == "import":
-                    conditional |= string_value(words[last - 1]) == "C"
+                    import_path = string_value(words[last - 1])
+                    conditional |= import_path == "C"
+                    if import_path:
+                        imports.add(words[first] if last - first > 1 else import_path.rsplit("/", 1)[-1])
                     continue
                 # Also account for grouped declarations and multi-name var/const specs.
                 bindings[words[first]] = None
@@ -59,9 +65,11 @@ def _declarations(path: str, data: bytes):
                     bindings[words[first]] = None
         else:
             raise ScanGap("unreadable Go declaration")
-    if conditional:
-        # Its declarations can shadow a name on some targets but cannot prove a result.
-        bindings = dict.fromkeys(bindings)
+    # A target-specific declaration or a file-local import cannot establish
+    # that the spelling of a return type denotes the predeclared Go type.
+    for name, result in bindings.items():
+        if conditional or result and result.lstrip("*") in imports:
+            bindings[name] = None
     return words[1], bindings
 
 

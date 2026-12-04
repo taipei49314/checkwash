@@ -11,7 +11,7 @@ from checkwash import cli
 # These functions also run as native Go witnesses: CW_SAMPLE_INPUT=7 is good,
 # 0 supplies an error interface containing a nil pointer, and 4 supplies
 # distinct pointers to equal integers. Only total_test.go changes in Git.
-PRODUCT = '''package directcheck
+INTEGER_PRODUCT = '''package directcheck
 
 import (
     "errors"
@@ -29,7 +29,9 @@ func Issue() error {
     if Total() == 7 { return nil }
     return errors.New("sample input differs")
 }
+'''
 
+PRODUCT = INTEGER_PRODUCT + '''
 type sampleError struct{}
 func (*sampleError) Error() string { return "sample" }
 

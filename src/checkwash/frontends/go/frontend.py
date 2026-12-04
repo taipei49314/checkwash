@@ -8,6 +8,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
+from checkwash.frontends.go import integers
 from checkwash.frontends.go.conditions import boolean_condition, orient_comparison
 from checkwash.frontends.go.tokens import KEYWORDS, MAX_BYTES, ScanGap, Tokens, filename_requires_target, string_value
 from checkwash.frontends.model import ParsedFile, ParsedUnit
@@ -23,7 +24,7 @@ _TESTIFY = {
     "Equal": "==", "NotEqual": "!=", "Less": "<", "LessOrEqual": "<=", "Greater": ">", "GreaterOrEqual": ">=",
     "Nil": "nil", "NotNil": "notnil", "True": "true", "False": "false", "NoError": "nil", "Error": "notnil",
 }
-_UNJUDGED = {"ElementsMatch", "JSONEq", "Regexp", "WithinDuration", "InDelta", "ErrorAs", "ErrorIs"}
+_UNJUDGED = {"ElementsMatch", "JSONEq", "Regexp", "WithinDuration", "ErrorAs", "ErrorIs"}
 _IMPORTS = {"testing", "github.com/stretchr/testify/assert", "github.com/stretchr/testify/require"}
 _MAX_UNITS = 256
 _MAX_ROWS = 256
@@ -83,6 +84,8 @@ def _literal_type(source: str) -> str | None:
 
 @dataclass
 class GoFile(ParsedFile):
+    integer_tests: dict[str, integers.IntegerTest] = field(default_factory=dict)
+    integer_methods: dict[str, set[str]] = field(default_factory=dict)
     unread_roots: frozenset[str] = frozenset()
     comparisons: Counter[_Comparison] = field(default_factory=Counter)
     typed_comparisons: dict[_Operands, list[_TypedComparison] | None] = field(default_factory=dict)
@@ -97,6 +100,8 @@ def _test_name(word: str) -> bool:
 @dataclass
 class Reader:
     tokens: Tokens
+    integer_tests: dict[str, integers.IntegerTest] = field(default_factory=dict)
+    integer_methods: dict[str, set[str]] = field(default_factory=dict)
     imports: dict[str, str] = field(default_factory=dict)
     units: list[ParsedUnit] = field(default_factory=list)
     gaps: set[str] = field(default_factory=set)
@@ -179,6 +184,7 @@ class Reader:
         for group in self.bool_assertions.values():
             uses.subtract(a.right_literal for a, _ in group if a.right_literal in _BOOL_NAMES)
         return GoFile(parse_ok=True, units=self.units, declares_tests=bool(self.units),
+                      integer_tests=self.integer_tests, integer_methods=self.integer_methods,
                       frontend_gaps=tuple(sorted(self.gaps)), unread_roots=frozenset(self.unread_roots),
                       comparisons=self.comparisons, typed_comparisons=self.typed_comparisons,
                       bool_assertions=self.bool_assertions,
@@ -279,7 +285,7 @@ class Reader:
                     self.gap(root, "Go subtest name or callback outside the supported form")
             elif head in packages:
                 count = len(side.assertions)
-                self.testify(first, last, receiver, method, side, root)
+                self.testify(first, last, receiver, method, side, root, name)
                 if len(side.assertions) > count:
                     # A computed Testify message argument can mutate an operand before the next check.
                     simple_args = all(b == a + 1 for a, b in tok.parts(first + 4, last - 1, ","))
@@ -288,6 +294,11 @@ class Reader:
             elif (head == receiver and method not in {"Helper", "Log", "Logf", "Parallel", "Name"}
                   or head != receiver and receiver in words[first + 4:last - 1]):
                 self.gap(root, "Go testing binding used outside a supported call")
+
+        if depth == 0 and root not in self.unread_roots:
+            numeric = integers.read_test(tok, body, end, side.assertions, receiver, packages)
+            if numeric is not None:
+                self.integer_tests[name] = numeric
 
     def record_comparison(self, unit: str, assertion: Assertion, method: str, scalar_types: dict[str, str],
                           preceding: bytes, bindings: _ReturnBindings | None, statement: int | None) -> None:
@@ -368,13 +379,18 @@ class Reader:
         self.assertion(side, first, body, relation, actual, expected, negated=negated)
         return True
 
-    def testify(self, first: int, last: int, receiver: str, method: str, side: UnitSide, root: str) -> None:
+    def testify(self, first: int, last: int, receiver: str, method: str, side: UnitSide, root: str, unit: str) -> None:
         tok = self.tokens
         args = list(tok.parts(first + 4, last - 1, ","))
         if not args or self.words[slice(*args[0])] != [receiver]:
             self.gap(root, "Testify receiver outside the supported form")
             return
         base = method.removesuffix("f")
+        if base in integers.METHODS:
+            self.integer_methods.setdefault(unit, set()).add(base)
+            self.gaps.add(integers.GAP)
+            self.assertion(side, first, last, "unknown", "", "")
+            return
         relation = _TESTIFY.get(base)
         if relation is None:
             self.gaps.add("Testify method outside the strength inventory")
@@ -627,19 +643,46 @@ def comparable_sides(before: GoFile | None, after: GoFile | None, *,
     sides = [parsed for parsed in (before, after) if parsed is not None]
     ok = all(parsed.parse_ok for parsed in sides)
     unread = {name for parsed in sides for name in parsed.unread_roots}
+    resolved: set[str] = set()
     if ok and before is not None and after is not None:
         before, after = _boolean_rewrites(before, after)
         removed = {key[:3] for key in before.comparisons - after.comparisons}
         added = {key[:3] for key in after.comparisons - before.comparisons}
         if changes := removed & added:
             before, after = _typed_rewrites(before, after, changes, return_types)
-    if ok and not unread:
+        numeric = before.integer_methods.keys() | after.integer_methods.keys()
+        if numeric and return_types is not None:
+            signatures = None
+            old_by_span, new_by_span = {}, {}
+            for name in sorted(numeric - unread):
+                old, new = before.integer_tests.get(name), after.integer_tests.get(name)
+                if old is None or new is None:
+                    continue
+                if signatures is None:
+                    signatures = return_types()
+                proof = integers.compare(old, new, signatures.get(old.factory))
+                if proof is not None:
+                    resolved.add(name)
+                    a, b = proof
+                    old_by_span.update((fact.span, fact) for fact in a)
+                    new_by_span.update((fact.span, fact) for fact in b)
+            before = _replace_assertions(before, old_by_span)
+            after = _replace_assertions(after, new_by_span)
+    for parsed in sides:
+        # Without type evidence, preserve the former unread-root behavior
+        # for Positive/NotZero. InDelta still records an unranked assertion.
+        unread.update(unit.partition("/")[0] for unit, methods in parsed.integer_methods.items()
+                      if unit not in resolved and methods & {"Positive", "NotZero"})
+    if ok and not unread and not resolved:
         return before, after
 
     def keep(parsed: GoFile | None) -> GoFile | None:
         if parsed is None:
             return None
         units = [u for u in parsed.units if ok and u.qualname.partition("/")[0] not in unread]
-        return replace(parsed, units=units)
+        gaps = parsed.frontend_gaps
+        if parsed.integer_methods.keys() <= resolved:
+            gaps = tuple(gap for gap in gaps if gap != integers.GAP)
+        return replace(parsed, units=units, frontend_gaps=gaps)
 
     return keep(before), keep(after)

@@ -43,6 +43,7 @@ def test_frontend_matrix_covers_rules_and_cites_the_expected_fixtures():
 
 
 def _check_go_api_inventory():
+    from checkwash.frontends.go import integers
     from checkwash.frontends.go.frontend import _FAIL, _SKIP, _TESTIFY, _UNJUDGED, parse_go
     from checkwash.ir.diffalign import align_file
 
@@ -97,7 +98,7 @@ def _check_go_api_inventory():
                 call = f"api.{name}(t, {args}{message})\n"
                 parsed = parse_go((head + call + "}").encode())
                 [fact] = parsed.units[0].side.assertions
-                if predicate == "unknown":
+                if predicate in {"unknown", "integer-dependent"}:
                     assert fact.form == "unknown" and fact.strength is None and parsed.frontend_gaps
                 else:
                     assert (fact.predicate, fact.positive) == (predicate, polarity == "positive")
@@ -109,7 +110,8 @@ def _check_go_api_inventory():
                 assert not unchanged.assertions_removed and len(unchanged.assertion_pairs) == 1, name
                 assert len(loss.assertions_removed) == 1, name
     assert {m for m, predicate in methods.items() if predicate == "unknown"} == _UNJUDGED
-    assert methods.keys() == _TESTIFY.keys() | _UNJUDGED
+    assert {m for m, predicate in methods.items() if predicate == "integer-dependent"} == integers.METHODS
+    assert methods.keys() == _TESTIFY.keys() | _UNJUDGED | integers.METHODS
 
 
 def test_failure_ledger_preserves_lettered_fixture_references(tmp_path):

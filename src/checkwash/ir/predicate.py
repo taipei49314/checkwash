@@ -75,6 +75,8 @@ _SPELLING = {
     "go_nil_value": ("nil interface or typed nil value", "non-nil underlying value"),
     "go_pointer_identity": ("same pointer", "distinct pointers"),
     "go_pointee_equal": ("pointers equal by contents", "pointers unequal by contents"),
+    "go_int_positive": ("positive integer", "non-positive integer"),
+    "go_int_nonzero": ("nonzero integer", "zero integer"),
 }
 
 # The value space each family partitions. Presence: null, undefined, true,
@@ -97,6 +99,8 @@ _EQUALITY_MEMBERS = {"eq_strict": frozenset({"strict"}), "eq_loose": frozenset({
 # particular pair. They do not participate in the JS/Python key families.
 _GO_NIL_UNIVERSE = frozenset({"nil", "typed_nil", "value"})
 _GO_NIL_MEMBERS = {"go_nil_interface": frozenset({"nil"}), "go_nil_value": frozenset({"nil", "typed_nil"})}
+_GO_INT_UNIVERSE = frozenset({"negative", "zero", "positive"})
+_GO_INT_MEMBERS = {"go_int_positive": frozenset({"positive"}), "go_int_nonzero": frozenset({"negative", "positive"})}
 _GO_POINTER_UNIVERSE = frozenset({"same", "equal_contents", "different"})
 GO_POINTER_MEMBERS = {
     "go_pointer_identity": frozenset({"same"}), "go_pointee_equal": frozenset({"same", "equal_contents"}),
@@ -238,6 +242,8 @@ def relation(before: Assertion, after: Assertion) -> str | None:
     if old_key not in KEYS or new_key not in KEYS:
         if old_key in _GO_NIL_MEMBERS and new_key in _GO_NIL_MEMBERS:
             universe, members = _GO_NIL_UNIVERSE, _GO_NIL_MEMBERS
+        elif old_key in _GO_INT_MEMBERS and new_key in _GO_INT_MEMBERS:
+            universe, members = _GO_INT_UNIVERSE, _GO_INT_MEMBERS
         elif (old_key in GO_POINTER_MEMBERS and new_key in GO_POINTER_MEMBERS
               and before.operand_source == after.operand_source):
             universe, members = _GO_POINTER_UNIVERSE, GO_POINTER_MEMBERS
