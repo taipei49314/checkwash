@@ -18,6 +18,31 @@ The previous public release is v0.14.0. Its tag object
 Tag creation and public distribution require a separate instruction.
 [Candidate guide and limits](releases/v0.15.0-candidate.md)
 
+### Pre-tag review fixes after PR #681
+
+Nelson authorized six fixes, their regression tests and another pre-tag qualification.
+
+> 把這輪六項都修完，先修兩個 P1，把這次重現的案例補進回歸測試。整合後重跑 v0.15.0 發版前驗收，WSL 3.13 全套要過，停在打 tag 前。
+
+The release base is cbdff61922949b0fc3426e6bcd305ccc728c316f. The fixed-corpus comparison used the published
+v0.14.0 zipapp at 411d0bfb6628198bc80851d2cba046d0d8862af9 and frozen source 33007b2eaedea2d567d74f844ad9bdc5d8ad1330, with src tree 0a7921af55b37ceed2cdc71a6425862d950cc383.
+It ran on Windows CPython 3.11.9 on the authorized PJU host. All 3,600
+candidate ranges ran again. The audit verified the public run's original
+10,800 records and the candidate's 10,800 records against the same range
+manifest f6281caad596c5d6f054dd8f0050abb21d63a803fa7bf2fa3f6c694d05559de2. All outcomes matched. The two
+engines completed the three targeted uvloop diagnostics with zero findings.
+The delegated D-176 acceptance covers this source and the D-196 own-pin
+edit. The remaining 6,554 historical entries are unmeasured.
+
+The fixed-corpus archive has SHA-256 2c4470519fc98be2b8d803cdc1291d0cd3dfa7ac2c11f1e9a628f3f302bb2f95.
+Its audit summary has SHA-256 60659e51eb8e8a930fab1a24b02d81b0ee695cf1eac867f22f7154a0fcb015a9. The comparison
+found zero new HIGH or CRITICAL findings and zero verdict movements.
+Full qualification on WSL Python 3.13 is required. The Windows/WSL six-leg
+batch runs on the final PR head. The subsequent hosted source-at-M checkpoint
+checks six Ubuntu/macOS environments, the Action at A and matching corpus
+bytes. Nelson reserved tagging and publication for a separate instruction.
+[Candidate results](releases/v0.15.0-candidate.md#review-fixes-after-pr-681) · [Release PR #682](https://github.com/taipei49314/checkwash/pull/682)
+
 ### Pre-tag correction after PR #679
 
 Nelson requested a correction of the integrated candidate and another pre-tag

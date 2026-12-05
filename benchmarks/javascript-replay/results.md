@@ -385,6 +385,17 @@ the first 0.15.0 candidate, including each source span. This comparison
 uses the sealed public 0.14.0 run from Run 14 and fresh candidate outputs.
 [Release comparison and source identities](../../docs/RELEASING.md#pre-tag-correction-after-pr-679)
 
+## Run 16. Six pre-tag review fixes for 0.15.0
+
+On 1,800 fixed JS/TS first-parent pairs, public v0.14.0 and source 33007b2eaedea2d567d74f844ad9bdc5d8ad1330
+each passed 1,748, blocked 50
+and produced engine errors on 2. Each of six
+repositories contributed 300 pairs. The companion 1,800 Python pairs also
+retained their verdicts. The audit verified all candidate runs and the
+sealed public v0.14.0 stdout, stderr and exit records on the same host.
+The aggregate produced zero new HIGH or CRITICAL findings.
+[Release record](../../docs/RELEASING.md#pre-tag-review-fixes-after-pr-681)
+
 ## What these runs do not show
 
 - **A false-positive rate.** The 39 commits that v0.7.0 and v0.8.0 both
