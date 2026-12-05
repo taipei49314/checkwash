@@ -9,6 +9,10 @@ has the current install commands and Action pin, and the
 version, commit and download bytes behind them. A new publication record
 starts from the [publication record template](publication-record-template.md).
 
+## v0.15.0 candidate
+
+[Language coverage, repair evidence and known limits](v0.15.0-candidate.md)
+
 ## v0.14.0
 
 CheckWash 0.14.0 adds opt-in limits for large-repository range checks, reports
