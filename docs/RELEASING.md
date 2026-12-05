@@ -18,6 +18,41 @@ The previous public release is v0.14.0. Its tag object
 Tag creation and public distribution require a separate instruction.
 [Candidate guide and limits](releases/v0.15.0-candidate.md)
 
+### Pre-tag correction after PR #679
+
+Nelson requested a correction of the integrated candidate and another pre-tag
+qualification after the code review found issues in the JS/TS and Go frontends.
+
+> 把剩下五項和 skip/todo 的誤報也修完，連同 P1 一起整合，重跑 v0.15.0 發版前驗收。停在打 tag 前。
+
+[Correction PR #681](https://github.com/taipei49314/checkwash/pull/681)
+starts at the previous release merge `6933b46af95179d9e25c7af1cc6f347a71655cec`.
+Its first commit restores the public Action pin. The reviewed collector for
+this correction is `50f137fa172e0fe2db2d69f97a73f74575017905` on
+`review/collector-d-0150-20261205`. The fixed comparison uses engineering
+commit `3eadbdf215f084a997ea5757352d2be314443fb7`, with `src/` tree
+`b3bb59a4695444393a32fc0d09426ad7dc49abb0`.
+
+The final source ran all 3,600 pairs on the same Windows CPython
+3.11.9 host as the superseded source and the public 0.14.0 zipapp. Its
+comparison reuses the public run's verified 10,800 original stdout, stderr
+and exit records from the same manifest `f6281caad596c5d6f054dd8f0050abb21d63a803fa7bf2fa3f6c694d05559de2`.
+The audit checked 21,600 original streams and exit records from 7,200 CLI
+calls. All 3,600 outcomes matched. The owner movement list was empty and
+the comparison found zero new HIGH or CRITICAL findings. The audit summary
+has SHA-256 `ec31be985e2fd271f907454b122cd53e890089a7b885d883995ba71972d91925` and the evidence archive
+has SHA-256 `04862ebd5d1117e8bb082df2a65faca33c92a31d77933c6cb56ac8be9c19a9fc`.
+
+The three additional uvloop first-parent pairs passed on both engines with
+zero findings. The Python failure-relay recognizer and the reviewed Python
+gate condition match the first 0.15.0 candidate. After the fresh replay
+and source comparison, the Codex release coordinator accepts the delegated
+D-176 remaining-history risk on this corrected source and the own-pin edit
+allowed by D-196. Outcomes on the 6,554 unmeasured historical entries
+remain unknown. [Results by language](releases/v0.15.0-candidate.md#correction-from-pr-681)
+
+### Initial candidate from PR #679
+
 The release base is the [merge of #678](https://github.com/taipei49314/checkwash/commit/50f137fa172e0fe2db2d69f97a73f74575017905).
 The release bridge runs the reviewed collector at `50f137fa172e0fe2db2d69f97a73f74575017905`
 from `review/collector-d-0150-20261205`. [Seven-round integration](https://github.com/taipei49314/checkwash/issues/671)

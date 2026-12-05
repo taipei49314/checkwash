@@ -34,6 +34,214 @@ def test_same_file_callback_owns_its_assertion(setup, registration):
     assert javascript_coverage_gaps(source, parsed, "sum.test.js", "after") == []
 
 
+@pytest.mark.parametrize("setup,callee", [
+    ("import {test} from 'node:test';", "test"),
+    ("import {test as it} from 'node:test';", "it"),
+    ("import test from 'node:test';", "test"),
+    ("import * as suite from 'node:test';", "suite.it"),
+    ("const test = require('node:test');", "test"),
+    ("const {test: it} = require('node:test');", "it"),
+    ("const node = require('node:test');", "node.test"),
+    ("import {it} from 'node:test';", "it.only"),
+])
+def test_node_options_extraction_preserves_named_callback(setup, callee):
+    shared = setup + "\nfunction verify(ctx) { ctx.assert.strictEqual(total(), 3); }\n"
+    before = (shared + f"{callee}('sum', {{timeout: 500}}, verify);").encode()
+    after = (shared + f"const opts = {{timeout: 500}}; {callee}('sum', opts, verify);").encode()
+    for source in (before, after):
+        parsed = parse_javascript(source)
+        [unit] = parsed.units
+        [assertion] = unit.side.assertions
+        assert assertion.inherited and assertion.strength == S.EXACT_VALUE
+        assert javascript_coverage_gaps(source, parsed, "sum.test.js", "after") == []
+    _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                   Config(), Contract(), [], date(2026, 12, 5))
+    assert (verdict, findings) == ("pass", [])
+
+
+@pytest.mark.parametrize("flag", ["skip", "todo"])
+def test_node_liveness_survives_options_extraction_in_both_directions(flag):
+    setup = "import test from 'node:test'; function verify(t) { t.assert.strictEqual(total(), 3); }\n"
+    inline = (setup + f"test('sum', {{{flag}: true}}, verify);").encode()
+    local = (setup + f"const opts = {{{flag}: true}}; test('sum', opts, verify);").encode()
+    active = local.replace(b": true", b": false")
+    for source in (inline, local):
+        [unit] = parse_javascript(source).units
+        [marker] = unit.side.markers
+        assert marker.name == "test.skip" and source[slice(*marker.span)] == f"{flag}: true".encode()
+    for before, after in ((inline, local), (local, inline), (active, local)):
+        _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                       Config(), Contract(), [], date(2026, 12, 5))
+        if before == active:
+            assert verdict == "block" and [(f.rule, f.severity) for f in findings] == [("TEST_DISABLED", "high")]
+        else:
+            assert (verdict, findings) == ("pass", [])
+
+
+@pytest.mark.parametrize("wrapper", ["({obj})", "({obj} as const)", "({obj} satisfies Options)"])
+def test_wrapped_node_options_have_the_same_liveness_at_their_original_property(wrapper):
+    setup = "import test from 'node:test'; type Options = {skip?: boolean, todo?: boolean};\n"
+    callback = "(t) => { t.assert.strictEqual(total(), 3); }"
+    for flag in ("skip", "todo"):
+        prop = f"{flag}: true"
+        wrapped = wrapper.format(obj="{" + prop + "}")
+        inline = (setup + f"test('sum', {wrapped}, {callback});").encode()
+        local = (setup + f"const opts = {wrapped}; test('sum', (opts as Options), {callback});").encode()
+        for source in (inline, local):
+            [unit] = parse_javascript(source).units
+            [marker] = unit.side.markers
+            assert marker.name == "test.skip" and source[slice(*marker.span)] == prop.encode()
+            foreign = source.replace(b"from 'node:test'", b"from 'ava'")
+            assert not any(u.side.markers for u in parse_javascript(foreign).units)
+        for before, after in ((inline, local), (local, inline)):
+            for active in (False, True):
+                old = before.replace(b": true", b": false") if active else before
+                _, findings, verdict = analyze([FileChange("sum.test.ts", "modified", old, after)],
+                                               Config(), Contract(), [], date(2026, 12, 5))
+                assert (verdict, [(f.rule, f.severity) for f in findings]) == (
+                    ("block", [("TEST_DISABLED", "high")]) if active else ("pass", []))
+
+
+@pytest.mark.parametrize("callback", ["async child => { BODY; }", "verify"])
+def test_node_subtest_owns_its_callback_and_reports_real_assertion_removal(callback):
+    check = "child.assert.strictEqual(total(), 3)"
+    setup = ("const {test} = require('node:test');\n"
+             + (f"async function verify(child) {{ {check}; }}\n" if callback == "verify" else ""))
+    register = ("test('parent', async outer => { await outer.test('child', OPTS, "
+                + callback.replace("BODY", check) + "); });")
+    inline = (setup + register.replace("OPTS", "{skip: false}")).encode()
+    local = (setup + "const opts = {skip: false};\n" + register.replace("OPTS", "opts")).encode()
+    for source in (inline, local):
+        parent, child = parse_javascript(source).units
+        assert (parent.qualname, parent.side.assertions, child.qualname) == ("parent", [], "child")
+        [assertion] = child.side.assertions
+        assert assertion.text == check and assertion.strength == S.EXACT_VALUE
+        assert assertion.inherited == (callback == "verify")
+    for flag, before, after, expected in [
+        ("equivalent options", inline, local, []),
+        ("removed assertion", local, local.replace(check.encode(), b"void total()"), ["ASSERT_REMOVED"]),
+        ("real skip", local, local.replace(b"skip: false", b"skip: true"), ["TEST_DISABLED"]),
+    ]:
+        _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                       Config(), Contract(), [], date(2026, 12, 5))
+        assert (verdict, [(f.rule, f.severity) for f in findings]) == (
+            "block" if expected else "pass", [(rule, "high") for rule in expected]), flag
+
+
+def test_only_proven_node_receivers_register_nested_test_contexts():
+    source = b"""import {it} from 'node:test';
+    function verify(child) { child.assert.strictEqual(total(), 3); }
+    it('parent', async parent => {
+        await parent.test('middle', async own => { await own.test('leaf', verify); });
+        { const parent = other; parent.test('shadowed', verify); }
+        other.test('ordinary', child => { child.assert.strictEqual(total(), 3); });
+        const test = parent.test; test('detached', verify);
+    });
+    t.test('unbound receiver', verify);
+    """
+    counts = {u.qualname: len(u.side.assertions) for u in parse_javascript(source).units}
+    assert counts == {"parent": 0, "middle": 0, "leaf": 1, "shadowed": 0,
+                      "ordinary": 0, "detached": 0, "unbound receiver": 0}
+
+
+@pytest.mark.parametrize("shape", ["async function parent(outer) { BODY }",
+                                   "const parent = async outer => { BODY };"])
+def test_extracting_the_parent_keeps_its_child_test_context(shape):
+    setup = "import test from 'node:test'; function verify(inner) { inner.assert.strictEqual(total(), 3); }\n"
+    for callback in ("verify", "inner => { inner.assert.strictEqual(total(), 3); }"):
+        child = f"await outer.test('child', {callback});"
+        inline = (setup + f"test('parent', {{timeout:500}}, async outer => {{ {child} }});").encode()
+        named = (setup + shape.replace("BODY", child) + "\nconst opts={timeout:500}; test('parent',opts,parent);").encode()
+        for before, after in ((inline, named), (named, inline)):
+            parsed = parse_javascript(after)
+            [assertion] = next(u for u in parsed.units if u.qualname == "child").side.assertions
+            assert assertion.strength == S.EXACT_VALUE
+            assert javascript_coverage_gaps(after, parsed, "sum.test.js", "after") == []
+            _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                           Config(), Contract(), [], date(2026, 12, 5))
+            assert (verdict, findings) == ("pass", [])
+        for foreign_use in ("elsewhere(parent);", "parent(nonNodeContext);", "export {parent};"):
+            child_unit = next(u for u in parse_javascript(named + foreign_use.encode()).units if u.qualname == "child")
+            assert child_unit.side.assertions == []
+
+
+def test_shared_node_options_keep_lexical_scope_and_property_provenance():
+    source = b"""const {it} = require('node:test');
+    function verify() {}
+    const opts = ({timeout: 500, todo: 'pending'} as const);
+    it('outer', (opts), verify);
+    { const opts = {todo: false}; it('inner', opts, verify); }
+    it('reused', opts, verify);"""
+    assert [(u.qualname, [m.name for m in u.side.markers]) for u in parse_javascript(source).units] == [
+        ("outer", ["test.skip"]), ("inner", []), ("reused", ["test.skip"])]
+
+
+@pytest.mark.parametrize("declaration,change,callee", [
+    ("let opts = {skip:true};", "opts = {skip:false};", "test"),
+    ("const opts = {skip:true};", "opts.skip = false;", "test"),
+    ("const opts = {skip:true};", "const alias = opts; alias.skip = false;", "test"),
+    ("const opts = {skip:true};", "configure(opts);", "test"),
+    ("const opts = {skip:true};", "`value: ${configure(opts)}`;", "test"),
+    ("export const opts = {skip:true};", "", "test"),
+    ("const opts = {skip:true, ...overrides};", "", "test"),
+    ("const opts = {skip:true};", "", "other.test"),
+    ("const opts = {skip:true};", "", "factory().test"),
+])
+def test_node_liveness_ignores_options_with_unproven_values_or_runner(declaration, change, callee):
+    source = ("import test from 'node:test'; function verify() {}\n"
+              + declaration + change + f"{callee}('sum', opts, verify);").encode()
+    assert not any(u.side.markers for u in parse_javascript(source).units)
+
+
+@pytest.mark.parametrize("initializer,argument", [
+    ("{timeout: 500}", "(opts)"),
+    ("({timeout: 500} as const)", "opts"),
+    ("{timeout: 500} satisfies Options", "opts"),
+    ("{timeout: 500}", "((opts) as Options)"),
+])
+def test_node_options_wrappers_preserve_the_callback(initializer, argument):
+    source = ("import {test} from 'node:test'; type Options = {timeout: number};\n"
+              "function verify(ctx) {ctx.assert.strictEqual(total(), 3);}\n"
+              f"const opts = {initializer}; test('sum', {argument}, verify);").encode()
+    [unit] = parse_javascript(source).units
+    assert [a.left for a in unit.side.assertions] == ["total()"]
+
+
+@pytest.mark.parametrize("setup", [
+    "import test from 'ava';",
+    "import {test} from '@jest/globals';",
+    "import {test} from 'vitest';",
+    "import type {test} from 'node:test';",
+    "const test = ownRunner;",
+    "",
+])
+def test_third_named_argument_needs_a_node_registration(setup):
+    source = (setup + "\nconst opts = {timeout: 500}; function verify() { expect(total()).toBe(3); }"
+              "\ntest('sum', opts, verify);").encode()
+    assert not any(unit.side.assertions for unit in parse_javascript(source).units)
+
+
+@pytest.mark.parametrize("setup", ["import test from 'ava';", "import {test} from 'node:test';"])
+def test_function_in_second_position_keeps_ownership(setup):
+    source = (setup + "\nfunction check() { expect(first()).toBe(1); }"
+              "\nfunction extra() { expect(second()).toBe(2); }"
+              "\ntest('sum', check, extra);").encode()
+    [unit] = parse_javascript(source).units
+    assert [a.left for a in unit.side.assertions] == ["first()"]
+
+
+@pytest.mark.parametrize("options", [
+    "let opts = {}; opts = otherCallback;",
+    "const opts = {fn: otherCallback}.fn;",
+    "const opts = ({} as const) && otherCallback;",
+    "import opts from './value.js';",
+])
+def test_unknown_node_overload_does_not_claim_the_third_argument(options):
+    source = ("import {test} from 'node:test';\n" + options
+              + "\nfunction verify() { expect(total()).toBe(3); } test('sum', opts, verify);").encode()
+    assert not any(unit.side.assertions for unit in parse_javascript(source).units)
+
+
 def test_hoisted_callback_has_a_separate_assertion_in_each_unit():
     parsed = parse_javascript(b"it('sum A', verify); it('sum B', verify);\n"
                               b"function verify() { expect(total()).toEqual(3); }")

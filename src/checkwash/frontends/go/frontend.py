@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -96,8 +97,18 @@ class GoFile(ParsedFile):
     other_bool_uses: frozenset[str] = frozenset()
 
 
+def _go_identifier(word: str) -> bool:
+    return (bool(word) and (word[0] == "_" or word[0].isalpha())
+            and all(c == "_" or c.isalpha() or c.isdecimal() for c in word[1:]))
+
+
 def _test_name(word: str) -> bool:
-    return word.startswith("Test") and word.isidentifier() and (len(word) == 4 or not word[4].islower())
+    # cmd/go tests the first rune after Test with unicode.IsLower (category Ll).
+    # Go 1.27's src/unicode/tables.go (Unicode 17.0.0) moved U+0295 from Ll to
+    # Lo. Python 3.11–3.13 still classify this letter using the earlier tables.
+    return word.startswith("Test") and (
+        len(word) == 4 or word[4] == "\u0295" or unicodedata.category(word[4]) != "Ll"
+    )
 
 
 @dataclass
@@ -162,9 +173,10 @@ class Reader:
             if words[start] != "func" or end - start < 4:
                 raise ScanGap("unreadable Go top-level declaration")
             name = words[start + 1]
+            if name != "(" and not _go_identifier(name):
+                raise ScanGap("unreadable Go function declaration")
             if not _test_name(name):
-                if ((not name.isidentifier() and name != "(")
-                        or not any(words[i] == "(" for i in tok.top(start + 2, end))
+                if (not any(words[i] == "(" for i in tok.top(start + 2, end))
                         or words[end - 1] in {"=", ",", "."}):
                     raise ScanGap("unreadable Go function declaration")
                 if name.startswith(("Benchmark", "Fuzz", "Example")):

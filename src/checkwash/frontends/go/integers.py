@@ -24,7 +24,8 @@ METHODS = frozenset(METHOD_GAPS)
 SIGNED = {"int": 32, "int8": 8, "int16": 16, "int32": 32, "int64": 64, "rune": 32}
 UNSIGNED = {"uint": 32, "uint8": 8, "uint16": 16, "uint32": 32, "uint64": 64, "byte": 8}
 WIDTHS = {**SIGNED, **UNSIGNED}
-_DECIMAL = re.compile(r"(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?|\.[0-9]+(?:[eE][+-]?[0-9]+)?")
+# A leading zero implies octal only for an integer literal, never for a float.
+_DECIMAL = re.compile(r"0|[1-9][0-9]*|" + binary64.DECIMAL_FLOAT)
 
 
 def _radius(source: str) -> int | None:

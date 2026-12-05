@@ -91,6 +91,8 @@ class ReportContext:
     go_files: list[tuple[str, str]] = field(default_factory=list)
     go_gaps: list[tuple[str, str, str]] = field(default_factory=list)
     _go_notes: set[tuple[str, str]] = field(default_factory=set, init=False, repr=False)
+    # V1 uses a JS/TS change's destination on both sides. V2 exposes the snapshot paths.
+    coverage_base_paths: dict[str, str] = field(default_factory=dict)
 
     def snapshot(self, path: str, side: int, data: bytes | None) -> None:
         if self.collect_locations and data is not None:

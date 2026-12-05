@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 
 from checkwash import __version__
@@ -32,15 +32,25 @@ def _language_scopes(ir: IR, context: ReportContext) -> list[dict]:
         "files": [{"path": file.path, "units": len(file.units), "parse_ok": file.parse_ok} for file in python_files],
         "unanalysed_paths": sorted(unanalysed["Python"]),
     }]
+    files = context.coverage_files
+    gaps = context.coverage_gaps
+    if context.coverage_base_paths:
+        def snapshot_path(path, side):
+            return context.coverage_base_paths.get(path, path) if side == "before" else path
+
+        files = sorted({(snapshot_path(path, side), side) for path, side in files},
+                       key=lambda row: (row[0], row[1] != "before"))
+        gaps = sorted((replace(gap, path=snapshot_path(gap.path, gap.side)) for gap in gaps),
+                      key=lambda gap: (gap.path, gap.side != "before", gap.line, gap.column, gap.callee))
     for language in ("JavaScript", "TypeScript"):
-        gaps = [asdict(gap) for gap in context.coverage_gaps if _script_language(gap.path) == language]
+        language_gaps = [asdict(gap) for gap in gaps if _script_language(gap.path) == language]
         scopes.append({
             "language": language,
             "scope": "javascript_assertion_candidates",
-            "status": "incomplete" if gaps or unanalysed[language] else "no_known_gaps",
-            "files": [{"path": path, "side": side} for path, side in context.coverage_files
+            "status": "incomplete" if language_gaps or unanalysed[language] else "no_known_gaps",
+            "files": [{"path": path, "side": side} for path, side in files
                       if _script_language(path) == language],
-            "gaps": gaps,
+            "gaps": language_gaps,
             "unanalysed_paths": sorted(unanalysed[language]),
         })
     go_files = sorted(set(context.go_files), key=lambda item: (item[0], item[1] != "before"))

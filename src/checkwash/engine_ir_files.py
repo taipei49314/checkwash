@@ -199,6 +199,8 @@ def _parse_and_record_sides(
 
     if report_context is not None and production_reader is None:
         if frontend.coverage is not None:
+            if frontend is JAVASCRIPT and change.old_path:
+                report_context.coverage_base_paths[path] = change.old_path.replace("\\", "/")
             before_path = (change.old_path or path).replace("\\", "/") if frontend is GO else path
             frontend.coverage(report_context, before_path, 0, change.before, before_parsed)
             frontend.coverage(report_context, path, 1, change.after, after_parsed)
@@ -734,9 +736,7 @@ def populate_files_and_globals(
             root_searcher, oracle_resolver, before_by_path, collected_at_head,
         )
         if role == "ci" and collection_changes:
-            file_ir.js_collection_note = collection_note(
-                path, collection_changes, js_inventory, moved=bool(change.old_path and change.old_path != path),
-            )
+            file_ir.js_collection_note = collection_note(collection_changes, js_inventory)
         if report_context is not None:
             for unanalysed_path in unanalysed_test_paths(
                 path,

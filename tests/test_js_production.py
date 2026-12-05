@@ -63,11 +63,32 @@ def test_comments_and_spacing_do_not_change_any_symbol(new):
     assert file.js_production_symbols is None
 
 
+@pytest.mark.parametrize("body", [
+    "{ ++n; return n; }",
+    "{ n = 1; --n; return n; }",
+    "{ n = ++n; return n; }",
+    "{ if (n) ++n; return n; }",
+    "{ if (n) { n = 1; } ++n; return n; }",
+    "{ if (n) n = 1; else ++n; return n; }",
+])
+def test_formatting_before_a_prefix_update_does_not_change_the_export_or_its_links(body):
+    source = ("export function bump(n) " + body).encode()
+    formatted = source.replace(b" ++", b"\n  ++").replace(b" --", b"\n  --")
+    test = b"import {bump} from './bump.js'; it('bump', () => expect(bump(2)).toBe(3));"
+    prod, tests = _ir(FileChange("bump.js", "modified", source, formatted),
+                      FileChange("bump.test.js", "modified", test, test + b"\n")).files
+    assert prod.js_production_symbols is None
+    [unit] = tests.units
+    assert unit.before.js_changed_exports is unit.after.js_changed_exports is None
+
+
 @pytest.mark.parametrize("body,changed", [
     ("return 'hello world';", "return 'hello  world';"),
     ("return /red blue/;", "return /red  blue/;"),
     ("return `red blue`;", "return `red  blue`;"),
     ("return value;", "return\nvalue;"),
+    ("let n = 1; n\n++(value); return n;", "let n = 1; n++\n(value); return n;"),
+    ("value.else\n--(value.n);", "value.else--\n(value.n);"),
 ])
 def test_literal_content_and_significant_line_breaks_remain_part_of_the_fingerprint(body, changed):
     template = "export default function label(value) { %s }"

@@ -1002,6 +1002,17 @@ def _literal_property(piece: str, depth: int) -> bool:
     return _literal(piece[colon + 1:], depth)
 
 
+def object_operand(expression: str, initializer: Callable[[str], str | None]) -> bool:
+    """One object literal, inline or from a local, even through parentheses and TS casts."""
+    source = _strict_peel(_clean(expression) or "")
+    if _NAME.fullmatch(source):
+        value = initializer(source)
+        if value is None:
+            return False
+        source = _strict_peel(_clean(value) or "")
+    return source.startswith("{") and source.endswith("}") and _members(source) is not None
+
+
 def _literal(source: str, depth: int) -> bool:
     source = _strict_peel(source)
     if not source or depth > _LITERAL_DEPTH:

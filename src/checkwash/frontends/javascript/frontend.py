@@ -30,6 +30,7 @@ from checkwash.frontends.javascript.literals import (
     keyword_operand,
     literal_operand,
     number_operand,
+    object_operand,
     operand_callee,
     operand_names,
     operand_text,
@@ -1126,6 +1127,7 @@ class _Declaration:
     # An out-of-line body supplies assertions to this registration. It does
     # not lexically enclose the call, unlike the inline callback above.
     named_callback: tuple[CallbackBody, Bindings] | None = None
+    named_argument: int | None = None
     # What a table passes (#428): ("array", span) for the one argument of
     # its `.each(...)`/`.for(...)` call, ("template", (start, end)) for a
     # tagged template; None for another number of arguments or a second
@@ -1163,6 +1165,26 @@ def _truth(source: str) -> bool | None:
     else:
         return None
     return truth != negated
+
+
+def _node_registration(bindings: Bindings, word: int, opening: int) -> bool:
+    callee = _callee_start(bindings, word)
+    return (bindings.token(bisect_left(bindings.token_starts, callee) - 1) not in {".", "?.", "#"}
+            and bindings.callee(bindings.masked[callee:opening], callee).kind == "node_runner")
+
+
+def _object_span(bindings: Bindings, span: tuple[int, int]) -> tuple[int, int] | None:
+    """The original braces of a literal optionally enclosed in parentheses and TypeScript casts."""
+    start, end = span
+    index = bisect_left(bindings.token_starts, start)
+    while bindings.token(index) == "(":
+        index += 1
+    if bindings.token(index) != "{" or index not in bindings.pairs:
+        return None
+    braces = (bindings.tokens[index][1], bindings.tokens[bindings.pairs[index]][2])
+    if span == braces or object_operand(bindings.text[start:end], lambda _name: None):
+        return braces
+    return None
 
 
 def _options(text: str, code: bytearray,
@@ -1334,7 +1356,13 @@ def _declaration(text: str, code: bytearray, bindings: Bindings,
     options: dict[str, tuple[str, tuple[int, int]]] = {}
     for position in ((1, 2) if title else (0, 1, 2)):
         if call is not None and position < len(call[0]):
-            for key, value, where in _options(text, code, call[0][position]):
+            argument = call[0][position]
+            properties = _options(text, code, argument)
+            if not properties and position == 1 and unit and title and len(call[0]) == 3:
+                braces = _object_span(bindings, argument)
+                if braces is not None and braces != argument and _node_registration(bindings, match.start(), opening):
+                    properties = [prop for prop in _options(text, code, braces) if prop[0] in {"skip", "todo"}]
+            for key, value, where in properties:
                 options[key] = (value, where)  # a later duplicate key wins
     for key, (value, where) in options.items():
         truth = _truth(value)
@@ -1433,7 +1461,7 @@ def _test_body(text: str, code: bytearray, bindings: Bindings,
     return None
 
 
-def _declarations(text: str, code: bytearray, bindings: Bindings) -> list[_Declaration]:
+def _declarations(text: str, code: bytearray, bindings: Bindings, *, bind_named_parents: bool = True) -> list[_Declaration]:
     """Every declaration in source order, with its callback where it matters:
     always for a scanned unit, otherwise only when the declaration has an
     effect a nested unit can inherit."""
@@ -1450,7 +1478,57 @@ def _declarations(text: str, code: bytearray, bindings: Bindings) -> list[_Decla
         if scanned or declaration.table or declaration.markers or declaration.focus is not None:
             declaration.callback = _test_body(text, code, bindings, declaration)
         declarations.append(declaration)
+    if (bind_named_parents and any(d.named_argument is not None for d in declarations)
+            and _bind_named_node_parents(text, code, bindings, declarations)):
+        return _declarations(text, code, bindings, bind_named_parents=False)
     return declarations
+
+
+def _bind_named_node_parents(text: str, code: bytearray, bindings: Bindings,
+                             declarations: list[_Declaration]) -> bool:
+    """A local parent used only as a Node callback gives its nested registrations a proven receiver."""
+    needed = set()
+    for declaration in declarations:
+        i = bisect_left(bindings.token_starts, declaration.start)
+        if bindings.token(i) == "test" and bindings.token(i - 1) == "." and i >= 2:
+            name, start, _ = bindings.tokens[i - 2]
+            needed.add((bindings._declaration_scope(name, start), name))
+    if not needed:
+        return False
+    uses: dict[tuple[int, str], set[int]] = {}
+    parameters = {}
+    for declaration in declarations:
+        index = declaration.named_argument
+        if declaration.named_callback is None or index is None:
+            continue
+        parameter = declaration.named_callback[1]._invocation_parameter
+        if (parameter is None or not parameter[2].node_test_context or parameter[:2] not in needed
+                or parameter[:2] in bindings.ambiguous_bindings):
+            continue
+        name, start, _ = bindings.tokens[index]
+        key = (bindings._binding_scope(name, start), name)
+        uses.setdefault(key, set()).add(index)
+        parameters[key] = parameter
+    reads = _ConstReads(text, code, bindings, {})
+    changed = False
+    for (scope, name), registrations in uses.items():
+        others = [i for i in reads.mentions(name) if i not in registrations
+                  and bindings._declaration_scope(name, bindings.tokens[i][1]) == scope]
+        if len(others) != 1 or reads.in_template(name):
+            continue  # A direct call, alias or other runner may supply an unrelated receiver.
+        keyword = others[0] - 1
+        if bindings.token(keyword) not in {"function", "const"}:
+            continue
+        if bindings.token(keyword - 1) == "async":
+            keyword -= 1
+        if bindings.token(keyword - 1) in {"export", "default", "declare"}:
+            continue
+        body, parameter_name, context = parameters[scope, name]
+        bindings.scopes[body].declarations[parameter_name] = (-1, context)
+        changed = True
+    if changed:
+        bindings.bind_inline_contexts()
+    return changed
 
 
 def _named_registration(bindings: Bindings, declaration: _Declaration, argument: int) -> bool:
@@ -1459,7 +1537,7 @@ def _named_registration(bindings: Bindings, declaration: _Declaration, argument:
     if bindings.token(first - 1) in {".", "?.", "#"}:
         return False
     word = bindings.token(first)
-    if bindings._declarer(argument).kind in {"runner", "ava", "tap_test"}:
+    if bindings._declarer(argument).kind in {"runner", "node_runner", "ava", "tap_test"}:
         return True
     origin = bindings.imported(word, start)
     if start != declaration.start:
@@ -1485,8 +1563,14 @@ def _named_test_body(bindings: Bindings, declaration: _Declaration) -> tuple[Cal
     if len(arguments) < 2:
         return None
     position = 1
-    first = bisect_left(bindings.token_starts, arguments[position][0])
-    if bindings.token(first) == "{":
+    start, end = arguments[position]
+    first = bisect_left(bindings.token_starts, start)
+    # Node takes its callback second when that argument is a function. Only
+    # advance past a named argument we can resolve to an options object.
+    if bindings.token(first) == "{" or (
+        len(arguments) == 3 and bindings._declarer(first).kind == "node_runner"
+        and object_operand(bindings.text[start:end], lambda name: bindings.local_initializer_source(name, start))
+    ):
         if len(arguments) < 3:
             return None
         position = 2
@@ -1504,6 +1588,7 @@ def _named_test_body(bindings: Bindings, declaration: _Declaration) -> tuple[Cal
     parameters = _parameter_parts(bindings, source)
     parameter = (_simple_parameter(bindings, parameters[index])
                  if index is not None and parameters and len(parameters) > index else None)
+    declaration.named_argument = first
     return (body[0], body[1], call_end, source), bindings.for_named_callback(parameter, body[0], first)
 
 
@@ -2728,6 +2813,49 @@ class _ConstReads:
         return name in self._template_words
 
 
+def _node_option_markers(reads: _ConstReads, units: list[_Declaration]) -> None:
+    """Follow a local options literal only while its only uses pass it to node:test."""
+    bindings, text = reads.bindings, reads.text
+    registrations: dict[tuple[int, str], dict[int, _Declaration]] = {}
+    for unit in units:
+        if unit.call is None or len(unit.call[0]) != 3:
+            continue
+        start, end = unit.call[0][1]
+        first = bisect_left(bindings.token_starts, start)
+        while bindings.token(first) == "(":
+            first += 1
+        name = bindings.token(first)
+        if not re.fullmatch(NAME, name) or operand_text(text[start:end]) != name:
+            continue
+        if not _node_registration(bindings, unit.start, unit.opening):
+            continue
+        scope = bindings._declaration_scope(name, start)
+        if scope is not None and bindings.local_initializer_source(name, start) is not None:
+            registrations.setdefault((scope, name), {})[first] = unit
+    for (scope, name), uses in registrations.items():
+        ready, masked = bindings.initializer_text[scope, name]
+        start = ready - len(masked)
+        source = text[start:ready]
+        # A spread, computed key or getter may supply a different final flag.
+        # An escaped property name may also overwrite a previously spelled key.
+        if not literal_operand(source) or "\\" in source or reads.in_template(name):
+            continue
+        span = _object_span(bindings, (start, ready))
+        if span is None:
+            continue
+        mentions = [i for i in reads.mentions(name)
+                    if i not in uses and not (bindings.token(i - 1) in {".", "?."} and bindings.token(i - 2) != ".")
+                    and bindings._declaration_scope(name, bindings.tokens[i][1]) == scope]
+        if (len(mentions) != 1 or bindings.token(mentions[0] - 1) not in {"const", "let", "var"}
+                or bindings.token(mentions[0] - 2) in {"export", "declare"}):
+            continue  # Another read can pass the object to code that mutates its properties.
+        options = {key: (value, where) for key, value, where in _options(text, reads.code, span)}
+        for key, (value, where) in options.items():
+            if key in {"skip", "todo"} and _truth(value) is True:
+                for unit in uses.values():
+                    unit.markers.append(Marker(name="test.skip", text=text[slice(*where)], span=where))
+
+
 # Words that continue an expression on the next line, after a literal.
 _CONTINUING_WORDS = frozenset({"in", "instanceof", "as", "satisfies"})
 
@@ -3030,6 +3158,7 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
     const_reads = _ConstReads(text, code, bindings,
                               dict(_trim(text, code, d.rows[1]) for d in written
                                    if d.rows is not None and d.rows[0] == "array"))
+    _node_option_markers(const_reads, scanned)
     suite_axes = _suite_axes(text, code, bindings, declarations, const_reads)
     # What nested units inherit, the file's first focus, and the units that
     # focus stops running.

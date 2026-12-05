@@ -9,7 +9,8 @@ from fractions import Fraction
 
 # Every finite binary64 is an integer multiple of the least subnormal, 2**-1074.
 _ONE = 1 << 1074
-_DECIMAL_FLOAT = re.compile(r"[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[+-]?[0-9]+[eE][+-]?[0-9]+")
+DECIMAL_FLOAT = r"(?:(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)"
+_SIGNED_DECIMAL_FLOAT = re.compile(r"[+-]?" + DECIMAL_FLOAT)
 
 
 def _spacing(units: int) -> int:
@@ -32,7 +33,7 @@ def _rounded_units(value: Decimal) -> int:
 
 def lower_bound(source: str) -> int | None:
     """A finite signed decimal float literal passed through an interface as float64."""
-    if len(source) > 64 or not _DECIMAL_FLOAT.fullmatch(source):
+    if len(source) > 64 or not _SIGNED_DECIMAL_FLOAT.fullmatch(source):
         return None
     try:
         value = Decimal(source)
