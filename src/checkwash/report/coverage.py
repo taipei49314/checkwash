@@ -38,9 +38,11 @@ def _language_scopes(ir: IR, context: ReportContext) -> list[dict]:
         def snapshot_path(path, side):
             return context.coverage_base_paths.get(path, path) if side == "before" else path
 
-        files = sorted({(snapshot_path(path, side), side) for path, side in files},
+        files = sorted({(source_path, side) for path, side in files
+                        if (source_path := snapshot_path(path, side)) is not None},
                        key=lambda row: (row[0], row[1] != "before"))
-        gaps = sorted((replace(gap, path=snapshot_path(gap.path, gap.side)) for gap in gaps),
+        gaps = sorted((replace(gap, path=source_path) for gap in gaps
+                       if (source_path := snapshot_path(gap.path, gap.side)) is not None),
                       key=lambda gap: (gap.path, gap.side != "before", gap.line, gap.column, gap.callee))
     for language in ("JavaScript", "TypeScript"):
         language_gaps = [asdict(gap) for gap in gaps if _script_language(gap.path) == language]
