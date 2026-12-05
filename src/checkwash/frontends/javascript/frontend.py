@@ -1512,8 +1512,7 @@ def _bind_named_node_parents(text: str, code: bytearray, bindings: Bindings,
     reads = _ConstReads(text, code, bindings, {})
     changed = False
     for (scope, name), registrations in uses.items():
-        others = [i for i in reads.mentions(name) if i not in registrations
-                  and bindings._declaration_scope(name, bindings.tokens[i][1]) == scope]
+        others = [i for i in reads.binding_mentions(name, scope) if i not in registrations]
         if len(others) != 1 or reads.in_template(name):
             continue  # A direct call, alias or other runner may supply an unrelated receiver.
         keyword = others[0] - 1
@@ -2788,6 +2787,23 @@ class _ConstReads:
             for index, (token, _start, _end) in enumerate(self.bindings.tokens):
                 self._mentions.setdefault(token, []).append(index)
         return self._mentions.get(name, [])
+
+    def binding_mentions(self, name: str, scope: int) -> list[int]:
+        """References to the lexical name, including its declaration and any escape."""
+        bindings = self.bindings
+        result = []
+        for i in self.mentions(name):
+            previous = bindings.token(i - 1)
+            if previous in {"?.", "#"} or (previous == "." and bindings.token(i - 2) != "."):
+                continue  # Member names are not reads. A spread operand is a read.
+            if previous in {"{", ","} and bindings.token(i + 1) == ":":
+                continue  # A literal property key, unlike a shorthand or computed key.
+            if (previous != "function" and bindings.token(i + 1) == "(" and i + 1 in bindings.pairs
+                    and bindings._method_parameters(i + 1)):
+                continue
+            if bindings._declaration_scope(name, bindings.tokens[i][1]) == scope:
+                result.append(i)
+        return result
 
     def in_template(self, name: str) -> bool:
         """Does a template literal mention `name`? A substitution runs, and the token stream does not see it.

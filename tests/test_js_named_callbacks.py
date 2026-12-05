@@ -312,3 +312,33 @@ def test_structural_change_to_an_unrelated_scope_keeps_the_binding():
     [unit] = parse_javascript(source).units
     [assertion] = unit.side.assertions
     assert assertion.inherited and assertion.left == "total()"
+
+
+def test_static_property_names_do_not_hide_a_named_node_parents_child():
+    header = b"""import {test} from 'node:test';
+    const settings = {validate: true};
+    const policy = {validate() { return settings.validate; }};
+    const enabled = policy?.validate() || settings['validate'];
+    """
+    body = b"await parent.test('child', t => { t.assert.strictEqual(total(), 3); });"
+    inline = header + b"test('parent', async parent => {" + body + b"});"
+    named = header + b"async function validate(parent) {" + body + b"} test('parent', validate);"
+    removed = named.replace(b"t.assert.strictEqual(total(), 3)", b"total()")
+    for before, after, rules in [(inline, named, []), (named, removed, ["ASSERT_REMOVED"])]:
+        _, findings, verdict = analyze([FileChange("cart.test.js", "modified", before, after)],
+                                      Config(), Contract(), [], date(2026, 12, 5))
+        assert (verdict, [(f.rule, f.severity) for f in findings]) == (
+            "block" if rules else "pass", [(rule, "high") for rule in rules])
+
+
+@pytest.mark.parametrize("use", [
+    "store(validate);", "store({validate});", "store({...validate});",
+    "store(settings[validate]);", "store({[validate]: true});",
+    "store(flag ? validate : fallback);", "validate(other);",
+])
+def test_real_binding_reads_keep_a_named_parents_receiver_unknown(use):
+    source = (b"import {test} from 'node:test'; async function validate(parent) {"
+              b" await parent.test('child', t => { t.assert.strictEqual(total(), 3); }); }"
+              b"test('parent', validate);" + use.encode())
+    child = next(u for u in parse_javascript(source).units if u.qualname == "child")
+    assert not child.side.assertions
