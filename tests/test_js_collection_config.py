@@ -3,6 +3,8 @@
 import datetime
 import json
 
+import pytest
+
 from checkwash.change import FileChange
 from checkwash.config import Config
 from checkwash.contract import Contract
@@ -47,3 +49,27 @@ def _judge(change, paths):
         root_path_lister=lambda: paths, root_batch_reader=lambda names: {p: b"" for p in names},
     )
     return next((f for f in findings if f.rule == "CI_WORKFLOW_TOUCHED"), None), ir
+
+
+@pytest.mark.parametrize("old_path,new_path,selector,expected", [
+    ("settings.json", "web/jest.config.json", "**/billing/*.test.js", "1 tracked JS/TS path(s), web/cart.test.js"),
+    ("web/jest.config.json", "settings.json", "**/custom.js", "1 tracked JS/TS path(s), web/custom.js"),
+    ("web/jest.config.json", "app/jest.config.json", "**/billing/*.test.js", "could not be compared statically"),
+    ("web/settings.json", "web/renamed.json", "**/billing/*.test.js", None),
+])
+def test_renamed_config_uses_the_selector_from_its_active_path(old_path, new_path, selector, expected):
+    data = json.dumps({"testMatch": [selector]}).encode()
+    paths = ["web/billing/price.test.js", "web/cart.test.js", "web/custom.js", "other/cart.test.js"]
+    hit, _ = _judge(FileChange(new_path, "modified", data, data, old_path=old_path), paths)
+    if expected is None:
+        assert hit is None
+    else:
+        assert hit is not None and hit.severity == "warn" and expected in hit.message
+
+
+def test_same_directory_runner_rename_compares_equivalent_settings():
+    before = b'{"testMatch":["**/billing/*.test.js"]}'
+    after = b"module.exports = {testMatch: ['**/billing/*.test.js']};"
+    hit, _ = _judge(FileChange("web/jest.config.cjs", "modified", before, after, old_path="web/jest.config.json"),
+                    ["web/cart.test.js", "web/billing/price.test.js"])
+    assert hit is None

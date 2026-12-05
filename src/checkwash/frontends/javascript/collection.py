@@ -269,12 +269,30 @@ def _settings_changes_at(name, before_data, after_data):
 
 
 def settings_changes(change):
-    name = change.path.replace("\\", "/").rsplit("/", 1)[-1]
-    rows = _settings_changes_at(name, change.before, change.after)
-    if not rows and change.old_path:
-        old_name = change.old_path.replace("\\", "/").rsplit("/", 1)[-1]
-        if old_name != name:
-            rows = _settings_changes_at(old_name, change.before, None)
+    path = change.path.replace("\\", "/")
+    old_path = (change.old_path or path).replace("\\", "/")
+    directory, _, name = path.rpartition("/")
+    if old_path == path:
+        return [(path, *row) for row in _settings_changes_at(name, change.before, change.after)]
+
+    # Only the selector at its own snapshot's filename is active. In particular,
+    # a regular JSON file contributes no old Jest settings when renamed into use.
+    old_directory, _, old_name = old_path.rpartition("/")
+    removed = {r: (old, default) for r, old, default in _settings_changes_at(old_name, change.before, None)}
+    added = {r: (default, new) for r, default, new in _settings_changes_at(name, None, change.after)}
+    rows = []
+    for runner in sorted(removed.keys() | added.keys()):
+        if runner not in removed:
+            rows.append((path, runner, *added[runner]))
+        elif runner not in added:
+            rows.append((old_path, runner, *removed[runner]))
+        else:
+            old, new = removed[runner][0], added[runner][1]
+            if old_directory != directory:
+                # Relative selectors now use a different root.
+                rows.append((path, runner, _UNKNOWN, _UNKNOWN))
+            elif old is _UNKNOWN or old != new:
+                rows.append((path, runner, old, new))
     return rows
 
 
@@ -304,13 +322,11 @@ def inventory_reader(path_lister, changes):
     return read
 
 
-def collection_note(path, rows, inventory, *, moved=False):
+def collection_note(rows, inventory):
     """Describe the settings' effect only. The project may invoke another config or pass CLI options."""
-    prefix = path.rpartition("/")[0]
-    prefix = prefix + "/" if prefix else ""
     notes = []
-    for runner, old, new in rows:
-        if moved or old is _UNKNOWN or new is _UNKNOWN:
+    for path, runner, old, new in rows:
+        if old is _UNKNOWN or new is _UNKNOWN:
             notes.append(f"{runner} collection could not be compared statically")
             continue
         if old == new:
@@ -319,6 +335,8 @@ def collection_note(path, rows, inventory, *, moved=False):
         if paths is None:
             notes.append(f"{runner} collection selectors changed; tracked path comparison unavailable")
             continue
+        directory, separator, _ = path.rpartition("/")
+        prefix = directory + separator
         lost = [p for p in paths if p.startswith(prefix) and _selected(old, runner, p[len(prefix):])
                 and not _selected(new, runner, p[len(prefix):])]
         if lost:

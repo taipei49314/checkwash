@@ -734,9 +734,7 @@ def populate_files_and_globals(
             root_searcher, oracle_resolver, before_by_path, collected_at_head,
         )
         if role == "ci" and collection_changes:
-            file_ir.js_collection_note = collection_note(
-                path, collection_changes, js_inventory, moved=bool(change.old_path and change.old_path != path),
-            )
+            file_ir.js_collection_note = collection_note(collection_changes, js_inventory)
         if report_context is not None:
             for unanalysed_path in unanalysed_test_paths(
                 path,
