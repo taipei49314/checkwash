@@ -354,6 +354,37 @@ matching passes and 74 matching blocks. The 7,200 first-parent CLI calls
 ran on LAPTOP-01AGNPJU under Windows CPython 3.11.9.
 [Release comparison](../../docs/RELEASING.md#fixed-corpus-comparison-for-0150)
 
+## Run 14. Superseded pre-tag correction for 0.15.0
+
+Public 0.14.0 and corrected source `3060937a412183934caddfd73ed541e3e692f8e1` each passed
+1,748 JS/TS commits, blocked 50, and returned
+the same 2 strict-snapshot errors. Each of the six
+repositories contributed its fixed set of 300 first-parent ranges. The
+companion Python comparison also retained all 1,800 verdicts. The review
+found no verdict movements or new HIGH exceptions in the corrected set.
+Compared with the first 0.15.0 candidate, stderr for undici commit
+`caf6194d3dae989b731ed87ab85f182befe5eb80` grew from 57 to 68 lines.
+The eleven additional diagnostics identify unresolved `t.assert.deepStrictEqual`
+calls in the new side of `test/interceptors/origin-isolation.js`. The
+normalized findings and verdict are identical on that commit. The file
+had 8 tracked assertions, down from 19. The coordinator withdrew this
+source before the formal PR stage and repeated the comparison in Run 15.
+[Release comparison and source identities](../../docs/RELEASING.md#pre-tag-correction-after-pr-679)
+
+## Run 15. Node child-test correction for 0.15.0
+
+Public 0.14.0 and corrected source `3eadbdf215f084a997ea5757352d2be314443fb7` each passed
+1,748 JS/TS commits, blocked 50, and returned
+the same 2 strict-snapshot errors. Each of the six
+repositories contributed its fixed set of 300 first-parent ranges. The
+companion Python comparison also retained all 1,800 verdicts. The review
+found no verdict movements or new HIGH exceptions in the corrected set.
+On undici commit `caf6194d3dae989b731ed87ab85f182befe5eb80`, all 19
+tracked assertions in `test/interceptors/origin-isolation.js` again match
+the first 0.15.0 candidate, including each source span. This comparison
+uses the sealed public 0.14.0 run from Run 14 and fresh candidate outputs.
+[Release comparison and source identities](../../docs/RELEASING.md#pre-tag-correction-after-pr-679)
+
 ## What these runs do not show
 
 - **A false-positive rate.** The 39 commits that v0.7.0 and v0.8.0 both
