@@ -80,7 +80,10 @@ _OPTION_EFFECTS = {"skip": "skip", "todo": "skip", "only": "only", "fails": "fai
 _MEMBER_RE = re.compile(r"\.\s*(?P<member>" + NAME + r")")
 _TITLE_RE = re.compile(r"""\s*(?P<q>['"`])(?P<name>(?:\\.|(?!(?P=q)).)*)(?P=q)""")
 _PROPERTY_RE = re.compile(
-    r"\s*(?:(?P<key>" + NAME + r")|(?P<q>['\"])(?P<quoted>" + NAME + r")(?P=q))\s*(?P<colon>:)?"
+    r"\s*(?:(?:get|set|async)\s+)?(?:\*\s*)?"
+    r"(?:(?P<key>" + NAME + r")|(?P<q>['\"])(?P<quoted>[^'\"\\\r\n]*)(?P=q)"
+    r"|\[\s*(?P<cq>['\"])(?P<computed>[^'\"\\\r\n]*)(?P=cq)\s*\]|(?:\d[\w.]*|\.\d[\w.]*))"
+    r"\s*(?:(?P<colon>:)|(?=\()|$)"
 )
 _STRING_RE = re.compile(r"(['\"])(?:\\[\s\S]|(?!\1)[^\\\n])*\1")
 _NUMBER_RE = re.compile(
@@ -1192,8 +1195,8 @@ def _options(text: str, code: bytearray,
     """(key, value source, property span) for each liveness key of an inline
     object-literal argument.
 
-    Only literal keys are read: a spread, a computed key or an accessor is not
-    a value this scan can see. A comment does not hide a key.
+    Members are applied in source order. A dynamic key or spread can replace
+    any earlier property. A named accessor can replace just its own value.
     """
     start, end = span
     while start < end and text[start].isspace():
@@ -1221,12 +1224,15 @@ def _options(text: str, code: bytearray,
     pieces.append((piece, end - 1))
     keep = _code_positions(text[start:end], keep_strings=True)
     blank = "".join(c if keep[i] else " " for i, c in enumerate(text[start:end]))
-    found: list[tuple[str, str, tuple[int, int]]] = []
+    found: dict[str, tuple[str, str, tuple[int, int]]] = {}
     for first, last in pieces:
+        if not blank[first - start:last - start].strip():
+            continue  # trailing comma or comment
         match = _PROPERTY_RE.match(blank, first - start, last - start)
         if match is None:
+            found.clear()
             continue
-        key = match.group("key") or match.group("quoted")
+        key = match.group("key") or match.group("quoted") or match.group("computed")
         if key not in _OPTION_EFFECTS:
             continue
         if match.group("colon"):
@@ -1234,14 +1240,15 @@ def _options(text: str, code: bytearray,
         elif match.group("key") and not blank[match.end():last - start].strip():
             value = key  # shorthand `{ skip }` reads a variable
         else:
-            continue  # a method or accessor named like the key
+            found.pop(key, None)  # a method or accessor with an opaque value
+            continue
         lead, tail = first, last
         while lead < tail and text[lead].isspace():
             lead += 1
         while tail > lead and text[tail - 1].isspace():
             tail -= 1
-        found.append((key, value, (lead, tail)))
-    return found
+        found[key] = (key, value, (lead, tail))
+    return list(found.values())
 
 
 def _declaration(text: str, code: bytearray, bindings: Bindings,
