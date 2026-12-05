@@ -1,0 +1,525 @@
+[
+  {
+    "argv": [
+      "git",
+      "init",
+      "-b",
+      "main"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.046999999991385266,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:50.972818+00:00",
+    "started_at": "2026-12-05T09:07:50.926937+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 129,
+      "offset": 0,
+      "path": "stdout.bin",
+      "sha256": "f466a3c0181c0b83b07f2e45987dfd3e48294e4b816f8e1d496d65e84e780dde"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "config",
+      "user.name",
+      "checkwash zipapp qualification"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.20300000000861473,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:51.174832+00:00",
+    "started_at": "2026-12-05T09:07:50.974211+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 129,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "config",
+      "user.email",
+      "zipapp@example.invalid"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.21899999998277053,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:51.393905+00:00",
+    "started_at": "2026-12-05T09:07:51.175809+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 129,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "config",
+      "commit.gpgsign",
+      "false"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.7190000000118744,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:52.108114+00:00",
+    "started_at": "2026-12-05T09:07:51.393905+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 129,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "--version"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.9679999999934807,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:53.079325+00:00",
+    "started_at": "2026-12-05T09:07:52.109097+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 18,
+      "offset": 129,
+      "path": "stdout.bin",
+      "sha256": "d9493a537ae429ec1704aba726f21bbe2845a86eb74d05d06bd8f94445b54188"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "demo"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 1.5789999999979045,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:54.657937+00:00",
+    "started_at": "2026-12-05T09:07:53.079325+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 2377,
+      "offset": 147,
+      "path": "stdout.bin",
+      "sha256": "f0a28f81afa806a1f104cabc37bef634d295024b5511f24fbf541f862a8405c1"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "add",
+      "billing.py",
+      "tests/test_billing.py"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.6559999999881256,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:55.310815+00:00",
+    "started_at": "2026-12-05T09:07:54.659890+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 2524,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "commit",
+      "-m",
+      "baseline exact assertion"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.1090000000258442,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:55.425165+00:00",
+    "started_at": "2026-12-05T09:07:55.311797+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 161,
+      "offset": 2524,
+      "path": "stdout.bin",
+      "sha256": "d108f37dd36d4bc09cb991cc0aecb16fa019050066f145f9ef4b3d1b5c3d1207"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD..HEAD",
+      "--format",
+      "json"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 2.765999999974156,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:07:58.186779+00:00",
+    "started_at": "2026-12-05T09:07:55.426142+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 302,
+      "offset": 2685,
+      "path": "stdout.bin",
+      "sha256": "2a8e4b12dbf07be3caffa8da65b2ba6ca794b619de52db78e875bc6e0410508b"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD..HEAD",
+      "--format",
+      "hook-json"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 2.984000000025844,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:08:01.169918+00:00",
+    "started_at": "2026-12-05T09:07:58.187756+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 3,
+      "offset": 2987,
+      "path": "stdout.bin",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "add",
+      "tests/test_billing.py"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.2029999999795109,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:08:01.370855+00:00",
+    "started_at": "2026-12-05T09:08:01.177775+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 2990,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "commit",
+      "-m",
+      "weaken assertion"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.75,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:08:02.132183+00:00",
+    "started_at": "2026-12-05T09:08:01.370855+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 79,
+      "offset": 2990,
+      "path": "stdout.bin",
+      "sha256": "55d06293f9133c00aa155e3c6de44648f838b97f515f0441bc2b836b9a01d212"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD~1..HEAD",
+      "--format",
+      "json"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 4.360000000015134,
+    "error": null,
+    "exit_code": 1,
+    "finished_at": "2026-12-05T09:08:06.489997+00:00",
+    "started_at": "2026-12-05T09:08:02.133166+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 1185,
+      "offset": 3069,
+      "path": "stdout.bin",
+      "sha256": "fdc450b849eb65f64fdaa110150f5caef0d29eb3369829f0a2624215f47ad61a"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD~1..HEAD",
+      "--format",
+      "term"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 3.6089999999967404,
+    "error": null,
+    "exit_code": 1,
+    "finished_at": "2026-12-05T09:08:10.103389+00:00",
+    "started_at": "2026-12-05T09:08:06.491016+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 780,
+      "offset": 4254,
+      "path": "stdout.bin",
+      "sha256": "1e4dce9fd2beaf2ad7bc37f0a23d0fbfd07119fc98224f1c292b9a73e22095e0"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD~1..HEAD",
+      "--format",
+      "sarif"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 3.3429999999934807,
+    "error": null,
+    "exit_code": 1,
+    "finished_at": "2026-12-05T09:08:13.457723+00:00",
+    "started_at": "2026-12-05T09:08:10.104498+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 1397,
+      "offset": 5034,
+      "path": "stdout.bin",
+      "sha256": "ee84908a61bf129fa2a1822edb0cc9e81afd1fc0451d34b141a6048d6f0ba424"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD~1..HEAD",
+      "--format",
+      "hook-json"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 2.2820000000065193,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-05T09:08:15.742069+00:00",
+    "started_at": "2026-12-05T09:08:13.458701+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 567,
+      "offset": 6431,
+      "path": "stdout.bin",
+      "sha256": "d61130c3667fa256628e1692292bf10f846868954eb510de497fc1964ea1377a"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "MISSING_REF..HEAD",
+      "--format",
+      "json"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 2.5929999999934807,
+    "error": null,
+    "exit_code": 2,
+    "finished_at": "2026-12-05T09:08:18.332785+00:00",
+    "started_at": "2026-12-05T09:08:15.743050+00:00",
+    "stderr": {
+      "bytes": 84,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "967a002be8a40e98490a7eafffbb788450224a2b3154f7f2a12cc4018b49dc0d"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 6998,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "check",
+      "HEAD"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 0.9539999999979045,
+    "error": null,
+    "exit_code": 2,
+    "finished_at": "2026-12-05T09:08:19.285474+00:00",
+    "started_at": "2026-12-05T09:08:18.333762+00:00",
+    "stderr": {
+      "bytes": 45,
+      "offset": 84,
+      "path": "stderr.bin",
+      "sha256": "07736d588d1c2f3ffaa8254c30833c79ca06c94be44f61bf29c4f6d477fae54d"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 6998,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\venv\\Scripts\\python.exe",
+      "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\formal\\v015-bridge\\receipts\\pr-c2a84fe59096-3\\r\\artifacts\\checkwash.pyz",
+      "chek"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\checkwash-pyz-qualification-0ym3b9jz",
+    "duration_seconds": 2.2960000000020955,
+    "error": null,
+    "exit_code": 2,
+    "finished_at": "2026-12-05T09:08:21.572949+00:00",
+    "started_at": "2026-12-05T09:08:19.286451+00:00",
+    "stderr": {
+      "bytes": 54,
+      "offset": 129,
+      "path": "stderr.bin",
+      "sha256": "31562d84ba407cf6a8555d9b2b67ec2ddec48963bed17128808ad29ab5d2bf77"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 6998,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  }
+]

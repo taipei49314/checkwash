@@ -1,0 +1,22 @@
+{
+  "action_receipt_version": 1,
+  "analysis_exit_code": 0,
+  "base": "6933b46af95179d9e25c7af1cc6f347a71655cec",
+  "error": null,
+  "exit_code": 0,
+  "fail_on": "high",
+  "head": "c2a84fe59096ad6b8d1d4348be9dcefb9572221f",
+  "identity": {
+    "base_python": "C:\\Users\\nelson\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "bytecode_writes_disabled": true,
+    "isolated": true,
+    "package_root": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\candidate-action\\checkwash-action-178d9g4u\\environment\\Lib\\site-packages\\checkwash",
+    "python": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\s\\candidate-action\\checkwash-action-178d9g4u\\environment\\Scripts\\python.exe",
+    "python_version": "3.11.9",
+    "runtime_files": 260,
+    "source_digest": "09093dcbdf4f97248afa5044a11a401254f053f10939edb9cfb4f1c8c1657714",
+    "source_root": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\v0\\a",
+    "utf8": true,
+    "version": "0.15.0"
+  }
+}
