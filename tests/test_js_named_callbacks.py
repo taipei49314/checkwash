@@ -342,3 +342,70 @@ def test_real_binding_reads_keep_a_named_parents_receiver_unknown(use):
               b"test('parent', validate);" + use.encode())
     child = next(u for u in parse_javascript(source).units if u.qualname == "child")
     assert not child.side.assertions
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_multiple_named_node_parents_preserve_extraction_and_real_leaf_removal(reverse):
+    setup = b"import test from 'node:test';\n"
+    leaf = b"await middle.test('leaf', t => { t.assert.strictEqual(total(), 3); });"
+    inline = setup + b"test('top', async outer => { await outer.test('middle', async middle => {" + leaf + b"}); });"
+    parts = [b"test('top', topCheck);", b"async function topCheck(outer) { await outer.test('middle', midCheck); }",
+             b"async function midCheck(middle) {" + leaf + b"}"]
+    named = setup + b"\n".join(reversed(parts) if reverse else parts)
+    parsed = parse_javascript(named)
+    unit = next(u for u in parsed.units if u.qualname == "leaf")
+    [assertion] = unit.side.assertions
+    assert named[slice(*assertion.span)] == b"t.assert.strictEqual(total(), 3)"
+    assert javascript_coverage_gaps(named, parsed, "cart.test.js", "after") == []
+    removed = named.replace(b"t.assert.strictEqual(total(), 3)", b"total()")
+    for before, after, rules in [(inline, named, []), (named, inline, []), (named, removed, ["ASSERT_REMOVED"])]:
+        _, findings, verdict = analyze([FileChange("cart.test.js", "modified", before, after)],
+                                       Config(), Contract(), [], date(2026, 12, 5))
+        assert (verdict, [(f.rule, f.severity) for f in findings]) == (
+            "block" if rules else "pass", [(rule, "high") for rule in rules])
+
+
+@pytest.mark.parametrize("extra,expected", [
+    ("", 1), ("function other(midCheck) { save(midCheck); }", 1),
+    ("function other({label: midCheck}) { save(midCheck); }", 1),
+    ("function other(value = midCheck) { save(value); }", 0),
+    ("save(midCheck);", 0), ("foreign.test('other', midCheck);", 0),
+    ("{ const parent = foreign; parent.test('other', midCheck); }", 0),
+])
+def test_named_and_inline_chains_require_known_invocations_of_intermediate_callback(extra, expected):
+    source = ("""import test from 'node:test';
+        async function topCheck(outer) {
+            await outer.test('inline', async parent => {
+                await parent.test('middle A', midCheck);
+                await parent.test('middle B', midCheck);
+            });
+        }
+        async function midCheck(middle) {
+            await middle.test('leaf', t => { t.assert.strictEqual(total(), 3); });
+        }
+        test('top', topCheck);
+    """ + extra).encode()
+    leaf = next(u for u in parse_javascript(source).units if u.qualname == "leaf")
+    assert len(leaf.side.assertions) == expected
+
+
+def test_deep_named_chain_does_not_rescan_all_declarations_per_level(monkeypatch):
+    from checkwash.frontends.javascript import frontend
+
+    calls = {}
+    original = frontend._declaration
+
+    def counted(text, code, bindings, match):
+        calls[match.start()] = calls.get(match.start(), 0) + 1
+        return original(text, code, bindings, match)
+
+    monkeypatch.setattr(frontend, "_declaration", counted)
+    depth = 48
+    functions = [f"async function sub{i}(ctx) {{ await ctx.test('level{i + 1}', sub{i + 1}); }}"
+                 for i in range(depth)]
+    functions.append(f"async function sub{depth}(ctx) {{ await ctx.test('leaf', t => {{ t.assert.strictEqual(total(), 3); }}); }}")
+    source = ("import test from 'node:test';\n" + "\n".join(reversed(functions)) + "\ntest('top', sub0);").encode()
+    parsed = parse_javascript(source)
+    leaf = next(u for u in parsed.units if u.qualname == "leaf")
+    assert [a.strength for a in leaf.side.assertions] == [S.EXACT_VALUE]
+    assert max(calls.values()) <= 2

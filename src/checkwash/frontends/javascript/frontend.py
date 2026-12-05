@@ -20,7 +20,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from checkwash.frontends.javascript.bindings import Bindings, CALL, NAME
+from checkwash.frontends.javascript.bindings import Bindings, CALL, NAME, Value
 from checkwash.frontends.javascript.exception_handlers import swallowing_handlers
 from checkwash.frontends.javascript.reachability import Reachability
 from checkwash.frontends.javascript.literals import (
@@ -1486,48 +1486,86 @@ def _declarations(text: str, code: bytearray, bindings: Bindings, *, bind_named_
 
 def _bind_named_node_parents(text: str, code: bytearray, bindings: Bindings,
                              declarations: list[_Declaration]) -> bool:
-    """A local parent used only as a Node callback gives its nested registrations a proven receiver."""
-    needed = set()
+    """Propagate proven TestContexts along direct subtest registrations, in either source order."""
+    receivers: dict[tuple[int, str], list[_Declaration]] = {}
     for declaration in declarations:
         i = bisect_left(bindings.token_starts, declaration.start)
         if bindings.token(i) == "test" and bindings.token(i - 1) == "." and i >= 2:
             name, start, _ = bindings.tokens[i - 2]
-            needed.add((bindings._declaration_scope(name, start), name))
-    if not needed:
+            scope = bindings._declaration_scope(name, start)
+            if scope is not None:
+                receivers.setdefault((scope, name), []).append(declaration)
+    if not receivers:
         return False
-    uses: dict[tuple[int, str], set[int]] = {}
-    parameters = {}
-    for declaration in declarations:
+
+    inline_by_call: dict[int, list[tuple[int, str, int]]] = {}
+    for body, name, position in bindings.context_parameters:
+        opening = bindings.enclosing[position]
+        if opening is not None:
+            inline_by_call.setdefault(bindings.tokens[opening][1], []).append((body, name, position))
+    reads = _ConstReads(text, code, bindings, {})
+    outstanding: dict[tuple[int, str], set[int] | None] = {}
+    ready: list[tuple[int, str]] = []
+
+    def prove(body: int, name: str, context: Value) -> None:
+        key = (body, name)
+        if key in bindings.ambiguous_bindings or bindings.scopes[body].declarations.get(name) == (-1, context):
+            return
+        bindings.scopes[body].declarations[name] = (-1, context)
+        if key in receivers:
+            ready.append(key)
+
+    def observe_named(declaration: _Declaration) -> None:
         index = declaration.named_argument
         if declaration.named_callback is None or index is None:
-            continue
+            return
         parameter = declaration.named_callback[1]._invocation_parameter
-        if (parameter is None or not parameter[2].node_test_context or parameter[:2] not in needed
+        if (parameter is None or not parameter[2].node_test_context or parameter[:2] not in receivers
                 or parameter[:2] in bindings.ambiguous_bindings):
-            continue
+            return
         name, start, _ = bindings.tokens[index]
         key = (bindings._binding_scope(name, start), name)
-        uses.setdefault(key, set()).add(index)
-        parameters[key] = parameter
-    reads = _ConstReads(text, code, bindings, {})
-    changed = False
-    for (scope, name), registrations in uses.items():
-        others = [i for i in reads.binding_mentions(name, scope) if i not in registrations]
-        if len(others) != 1 or reads.in_template(name):
-            continue  # A direct call, alias or other runner may supply an unrelated receiver.
-        keyword = others[0] - 1
-        if bindings.token(keyword) not in {"function", "const"}:
-            continue
-        if bindings.token(keyword - 1) == "async":
-            keyword -= 1
-        if bindings.token(keyword - 1) in {"export", "default", "declare"}:
-            continue
-        body, parameter_name, context = parameters[scope, name]
-        bindings.scopes[body].declarations[parameter_name] = (-1, context)
-        changed = True
-    if changed:
-        bindings.bind_inline_contexts()
+        if key not in outstanding:
+            outstanding[key] = _local_callback_uses(reads, *key)
+        uses = outstanding[key]
+        if uses is not None:
+            uses.discard(index)
+            if not uses:
+                prove(*parameter)
+
+    for declaration in declarations:
+        observe_named(declaration)
+    changed = bool(ready)
+    # As each receiver becomes known, revisit just its subtest sites. A callback
+    # passed at more than one site is promoted only after every use has agreed.
+    while ready:
+        for site in receivers.pop(ready.pop()):
+            if site.unit and site.name is not None:
+                site.named_callback = _named_test_body(bindings, site)
+                observe_named(site)
+            for body, name, position in inline_by_call.get(site.opening, ()):
+                context = bindings._test_context(position)
+                if context is not None and context.node_test_context:
+                    prove(body, name, context)
     return changed
+
+
+def _local_callback_uses(reads: _ConstReads, scope: int, name: str) -> set[int] | None:
+    """All reads must become proven registrations before this callback can propagate a context."""
+    if reads.in_template(name):
+        return None
+    bindings = reads.bindings
+    mentions = reads.binding_mentions(name, scope)
+    definitions = [i for i in mentions if bindings.token(i - 1) in {"function", "const"}]
+    if len(definitions) != 1:
+        return None
+    definition = definitions[0]
+    keyword = definition - 1
+    if bindings.token(keyword - 1) == "async":
+        keyword -= 1
+    if bindings.token(keyword - 1) in {"export", "default", "declare"}:
+        return None
+    return set(mentions) - {definition}
 
 
 def _named_registration(bindings: Bindings, declaration: _Declaration, argument: int) -> bool:
@@ -2793,6 +2831,8 @@ class _ConstReads:
         bindings = self.bindings
         result = []
         for i in self.mentions(name):
+            if i in bindings.parameter_names:
+                continue  # A parameter declares a local even when its list is outside the body's span.
             previous = bindings.token(i - 1)
             if previous in {"?.", "#"} or (previous == "." and bindings.token(i - 2) != "."):
                 continue  # Member names are not reads. A spread operand is a read.
