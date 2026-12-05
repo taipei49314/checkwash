@@ -297,8 +297,11 @@ class Bindings:
             return Value("chai_should_not") if name == "not" else Value("chai_should_method", name)
         if value.kind == "chai_should_not":
             return Value("chai_should_method", name, negated=True)
-        if value.kind == "node_test" and name in {"test", "it"}:
-            return Value("runner")
+        if value.kind in {"node_test", "node_runner"} and not value.method:
+            if name in {"test", "it"}:
+                return Value("node_runner")
+            if value.kind == "node_runner" and name in {"skip", "only", "todo"}:
+                return Value("node_runner", name)
         if value.kind == "context" and name == "assert":
             return Value("node_context")
         if value.kind == "ava" and name in _AVA_MODIFIERS:
@@ -390,8 +393,10 @@ class Bindings:
             specifier = self.token(end + 1)[1:-1]
             module = self.module(specifier)
             scope = self.scope_at[i]
+            if module.kind == "node_test" and self.token(i + 1) == "type" and self.token(i + 2) not in {"from", ","}:
+                module = UNKNOWN
             if _IDENT.fullmatch(self.token(i + 1)):
-                default = (Value("runner") if module.kind == "node_test"
+                default = (Value("node_runner") if module.kind == "node_test"
                            else Value("tap") if module.kind == "tap_module" else module)
                 self._declare(scope, self.token(i + 1), default)
                 if not (self.token(i + 1) == "type" and self.token(i + 2) in {"{", "*"}):
@@ -776,7 +781,7 @@ class Bindings:
         """What a test callback's first parameter is, by the function that
         declares the test: AVA's or tap's `t` (#233), or node:test's context."""
         declarer = self._declarer(first)
-        kind = {"ava": "ava_context", "tap_test": "tap_context"}.get(declarer.kind)
+        kind = {"ava": "ava_context", "tap_test": "tap_context", "node_runner": "context"}.get(declarer.kind)
         if kind is not None:
             return kind
         return "context" if self._test_callback(first) else None
@@ -1243,6 +1248,8 @@ class Bindings:
             value = self.module(expression[2][1:-1]) if expression[2][:1] in {"'", '"'} else UNKNOWN
             if value.kind == "tap_module":
                 value = Value("tap")  # CommonJS exports `t` itself (#233).
+            elif value.kind == "node_test":
+                value = Value("node_runner")  # require("node:test") is itself callable.
             rest = expression[4:]
         else:
             # An alias captures a property at initialization time. A method
@@ -1321,6 +1328,15 @@ class Bindings:
             if parent is None:
                 return None
             scope = parent
+
+    def local_initializer_source(self, name: str, position: int) -> str | None:
+        """Original source of the unique plain initializer that still reaches the read."""
+        key = (self._declaration_scope(name, position), name)
+        entry = self.initializer_text.get(key)
+        if entry is None or key in self.ambiguous_bindings or self.initializer(name, position) is None:
+            return None
+        end, masked = entry
+        return self.text[end - len(masked):end]
 
     def _declaration_scope(self, name: str, position: int) -> int | None:
         """The scope whose declaration of `name` a read at `position` reads, or None for a global."""

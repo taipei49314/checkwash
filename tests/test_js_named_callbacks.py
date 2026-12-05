@@ -34,6 +34,80 @@ def test_same_file_callback_owns_its_assertion(setup, registration):
     assert javascript_coverage_gaps(source, parsed, "sum.test.js", "after") == []
 
 
+@pytest.mark.parametrize("setup,callee", [
+    ("import {test} from 'node:test';", "test"),
+    ("import {test as it} from 'node:test';", "it"),
+    ("import test from 'node:test';", "test"),
+    ("import * as suite from 'node:test';", "suite.it"),
+    ("const test = require('node:test');", "test"),
+    ("const {test: it} = require('node:test');", "it"),
+    ("const node = require('node:test');", "node.test"),
+    ("import {it} from 'node:test';", "it.only"),
+])
+def test_node_options_extraction_preserves_named_callback(setup, callee):
+    shared = setup + "\nfunction verify(ctx) { ctx.assert.strictEqual(total(), 3); }\n"
+    before = (shared + f"{callee}('sum', {{timeout: 500}}, verify);").encode()
+    after = (shared + f"const opts = {{timeout: 500}}; {callee}('sum', opts, verify);").encode()
+    for source in (before, after):
+        parsed = parse_javascript(source)
+        [unit] = parsed.units
+        [assertion] = unit.side.assertions
+        assert assertion.inherited and assertion.strength == S.EXACT_VALUE
+        assert javascript_coverage_gaps(source, parsed, "sum.test.js", "after") == []
+    _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                   Config(), Contract(), [], date(2026, 12, 5))
+    assert (verdict, findings) == ("pass", [])
+
+
+@pytest.mark.parametrize("initializer,argument", [
+    ("{timeout: 500}", "(opts)"),
+    ("({timeout: 500} as const)", "opts"),
+    ("{timeout: 500} satisfies Options", "opts"),
+    ("{timeout: 500}", "((opts) as Options)"),
+])
+def test_node_options_wrappers_preserve_the_callback(initializer, argument):
+    source = ("import {test} from 'node:test'; type Options = {timeout: number};\n"
+              "function verify(ctx) {ctx.assert.strictEqual(total(), 3);}\n"
+              f"const opts = {initializer}; test('sum', {argument}, verify);").encode()
+    [unit] = parse_javascript(source).units
+    assert [a.left for a in unit.side.assertions] == ["total()"]
+
+
+@pytest.mark.parametrize("setup", [
+    "import test from 'ava';",
+    "import {test} from '@jest/globals';",
+    "import {test} from 'vitest';",
+    "import type {test} from 'node:test';",
+    "const test = ownRunner;",
+    "",
+])
+def test_third_named_argument_needs_a_node_registration(setup):
+    source = (setup + "\nconst opts = {timeout: 500}; function verify() { expect(total()).toBe(3); }"
+              "\ntest('sum', opts, verify);").encode()
+    assert not any(unit.side.assertions for unit in parse_javascript(source).units)
+
+
+@pytest.mark.parametrize("setup", ["import test from 'ava';", "import {test} from 'node:test';"])
+def test_function_in_second_position_keeps_ownership(setup):
+    source = (setup + "\nfunction check() { expect(first()).toBe(1); }"
+              "\nfunction extra() { expect(second()).toBe(2); }"
+              "\ntest('sum', check, extra);").encode()
+    [unit] = parse_javascript(source).units
+    assert [a.left for a in unit.side.assertions] == ["first()"]
+
+
+@pytest.mark.parametrize("options", [
+    "let opts = {}; opts = otherCallback;",
+    "const opts = {fn: otherCallback}.fn;",
+    "const opts = ({} as const) && otherCallback;",
+    "import opts from './value.js';",
+])
+def test_unknown_node_overload_does_not_claim_the_third_argument(options):
+    source = ("import {test} from 'node:test';\n" + options
+              + "\nfunction verify() { expect(total()).toBe(3); } test('sum', opts, verify);").encode()
+    assert not any(unit.side.assertions for unit in parse_javascript(source).units)
+
+
 def test_hoisted_callback_has_a_separate_assertion_in_each_unit():
     parsed = parse_javascript(b"it('sum A', verify); it('sum B', verify);\n"
                               b"function verify() { expect(total()).toEqual(3); }")

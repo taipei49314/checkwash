@@ -30,6 +30,7 @@ from checkwash.frontends.javascript.literals import (
     keyword_operand,
     literal_operand,
     number_operand,
+    object_operand,
     operand_callee,
     operand_names,
     operand_text,
@@ -1459,7 +1460,7 @@ def _named_registration(bindings: Bindings, declaration: _Declaration, argument:
     if bindings.token(first - 1) in {".", "?.", "#"}:
         return False
     word = bindings.token(first)
-    if bindings._declarer(argument).kind in {"runner", "ava", "tap_test"}:
+    if bindings._declarer(argument).kind in {"runner", "node_runner", "ava", "tap_test"}:
         return True
     origin = bindings.imported(word, start)
     if start != declaration.start:
@@ -1485,8 +1486,14 @@ def _named_test_body(bindings: Bindings, declaration: _Declaration) -> tuple[Cal
     if len(arguments) < 2:
         return None
     position = 1
-    first = bisect_left(bindings.token_starts, arguments[position][0])
-    if bindings.token(first) == "{":
+    start, end = arguments[position]
+    first = bisect_left(bindings.token_starts, start)
+    # Node takes its callback second when that argument is a function. Only
+    # advance past a named argument we can resolve to an options object.
+    if bindings.token(first) == "{" or (
+        len(arguments) == 3 and bindings._declarer(first).kind == "node_runner"
+        and object_operand(bindings.text[start:end], lambda name: bindings.local_initializer_source(name, start))
+    ):
         if len(arguments) < 3:
             return None
         position = 2
