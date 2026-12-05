@@ -242,7 +242,7 @@ def _selected(selection, runner, path):
     return included and not any(_matches(pattern, path) for pattern in selection.exclude)
 
 
-def _settings_changes_at(name, before_data, after_data):
+def _settings_changes_at(name, before_data, after_data, *, include_defaults=False):
     if name == "package.json":
         before = _document(name, "", before_data)
         after = _document(name, "", after_data)
@@ -255,16 +255,16 @@ def _settings_changes_at(name, before_data, after_data):
                 equal = old == new
             except RecursionError:
                 equal = False
-            if not equal:
+            if include_defaults or not equal:
                 prior, following = _selection(runner, old), _selection(runner, new)
-                if prior is _UNKNOWN or prior != following:
+                if include_defaults or prior is _UNKNOWN or prior != following:
                     rows.append((runner, prior, following))
         return rows
     for runner, names in (("jest", _JEST), ("vitest", _VITEST), ("mocha", _MOCHA)):
         if names.fullmatch(name):
             prior, following = (_selection(runner, _document(name, runner, data))
                                 for data in (before_data, after_data))
-            return [(runner, prior, following)] if prior is _UNKNOWN or prior != following else []
+            return [(runner, prior, following)] if include_defaults or prior is _UNKNOWN or prior != following else []
     return []
 
 
@@ -278,21 +278,17 @@ def settings_changes(change):
     # Only the selector at its own snapshot's filename is active. In particular,
     # a regular JSON file contributes no old Jest settings when renamed into use.
     old_directory, _, old_name = old_path.rpartition("/")
-    removed = {r: (old, default) for r, old, default in _settings_changes_at(old_name, change.before, None)}
-    added = {r: (default, new) for r, default, new in _settings_changes_at(name, None, change.after)}
+    # Default selectors still have a root when the config exists on that side.
+    removed = {r: old for r, old, _ in _settings_changes_at(old_name, change.before, None, include_defaults=True)}
+    added = {r: new for r, _, new in _settings_changes_at(name, None, change.after, include_defaults=True)}
     rows = []
     for runner in sorted(removed.keys() | added.keys()):
-        if runner not in removed:
-            rows.append((path, runner, *added[runner]))
-        elif runner not in added:
-            rows.append((old_path, runner, *removed[runner]))
-        else:
-            old, new = removed[runner][0], added[runner][1]
-            if old_directory != directory:
-                # Relative selectors now use a different root.
-                rows.append((path, runner, _UNKNOWN, _UNKNOWN))
-            elif old is _UNKNOWN or old != new:
-                rows.append((path, runner, old, new))
+        if runner in removed and runner in added and old_directory != directory:
+            rows.append((path, runner, _UNKNOWN, _UNKNOWN))
+            continue
+        old, new = removed.get(runner, _Selection()), added.get(runner, _Selection())
+        if old is _UNKNOWN or old != new:
+            rows.append((path if runner in added else old_path, runner, old, new))
     return rows
 
 

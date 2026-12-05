@@ -73,3 +73,16 @@ def test_same_directory_runner_rename_compares_equivalent_settings():
     hit, _ = _judge(FileChange("web/jest.config.cjs", "modified", before, after, old_path="web/jest.config.json"),
                     ["web/cart.test.js", "web/billing/price.test.js"])
     assert hit is None
+
+
+@pytest.mark.parametrize("before,after", [
+    (b'{"testMatch":["**/*.test.js"]}', b'{}'),
+    (b'{}', b'{"testMatch":["**/*.test.js"]}'),
+    (b'{}', b'{}'),
+])
+def test_relocated_jest_config_keeps_both_roots_when_a_side_uses_defaults(before, after):
+    change = FileChange("packages/cart/jest.config.json", "modified", before, after, old_path="jest.config.json")
+    hit, ir = _judge(change, ["cart.test.js", "packages/cart/cart-local.test.js"])
+    assert hit is not None and hit.severity == "warn"
+    assert "jest collection could not be compared statically" in hit.message
+    assert not ir.globals.ci_weakening_lines
