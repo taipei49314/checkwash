@@ -104,7 +104,11 @@ def _go_identifier(word: str) -> bool:
 
 def _test_name(word: str) -> bool:
     # cmd/go tests the first rune after Test with unicode.IsLower (category Ll).
-    return word.startswith("Test") and (len(word) == 4 or unicodedata.category(word[4]) != "Ll")
+    # Go 1.27's src/unicode/tables.go (Unicode 17.0.0) moved U+0295 from Ll to
+    # Lo. Python 3.11–3.13 still classify this letter using the earlier tables.
+    return word.startswith("Test") and (
+        len(word) == 4 or word[4] == "\u0295" or unicodedata.category(word[4]) != "Ll"
+    )
 
 
 @dataclass

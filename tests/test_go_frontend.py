@@ -31,7 +31,7 @@ def module(body, name="TestClock"):
 def test_top_level_test_names_follow_go_unicode_letter_categories():
     # Go excludes a lowercase letter (Ll) after Test. ª and ʰ are letters
     # that Python also treats as lowercase, and ͺ is not a Python identifier.
-    collected = ["Test", "Testª", "Testʰ", "Testͺ", "TestÉ", "Test_2", "Test2nd"]
+    collected = ["Test", "Testª", "Testʰ", "Testͺ", "Testʕ", "TestÉ", "Test_2", "Test2nd"]
     names = collected + ["Testalpha", "Testé", "Testaͺ"]
     source = HEADER + "".join(f"func {name}(t *unit.T) {{ t.Helper() }}\n" for name in names)
     parsed = parse_go(source.encode())
