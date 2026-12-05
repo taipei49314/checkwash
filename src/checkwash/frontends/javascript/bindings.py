@@ -183,6 +183,7 @@ class Bindings:
         self._rebound_callbacks: set[tuple[int, str]] | None = None
         self._invocation_parameter: tuple[int, str, Value] | None = None
         self.parameter_tokens: set[int] = set()
+        self.parameter_names: set[int] = set()
         self.context_parameters: list[tuple[int, str, int]] = []
         # Test callbacks' first parameters by name, read on first use (#480 Q3).
         self._callbacks: dict[str, list[tuple[int, int, str]]] | None = None
@@ -355,7 +356,7 @@ class Bindings:
         result.append((start, last))
         return result
 
-    def _binding_names(self, first: int, last: int) -> list[str]:
+    def _binding_name_tokens(self, first: int, last: int) -> list[int]:
         """Only bound names, excluding property keys and default expressions."""
         while first < last and self.token(first) == ".":
             first += 1
@@ -373,9 +374,9 @@ class Bindings:
                         cursor += 1
                     if self.token(cursor) == ":":
                         start = cursor + 1
-                result.extend(self._binding_names(start, end))
+                result.extend(self._binding_name_tokens(start, end))
             return result
-        return [token] if _IDENT.fullmatch(token) else []
+        return [first] if _IDENT.fullmatch(token) else []
 
     def import_source_index(self, index: int) -> int:
         """Index of the from keyword or where the bounded import scan stopped."""
@@ -591,8 +592,7 @@ class Bindings:
                 if closing + 1 in self.body_scopes:
                     scope = self.body_scopes[closing + 1]
                     self.parameter_tokens.update(range(i + 2, closing))
-                    for name in self._binding_names(i + 2, closing):
-                        self._declare(scope, name, UNKNOWN)
+                    self._declare_parameter_names(i + 2, closing, scope)
             elif token == "class" and _IDENT.fullmatch(self.token(i + 1)):
                 self._declare(self.scope_at[i], self.token(i + 1), UNKNOWN)
                 self.function_declarations.add((self.scope_at[i], self.token(i + 1)))
@@ -822,10 +822,14 @@ class Bindings:
         self.scopes[scope].function = True
         self.parameter_tokens.update(range(first, last))
         for start, end in self._parts(first, last):
-            for local in self._binding_names(start, end):
-                self._declare(scope, local, UNKNOWN)
+            self._declare_parameter_names(start, end, scope)
         if context_position is not None and _IDENT.fullmatch(self.token(first)):
             self.context_parameters.append((scope, self.token(first), context_position))
+
+    def _declare_parameter_names(self, first: int, last: int, scope: int) -> None:
+        for index in self._binding_name_tokens(first, last):
+            self.parameter_names.add(index)
+            self._declare(scope, self.token(index), UNKNOWN)
 
     def _variables(self) -> None:
         for i, (token, _, _) in enumerate(self.tokens):
@@ -930,7 +934,8 @@ class Bindings:
                 elif (self.token(start + 1) == ":" and _IDENT.fullmatch(self.token(start + 2))
                       and (start + 3 == end or self.token(start + 3) == "=")):
                     flat[self.token(start + 2)] = key
-        return [(flat.get(name), name) for name in self._binding_names(opening, closing + 1)]
+        names = (self.token(i) for i in self._binding_name_tokens(opening, closing + 1))
+        return [(flat.get(name), name) for name in names]
 
     def _assignments(self) -> None:
         """Record every write (#196 189.1).

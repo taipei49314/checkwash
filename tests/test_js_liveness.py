@@ -31,6 +31,31 @@ def _analyze(before, after, path="tests/liveness.test.js"):
                    Config(), Contract(), [], DATE)
 
 
+@pytest.mark.parametrize("key", ["skip", "todo"])
+@pytest.mark.parametrize("options,path", [
+    ("({PROPS})", "tests/cart.test.mjs"),
+    ("{PROPS} as const", "tests/cart.test.mts"),
+    ("{PROPS}", "tests/cart.test.js"),
+])
+def test_node_options_respect_the_last_writer(key, options, path):
+    def source(properties):
+        return ("import {test} from 'node:test';\n"
+                f"const key = '{key}';\n"
+                f"const defaults = {{{key}: false}};\n"
+                f"test('cart', {options.replace('PROPS', properties)}, t => {{ t.assert.ok(true); }});")
+
+    active = source(f"{key}: false, ...defaults")
+    for overwritten in ("...defaults", "[key]: false", f"['{key}']: false", f"get {key}() {{ return false; }}"):
+        before, after = (source(f"{key}: {value}, {overwritten}") for value in ("false", "true"))
+        assert _markers(before) == _markers(after) == {"cart": []}
+        assert _analyze(before, after, path)[1:] == ([], "pass")
+    disabled = source(f"...defaults, {key}: true")
+    _, findings, verdict = _analyze(active, disabled, path)
+    assert (verdict, [(f.rule, f.severity) for f in findings]) == ("block", [("TEST_DISABLED", "high")])
+    other_properties = "get timeout() { return 1; }, ['concurrency']: false, 0: 1, /* end */"
+    assert _markers(source(f"{key}: true, {other_properties}")) == {"cart": ["test.skip"]}
+
+
 @pytest.mark.parametrize("block", [
     'describe.skip("group", () => {{ {inner} }});',
     'xdescribe("group", () => {{ {inner} }});',

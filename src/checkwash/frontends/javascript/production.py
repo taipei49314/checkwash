@@ -128,7 +128,7 @@ class _Module:
         word = self.word(i)
         if word == ")":
             return i not in self.control_heads
-        if i and self.word(i - 1) in {".", "?."}:
+        if i and self.word(i - 1) in {".", "?.", "#"}:
             return True
         return word not in _BEFORE_PREFIX_UPDATE
 

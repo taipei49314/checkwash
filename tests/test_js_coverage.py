@@ -275,6 +275,25 @@ def test_coverage_rename_reports_each_snapshot_path_in_v2(old_path, new_path, be
         assert actual == {(before_language, old_path, "before"), (after_language, new_path, "after")}
 
 
+@pytest.mark.parametrize("old_path", ["examples/test-body.txt", "examples/demo.js"])
+def test_v2_rename_into_a_script_test_reports_only_the_eligible_file_side(old_path):
+    from checkwash.report.coverage import coverage_to_json
+
+    path = "tests/total.test.ts"
+    source = _source("assert.match(value, /expected/);")
+    context = ReportContext(collect_locations=False)
+    ir, _, _ = analyze([FileChange(path, "modified", source, source, old_path=old_path)],
+                       Config(), Contract(), [], datetime.date(2026, 12, 5), report_context=context)
+    legacy = json.loads(coverage_to_json(ir, context))
+    scopes = {scope["language"]: scope for scope in json.loads(coverage_to_json(ir, context, version=2))["scopes"]}
+    for key in ("files", "gaps"):
+        assert [(item["path"], item["side"]) for item in legacy[key]] == [(path, "before"), (path, "after")]
+        assert scopes["JavaScript"][key] == []
+        assert [(item["path"], item["side"]) for item in scopes["TypeScript"][key]] == [(path, "after")]
+    assert scopes["JavaScript"]["status"] == "no_known_gaps"
+    assert scopes["TypeScript"]["status"] == "incomplete"
+
+
 def test_sarif_notifications_preserve_base_and_head_evidence_sides():
     from checkwash.report.sarif import findings_to_sarif
 

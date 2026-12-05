@@ -200,7 +200,10 @@ def _parse_and_record_sides(
     if report_context is not None and production_reader is None:
         if frontend.coverage is not None:
             if frontend is JAVASCRIPT and change.old_path:
-                report_context.coverage_base_paths[path] = change.old_path.replace("\\", "/")
+                old_path = change.old_path.replace("\\", "/")
+                report_context.coverage_base_paths[path] = (
+                    old_path if context.engine.is_js_test_file(old_path, change.before) else None
+                )
             before_path = (change.old_path or path).replace("\\", "/") if frontend is GO else path
             frontend.coverage(report_context, before_path, 0, change.before, before_parsed)
             frontend.coverage(report_context, path, 1, change.after, after_parsed)

@@ -97,6 +97,19 @@ def test_literal_content_and_significant_line_breaks_remain_part_of_the_fingerpr
     assert symbol == {"name": "label", "change": "modified", "exports_before": ["default"], "exports_after": ["default"]}
 
 
+def test_private_field_named_in_can_be_a_postfix_update_target():
+    template = b"export function run(n) { class Count { #in = 2; calc() { BODY; return [this.#in, n]; } } return new Count().calc(); }"
+    before = template.replace(b"BODY", b"this.#in\n++(n)")
+    after = template.replace(b"BODY", b"this.#in++\n(n)")
+    test = b"import {run} from './calc.mjs'; it('value', () => expect(run(1)).toEqual([2, 2]));"
+    prod, tests = _ir(FileChange("calc.mjs", "modified", before, after),
+                      FileChange("calc.test.mjs", "modified", test, test + b"\n")).files
+    assert prod.js_production_symbols == [
+        {"name": "run", "change": "modified", "exports_before": ["run"], "exports_after": ["run"]}]
+    [unit] = tests.units
+    assert unit.before.js_changed_exports == unit.after.js_changed_exports == [{"path": "calc.mjs", "export": "run"}]
+
+
 @pytest.mark.parametrize("before,after,status", [
     (None, SOURCE, "added"),
     (SOURCE, None, "deleted"),
