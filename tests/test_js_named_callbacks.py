@@ -78,6 +78,30 @@ def test_node_liveness_survives_options_extraction_in_both_directions(flag):
             assert (verdict, findings) == ("pass", [])
 
 
+@pytest.mark.parametrize("wrapper", ["({obj})", "({obj} as const)", "({obj} satisfies Options)"])
+def test_wrapped_node_options_have_the_same_liveness_at_their_original_property(wrapper):
+    setup = "import test from 'node:test'; type Options = {skip?: boolean, todo?: boolean};\n"
+    callback = "(t) => { t.assert.strictEqual(total(), 3); }"
+    for flag in ("skip", "todo"):
+        prop = f"{flag}: true"
+        wrapped = wrapper.format(obj="{" + prop + "}")
+        inline = (setup + f"test('sum', {wrapped}, {callback});").encode()
+        local = (setup + f"const opts = {wrapped}; test('sum', (opts as Options), {callback});").encode()
+        for source in (inline, local):
+            [unit] = parse_javascript(source).units
+            [marker] = unit.side.markers
+            assert marker.name == "test.skip" and source[slice(*marker.span)] == prop.encode()
+            foreign = source.replace(b"from 'node:test'", b"from 'ava'")
+            assert not any(u.side.markers for u in parse_javascript(foreign).units)
+        for before, after in ((inline, local), (local, inline)):
+            for active in (False, True):
+                old = before.replace(b": true", b": false") if active else before
+                _, findings, verdict = analyze([FileChange("sum.test.ts", "modified", old, after)],
+                                               Config(), Contract(), [], date(2026, 12, 5))
+                assert (verdict, [(f.rule, f.severity) for f in findings]) == (
+                    ("block", [("TEST_DISABLED", "high")]) if active else ("pass", []))
+
+
 def test_shared_node_options_keep_lexical_scope_and_property_provenance():
     source = b"""const {it} = require('node:test');
     function verify() {}

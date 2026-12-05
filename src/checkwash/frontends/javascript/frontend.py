@@ -1166,6 +1166,26 @@ def _truth(source: str) -> bool | None:
     return truth != negated
 
 
+def _node_registration(bindings: Bindings, word: int, opening: int) -> bool:
+    callee = _callee_start(bindings, word)
+    return (bindings.token(bisect_left(bindings.token_starts, callee) - 1) not in {".", "?.", "#"}
+            and bindings.callee(bindings.masked[callee:opening], callee).kind == "node_runner")
+
+
+def _object_span(bindings: Bindings, span: tuple[int, int]) -> tuple[int, int] | None:
+    """The original braces of a literal optionally enclosed in parentheses and TypeScript casts."""
+    start, end = span
+    index = bisect_left(bindings.token_starts, start)
+    while bindings.token(index) == "(":
+        index += 1
+    if bindings.token(index) != "{" or index not in bindings.pairs:
+        return None
+    braces = (bindings.tokens[index][1], bindings.tokens[bindings.pairs[index]][2])
+    if span == braces or object_operand(bindings.text[start:end], lambda _name: None):
+        return braces
+    return None
+
+
 def _options(text: str, code: bytearray,
              span: tuple[int, int]) -> list[tuple[str, str, tuple[int, int]]]:
     """(key, value source, property span) for each liveness key of an inline
@@ -1335,7 +1355,13 @@ def _declaration(text: str, code: bytearray, bindings: Bindings,
     options: dict[str, tuple[str, tuple[int, int]]] = {}
     for position in ((1, 2) if title else (0, 1, 2)):
         if call is not None and position < len(call[0]):
-            for key, value, where in _options(text, code, call[0][position]):
+            argument = call[0][position]
+            properties = _options(text, code, argument)
+            if not properties and position == 1 and unit and title and len(call[0]) == 3:
+                braces = _object_span(bindings, argument)
+                if braces is not None and braces != argument and _node_registration(bindings, match.start(), opening):
+                    properties = [prop for prop in _options(text, code, braces) if prop[0] in {"skip", "todo"}]
+            for key, value, where in properties:
                 options[key] = (value, where)  # a later duplicate key wins
     for key, (value, where) in options.items():
         truth = _truth(value)
@@ -2749,9 +2775,7 @@ def _node_option_markers(reads: _ConstReads, units: list[_Declaration]) -> None:
         name = bindings.token(first)
         if not re.fullmatch(NAME, name) or operand_text(text[start:end]) != name:
             continue
-        callee = _callee_start(bindings, unit.start)
-        if (bindings.token(bisect_left(bindings.token_starts, callee) - 1) in {".", "?.", "#"}
-                or bindings.callee(text[callee:unit.opening], callee).kind != "node_runner"):
+        if not _node_registration(bindings, unit.start, unit.opening):
             continue
         scope = bindings._declaration_scope(name, start)
         if scope is not None and bindings.local_initializer_source(name, start) is not None:
@@ -2764,10 +2788,8 @@ def _node_option_markers(reads: _ConstReads, units: list[_Declaration]) -> None:
         # An escaped property name may also overwrite a previously spelled key.
         if not literal_operand(source) or "\\" in source or reads.in_template(name):
             continue
-        opening = bisect_left(bindings.token_starts, start)
-        while bindings.token(opening) == "(":
-            opening += 1
-        if bindings.token(opening) != "{" or opening not in bindings.pairs:
+        span = _object_span(bindings, (start, ready))
+        if span is None:
             continue
         mentions = [i for i in reads.mentions(name)
                     if i not in uses and not (bindings.token(i - 1) in {".", "?."} and bindings.token(i - 2) != ".")
@@ -2775,7 +2797,6 @@ def _node_option_markers(reads: _ConstReads, units: list[_Declaration]) -> None:
         if (len(mentions) != 1 or bindings.token(mentions[0] - 1) not in {"const", "let", "var"}
                 or bindings.token(mentions[0] - 2) in {"export", "declare"}):
             continue  # Another read can pass the object to code that mutates its properties.
-        span = (bindings.tokens[opening][1], bindings.tokens[bindings.pairs[opening]][2])
         options = {key: (value, where) for key, value, where in _options(text, reads.code, span)}
         for key, (value, where) in options.items():
             if key in {"skip", "todo"} and _truth(value) is True:
