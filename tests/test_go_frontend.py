@@ -28,6 +28,17 @@ def module(body, name="TestClock"):
     return (HEADER + f"func {name}(check *unit.T) {{\n{body}\n}}\n").encode()
 
 
+def test_top_level_test_names_follow_go_unicode_letter_categories():
+    # Go excludes a lowercase letter (Ll) after Test. ª and ʰ are letters
+    # that Python also treats as lowercase, and ͺ is not a Python identifier.
+    collected = ["Test", "Testª", "Testʰ", "Testͺ", "TestÉ", "Test_2", "Test2nd"]
+    names = collected + ["Testalpha", "Testé", "Testaͺ"]
+    source = HEADER + "".join(f"func {name}(t *unit.T) {{ t.Helper() }}\n" for name in names)
+    parsed = parse_go(source.encode())
+    assert not parsed.frontend_gaps
+    assert [unit.qualname for unit in parsed.units] == collected
+
+
 def check(before, after, path="clock_test.go", old=None):
     status = "added" if before is None else "deleted" if after is None else "modified"
     context = ReportContext()
