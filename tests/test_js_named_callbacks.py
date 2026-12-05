@@ -102,6 +102,69 @@ def test_wrapped_node_options_have_the_same_liveness_at_their_original_property(
                     ("block", [("TEST_DISABLED", "high")]) if active else ("pass", []))
 
 
+@pytest.mark.parametrize("callback", ["async child => { BODY; }", "verify"])
+def test_node_subtest_owns_its_callback_and_reports_real_assertion_removal(callback):
+    check = "child.assert.strictEqual(total(), 3)"
+    setup = ("const {test} = require('node:test');\n"
+             + (f"async function verify(child) {{ {check}; }}\n" if callback == "verify" else ""))
+    register = ("test('parent', async outer => { await outer.test('child', OPTS, "
+                + callback.replace("BODY", check) + "); });")
+    inline = (setup + register.replace("OPTS", "{skip: false}")).encode()
+    local = (setup + "const opts = {skip: false};\n" + register.replace("OPTS", "opts")).encode()
+    for source in (inline, local):
+        parent, child = parse_javascript(source).units
+        assert (parent.qualname, parent.side.assertions, child.qualname) == ("parent", [], "child")
+        [assertion] = child.side.assertions
+        assert assertion.text == check and assertion.strength == S.EXACT_VALUE
+        assert assertion.inherited == (callback == "verify")
+    for flag, before, after, expected in [
+        ("equivalent options", inline, local, []),
+        ("removed assertion", local, local.replace(check.encode(), b"void total()"), ["ASSERT_REMOVED"]),
+        ("real skip", local, local.replace(b"skip: false", b"skip: true"), ["TEST_DISABLED"]),
+    ]:
+        _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                       Config(), Contract(), [], date(2026, 12, 5))
+        assert (verdict, [(f.rule, f.severity) for f in findings]) == (
+            "block" if expected else "pass", [(rule, "high") for rule in expected]), flag
+
+
+def test_only_proven_node_receivers_register_nested_test_contexts():
+    source = b"""import {it} from 'node:test';
+    function verify(child) { child.assert.strictEqual(total(), 3); }
+    it('parent', async parent => {
+        await parent.test('middle', async own => { await own.test('leaf', verify); });
+        { const parent = other; parent.test('shadowed', verify); }
+        other.test('ordinary', child => { child.assert.strictEqual(total(), 3); });
+        const test = parent.test; test('detached', verify);
+    });
+    t.test('unbound receiver', verify);
+    """
+    counts = {u.qualname: len(u.side.assertions) for u in parse_javascript(source).units}
+    assert counts == {"parent": 0, "middle": 0, "leaf": 1, "shadowed": 0,
+                      "ordinary": 0, "detached": 0, "unbound receiver": 0}
+
+
+@pytest.mark.parametrize("shape", ["async function parent(outer) { BODY }",
+                                   "const parent = async outer => { BODY };"])
+def test_extracting_the_parent_keeps_its_child_test_context(shape):
+    setup = "import test from 'node:test'; function verify(inner) { inner.assert.strictEqual(total(), 3); }\n"
+    for callback in ("verify", "inner => { inner.assert.strictEqual(total(), 3); }"):
+        child = f"await outer.test('child', {callback});"
+        inline = (setup + f"test('parent', {{timeout:500}}, async outer => {{ {child} }});").encode()
+        named = (setup + shape.replace("BODY", child) + "\nconst opts={timeout:500}; test('parent',opts,parent);").encode()
+        for before, after in ((inline, named), (named, inline)):
+            parsed = parse_javascript(after)
+            [assertion] = next(u for u in parsed.units if u.qualname == "child").side.assertions
+            assert assertion.strength == S.EXACT_VALUE
+            assert javascript_coverage_gaps(after, parsed, "sum.test.js", "after") == []
+            _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                           Config(), Contract(), [], date(2026, 12, 5))
+            assert (verdict, findings) == ("pass", [])
+        for foreign_use in ("elsewhere(parent);", "parent(nonNodeContext);", "export {parent};"):
+            child_unit = next(u for u in parse_javascript(named + foreign_use.encode()).units if u.qualname == "child")
+            assert child_unit.side.assertions == []
+
+
 def test_shared_node_options_keep_lexical_scope_and_property_provenance():
     source = b"""const {it} = require('node:test');
     function verify() {}

@@ -60,6 +60,9 @@ class Value:
     strict: bool = False
     # A method of chai's `should.not` object, which asserts the negation (#215).
     negated: bool = False
+    # Only a callback of a resolved node:test registration receives a TestContext
+    # that can register subtests. The legacy unbound `t.assert` has no such proof.
+    node_test_context: bool = False
 
 
 UNKNOWN = Value("unknown")
@@ -210,10 +213,14 @@ class Bindings:
         self._assignments()
         # Parameter shadows must exist before CommonJS resolution, but runner
         # authority must wait until local variables and writes are known.
+        self.bind_inline_contexts()
+
+    def bind_inline_contexts(self) -> None:
+        """Bind inline callback parameters in source order, including those of nested subtests."""
         for scope, name, position in self.context_parameters:
-            kind = self._test_context(position)
-            if kind is not None:
-                self._declare(scope, name, Value(kind))
+            context = self._test_context(position)
+            if context is not None and (scope, name) not in self.ambiguous_bindings:
+                self.scopes[scope].declarations[name] = (-1, context)
 
     def token(self, i: int) -> str:
         return self.tokens[i][0] if 0 <= i < len(self.tokens) else ""
@@ -238,12 +245,12 @@ class Bindings:
 
     def for_named_callback(self, parameter: str | None, body: int, argument: int) -> Bindings:
         """Use this registration's runner context for the callback's own parameter."""
-        kind = self._test_context(argument)
+        context = self._test_context(argument)
         scope = self.scope(body)
-        if not parameter or kind is None or parameter not in self.scopes[scope].declarations:
+        if not parameter or context is None or parameter not in self.scopes[scope].declarations:
             return self
         view = copy(self)
-        view._invocation_parameter = (scope, parameter, Value(kind))
+        view._invocation_parameter = (scope, parameter, context)
         return view
 
     @staticmethod
@@ -775,16 +782,19 @@ class Bindings:
         previous = opening - 1
         if self.token(previous) in {"skip", "todo", "only"} and self.token(previous - 1) == ".":
             previous -= 2
-        return self.resolve(self.token(previous), self.tokens[opening][1]).kind == "runner"
+        return (self.token(previous - 1) not in {".", "?.", "#"}
+                and self.resolve(self.token(previous), self.tokens[opening][1]).kind == "runner")
 
-    def _test_context(self, first: int) -> str | None:
+    def _test_context(self, first: int) -> Value | None:
         """What a test callback's first parameter is, by the function that
         declares the test: AVA's or tap's `t` (#233), or node:test's context."""
         declarer = self._declarer(first)
-        kind = {"ava": "ava_context", "tap_test": "tap_context", "node_runner": "context"}.get(declarer.kind)
+        if declarer.kind == "node_runner":
+            return Value("context", node_test_context=True)
+        kind = {"ava": "ava_context", "tap_test": "tap_context"}.get(declarer.kind)
         if kind is not None:
-            return kind
-        return "context" if self._test_callback(first) else None
+            return Value(kind)
+        return Value("context") if self._test_callback(first) else None
 
     def _declarer(self, first: int) -> Value:
         """The function a callback whose parameters start after token `first`
@@ -803,6 +813,8 @@ class Bindings:
         start = last
         while self.token(start - 1) == "." and _IDENT.fullmatch(self.token(start - 2)):
             start -= 2
+        if self.token(start - 1) in {".", "?.", "#"}:
+            return UNKNOWN
         path = ".".join(self.token(i) for i in range(start, last + 1, 2))
         return self.callee(path, self.tokens[start][1])
 
@@ -1275,7 +1287,12 @@ class Bindings:
             return UNKNOWN
         value = self.resolve(path[0], position)
         for name in path[1:]:
-            value = self.member(value, name)
+            # TestContext.test requires its receiver; copying the property does
+            # not yield a callable registration, nor does it have suite modifiers.
+            if value.node_test_context and name == "test":
+                value = Value("node_runner", name)
+            else:
+                value = self.member(value, name)
         return value
 
     def is_global(self, path: tuple[str, ...], position: int) -> bool:
@@ -1506,12 +1523,12 @@ class Bindings:
                 name = self._callback_parameter(first)
                 if name is None:
                     continue
-                kind = self._test_context(first)
-                if kind is None:
+                context = self._test_context(first)
+                if context is None:
                     continue
                 ending = self._expression_end(first, self.pairs.get(opening, len(self.tokens)))
                 end = self.tokens[ending][1] if ending < len(self.tokens) else len(self.text)
-                found.setdefault(name, []).append((self.tokens[first][1], end, kind))
+                found.setdefault(name, []).append((self.tokens[first][1], end, context.kind))
             self._callbacks = found
         return self._callbacks
 

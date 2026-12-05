@@ -1127,6 +1127,7 @@ class _Declaration:
     # An out-of-line body supplies assertions to this registration. It does
     # not lexically enclose the call, unlike the inline callback above.
     named_callback: tuple[CallbackBody, Bindings] | None = None
+    named_argument: int | None = None
     # What a table passes (#428): ("array", span) for the one argument of
     # its `.each(...)`/`.for(...)` call, ("template", (start, end)) for a
     # tagged template; None for another number of arguments or a second
@@ -1460,7 +1461,7 @@ def _test_body(text: str, code: bytearray, bindings: Bindings,
     return None
 
 
-def _declarations(text: str, code: bytearray, bindings: Bindings) -> list[_Declaration]:
+def _declarations(text: str, code: bytearray, bindings: Bindings, *, bind_named_parents: bool = True) -> list[_Declaration]:
     """Every declaration in source order, with its callback where it matters:
     always for a scanned unit, otherwise only when the declaration has an
     effect a nested unit can inherit."""
@@ -1477,7 +1478,57 @@ def _declarations(text: str, code: bytearray, bindings: Bindings) -> list[_Decla
         if scanned or declaration.table or declaration.markers or declaration.focus is not None:
             declaration.callback = _test_body(text, code, bindings, declaration)
         declarations.append(declaration)
+    if (bind_named_parents and any(d.named_argument is not None for d in declarations)
+            and _bind_named_node_parents(text, code, bindings, declarations)):
+        return _declarations(text, code, bindings, bind_named_parents=False)
     return declarations
+
+
+def _bind_named_node_parents(text: str, code: bytearray, bindings: Bindings,
+                             declarations: list[_Declaration]) -> bool:
+    """A local parent used only as a Node callback gives its nested registrations a proven receiver."""
+    needed = set()
+    for declaration in declarations:
+        i = bisect_left(bindings.token_starts, declaration.start)
+        if bindings.token(i) == "test" and bindings.token(i - 1) == "." and i >= 2:
+            name, start, _ = bindings.tokens[i - 2]
+            needed.add((bindings._declaration_scope(name, start), name))
+    if not needed:
+        return False
+    uses: dict[tuple[int, str], set[int]] = {}
+    parameters = {}
+    for declaration in declarations:
+        index = declaration.named_argument
+        if declaration.named_callback is None or index is None:
+            continue
+        parameter = declaration.named_callback[1]._invocation_parameter
+        if (parameter is None or not parameter[2].node_test_context or parameter[:2] not in needed
+                or parameter[:2] in bindings.ambiguous_bindings):
+            continue
+        name, start, _ = bindings.tokens[index]
+        key = (bindings._binding_scope(name, start), name)
+        uses.setdefault(key, set()).add(index)
+        parameters[key] = parameter
+    reads = _ConstReads(text, code, bindings, {})
+    changed = False
+    for (scope, name), registrations in uses.items():
+        others = [i for i in reads.mentions(name) if i not in registrations
+                  and bindings._declaration_scope(name, bindings.tokens[i][1]) == scope]
+        if len(others) != 1 or reads.in_template(name):
+            continue  # A direct call, alias or other runner may supply an unrelated receiver.
+        keyword = others[0] - 1
+        if bindings.token(keyword) not in {"function", "const"}:
+            continue
+        if bindings.token(keyword - 1) == "async":
+            keyword -= 1
+        if bindings.token(keyword - 1) in {"export", "default", "declare"}:
+            continue
+        body, parameter_name, context = parameters[scope, name]
+        bindings.scopes[body].declarations[parameter_name] = (-1, context)
+        changed = True
+    if changed:
+        bindings.bind_inline_contexts()
+    return changed
 
 
 def _named_registration(bindings: Bindings, declaration: _Declaration, argument: int) -> bool:
@@ -1537,6 +1588,7 @@ def _named_test_body(bindings: Bindings, declaration: _Declaration) -> tuple[Cal
     parameters = _parameter_parts(bindings, source)
     parameter = (_simple_parameter(bindings, parameters[index])
                  if index is not None and parameters and len(parameters) > index else None)
+    declaration.named_argument = first
     return (body[0], body[1], call_end, source), bindings.for_named_callback(parameter, body[0], first)
 
 
