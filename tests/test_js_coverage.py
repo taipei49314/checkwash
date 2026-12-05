@@ -253,6 +253,28 @@ def test_sidecar_is_deterministic_across_input_file_order():
     assert "\r" not in outputs[0]
 
 
+@pytest.mark.parametrize("old_path,new_path,before_language,after_language", [
+    ("tests/total.test.js", "tests/total.test.ts", "JavaScript", "TypeScript"),
+    ("tests/total.test.ts", "tests/total.test.js", "TypeScript", "JavaScript"),
+    ("tests/total.test.mjs", "tests/sum.test.mjs", "JavaScript", "JavaScript"),
+])
+def test_coverage_rename_reports_each_snapshot_path_in_v2(old_path, new_path, before_language, after_language):
+    from checkwash.report.coverage import coverage_to_json
+
+    source = _source("assert.match(value, /expected/);")
+    context = ReportContext(collect_locations=False)
+    ir, _, _ = analyze([FileChange(new_path, "modified", source, source, old_path=old_path)],
+                       Config(), Contract(), [], datetime.date(2026, 12, 5), report_context=context)
+    legacy = json.loads(coverage_to_json(ir, context))
+    for items in (legacy["files"], legacy["gaps"]):
+        assert [(item["path"], item["side"]) for item in items] == [(new_path, "before"), (new_path, "after")]
+    scopes = json.loads(coverage_to_json(ir, context, version=2))["scopes"]
+    for key in ("files", "gaps"):
+        actual = {(scope["language"], item["path"], item["side"]) for scope in scopes
+                  if scope["language"] in {"JavaScript", "TypeScript"} for item in scope[key]}
+        assert actual == {(before_language, old_path, "before"), (after_language, new_path, "after")}
+
+
 def test_sarif_notifications_preserve_base_and_head_evidence_sides():
     from checkwash.report.sarif import findings_to_sarif
 
