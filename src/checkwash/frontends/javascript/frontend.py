@@ -2735,6 +2735,54 @@ class _ConstReads:
         return name in self._template_words
 
 
+def _node_option_markers(reads: _ConstReads, units: list[_Declaration]) -> None:
+    """Follow a local options literal only while its only uses pass it to node:test."""
+    bindings, text = reads.bindings, reads.text
+    registrations: dict[tuple[int, str], dict[int, _Declaration]] = {}
+    for unit in units:
+        if unit.call is None or len(unit.call[0]) != 3:
+            continue
+        start, end = unit.call[0][1]
+        first = bisect_left(bindings.token_starts, start)
+        while bindings.token(first) == "(":
+            first += 1
+        name = bindings.token(first)
+        if not re.fullmatch(NAME, name) or operand_text(text[start:end]) != name:
+            continue
+        callee = _callee_start(bindings, unit.start)
+        if (bindings.token(bisect_left(bindings.token_starts, callee) - 1) in {".", "?.", "#"}
+                or bindings.callee(text[callee:unit.opening], callee).kind != "node_runner"):
+            continue
+        scope = bindings._declaration_scope(name, start)
+        if scope is not None and bindings.local_initializer_source(name, start) is not None:
+            registrations.setdefault((scope, name), {})[first] = unit
+    for (scope, name), uses in registrations.items():
+        ready, masked = bindings.initializer_text[scope, name]
+        start = ready - len(masked)
+        source = text[start:ready]
+        # A spread, computed key or getter may supply a different final flag.
+        # An escaped property name may also overwrite a previously spelled key.
+        if not literal_operand(source) or "\\" in source or reads.in_template(name):
+            continue
+        opening = bisect_left(bindings.token_starts, start)
+        while bindings.token(opening) == "(":
+            opening += 1
+        if bindings.token(opening) != "{" or opening not in bindings.pairs:
+            continue
+        mentions = [i for i in reads.mentions(name)
+                    if i not in uses and not (bindings.token(i - 1) in {".", "?."} and bindings.token(i - 2) != ".")
+                    and bindings._declaration_scope(name, bindings.tokens[i][1]) == scope]
+        if (len(mentions) != 1 or bindings.token(mentions[0] - 1) not in {"const", "let", "var"}
+                or bindings.token(mentions[0] - 2) in {"export", "declare"}):
+            continue  # Another read can pass the object to code that mutates its properties.
+        span = (bindings.tokens[opening][1], bindings.tokens[bindings.pairs[opening]][2])
+        options = {key: (value, where) for key, value, where in _options(text, reads.code, span)}
+        for key, (value, where) in options.items():
+            if key in {"skip", "todo"} and _truth(value) is True:
+                for unit in uses.values():
+                    unit.markers.append(Marker(name="test.skip", text=text[slice(*where)], span=where))
+
+
 # Words that continue an expression on the next line, after a literal.
 _CONTINUING_WORDS = frozenset({"in", "instanceof", "as", "satisfies"})
 
@@ -3037,6 +3085,7 @@ def parse_javascript(data: bytes, innermost_focus: Callable[[], bool] | None = N
     const_reads = _ConstReads(text, code, bindings,
                               dict(_trim(text, code, d.rows[1]) for d in written
                                    if d.rows is not None and d.rows[0] == "array"))
+    _node_option_markers(const_reads, scanned)
     suite_axes = _suite_axes(text, code, bindings, declarations, const_reads)
     # What nested units inherit, the file's first focus, and the units that
     # focus stops running.

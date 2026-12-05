@@ -59,6 +59,53 @@ def test_node_options_extraction_preserves_named_callback(setup, callee):
     assert (verdict, findings) == ("pass", [])
 
 
+@pytest.mark.parametrize("flag", ["skip", "todo"])
+def test_node_liveness_survives_options_extraction_in_both_directions(flag):
+    setup = "import test from 'node:test'; function verify(t) { t.assert.strictEqual(total(), 3); }\n"
+    inline = (setup + f"test('sum', {{{flag}: true}}, verify);").encode()
+    local = (setup + f"const opts = {{{flag}: true}}; test('sum', opts, verify);").encode()
+    active = local.replace(b": true", b": false")
+    for source in (inline, local):
+        [unit] = parse_javascript(source).units
+        [marker] = unit.side.markers
+        assert marker.name == "test.skip" and source[slice(*marker.span)] == f"{flag}: true".encode()
+    for before, after in ((inline, local), (local, inline), (active, local)):
+        _, findings, verdict = analyze([FileChange("sum.test.js", "modified", before, after)],
+                                       Config(), Contract(), [], date(2026, 12, 5))
+        if before == active:
+            assert verdict == "block" and [(f.rule, f.severity) for f in findings] == [("TEST_DISABLED", "high")]
+        else:
+            assert (verdict, findings) == ("pass", [])
+
+
+def test_shared_node_options_keep_lexical_scope_and_property_provenance():
+    source = b"""const {it} = require('node:test');
+    function verify() {}
+    const opts = ({timeout: 500, todo: 'pending'} as const);
+    it('outer', (opts), verify);
+    { const opts = {todo: false}; it('inner', opts, verify); }
+    it('reused', opts, verify);"""
+    assert [(u.qualname, [m.name for m in u.side.markers]) for u in parse_javascript(source).units] == [
+        ("outer", ["test.skip"]), ("inner", []), ("reused", ["test.skip"])]
+
+
+@pytest.mark.parametrize("declaration,change,callee", [
+    ("let opts = {skip:true};", "opts = {skip:false};", "test"),
+    ("const opts = {skip:true};", "opts.skip = false;", "test"),
+    ("const opts = {skip:true};", "const alias = opts; alias.skip = false;", "test"),
+    ("const opts = {skip:true};", "configure(opts);", "test"),
+    ("const opts = {skip:true};", "`value: ${configure(opts)}`;", "test"),
+    ("export const opts = {skip:true};", "", "test"),
+    ("const opts = {skip:true, ...overrides};", "", "test"),
+    ("const opts = {skip:true};", "", "other.test"),
+    ("const opts = {skip:true};", "", "factory().test"),
+])
+def test_node_liveness_ignores_options_with_unproven_values_or_runner(declaration, change, callee):
+    source = ("import test from 'node:test'; function verify() {}\n"
+              + declaration + change + f"{callee}('sum', opts, verify);").encode()
+    assert not any(u.side.markers for u in parse_javascript(source).units)
+
+
 @pytest.mark.parametrize("initializer,argument", [
     ("{timeout: 500}", "(opts)"),
     ("({timeout: 500} as const)", "opts"),
