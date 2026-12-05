@@ -1,0 +1,25 @@
+{
+  "download": {
+    "bytes": 1135562,
+    "path": "release/advertised-checkwash.pyz",
+    "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c"
+  },
+  "release": {
+    "commit": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+    "repository": "https://github.com/taipei49314/checkwash.git",
+    "tag": "v0.14.0",
+    "tag_object": "1f37f84bfecc9cd7dfdd27173b5099afc27f10e4",
+    "version": "0.14.0"
+  },
+  "schema_version": 1,
+  "source": "release/advertised-source.json",
+  "status": "completed",
+  "visitor": {
+    "expected_members": "release/advertised-expected.json",
+    "identity": "release/advertised-identity.json",
+    "install_report": "release/advertised-pip.json",
+    "name": "advertised",
+    "status": "completed",
+    "target": "git+https://github.com/taipei49314/checkwash.git@v0.14.0"
+  }
+}

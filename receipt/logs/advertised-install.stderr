@@ -1,0 +1,2 @@
+  Running command git clone --filter=blob:none --quiet https://github.com/taipei49314/checkwash.git 'C:\Users\nelson\AppData\Local\CodexScratch\5\oh\s\pip-req-build-i9bmdrmw'
+  Running command git checkout -q 1f37f84bfecc9cd7dfdd27173b5099afc27f10e4
