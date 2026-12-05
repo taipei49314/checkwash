@@ -1,0 +1,90 @@
+{
+  "artifacts": {
+    "checkwash-0.15.0-py3-none-any.whl": {
+      "bytes": 1195936,
+      "sha256": "ee0d435a53b80048de4ccc6ced72a2bf1241ea69b275a235527934831d1667be"
+    },
+    "checkwash-0.15.0.tar.gz": {
+      "bytes": 6101102,
+      "sha256": "5f9b64acbf2b49e22d2a77d8419ca72f6811ba8f6ea82592105b5e06833ee75b"
+    },
+    "checkwash.pyz": {
+      "bytes": 1179513,
+      "sha256": "2b8427ef47bac2f8904e639ab2c1fa97b58278cd720bed7eb36bb62af6fcc29b"
+    }
+  },
+  "base_sha": "50f137fa172e0fe2db2d69f97a73f74575017905",
+  "check_run_id": 145439340748,
+  "check_run_ids": [
+    145439329557,
+    145439332521,
+    145439335400,
+    145439337905
+  ],
+  "checks": [
+    "checkwash",
+    "candidate assertion contract (source)",
+    "candidate assertion contract (wheel)",
+    "candidate assertion contract (pyz)",
+    "PJU release evidence (pr)"
+  ],
+  "collector_source_sha": "50f137fa172e0fe2db2d69f97a73f74575017905",
+  "head_sha": "62a01f1df7d77fc67ab715f18ebd66918b685d37",
+  "host": "LAPTOP-01AGNPJU",
+  "junit": {
+    "passed_subtests": 67,
+    "reported_tests": 24676,
+    "skipped": 81,
+    "tests": 24609
+  },
+  "kind": "checkwash.pju-release-verification.v1",
+  "manifest_sha256": "e2bc26171d498cb5089ea65fcd0693bfa917928fa015269d4c80611893a91038",
+  "other_platforms": "NOT_RUN",
+  "own_action_pin": {
+    "action_commit": "71d8e03dcef27e55f8fb08bbff49fa49ad1c441c",
+    "applies": true,
+    "previous_action_pin": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+    "release_pr_head": "62a01f1df7d77fc67ab715f18ebd66918b685d37"
+  },
+  "pr_number": 679,
+  "previous": null,
+  "provenance": "HUMAN_AUTHORIZED_LOCAL_PJU_NOT_EC_POOL",
+  "publication_authorized": false,
+  "qualification_cases": 283,
+  "receipt_commit": "5b26b2e6ea0a4ece0be6fa7edfa16fadfa0d83bf",
+  "repository": "taipei49314/checkwash",
+  "schema_version": 1,
+  "source_tree": "40296edc9f5364cfb9188f69c6e3ea72fc6e8203",
+  "status": "verified",
+  "subject": {
+    "base_sha": "50f137fa172e0fe2db2d69f97a73f74575017905",
+    "event": {
+      "created_at": "2026-12-04T22:08:44Z",
+      "name": "workflow_dispatch",
+      "payload_sha256": "7aa0cab7bea90c12164eb3b6559b7d4e1db3eb2f7491209aff073a6f08c828d6",
+      "run_attempt": 1,
+      "run_id": 47435367996,
+      "workflow_sha": "50f137fa172e0fe2db2d69f97a73f74575017905"
+    },
+    "head_sha": "62a01f1df7d77fc67ab715f18ebd66918b685d37",
+    "kind": "checkwash.pju-release-subject.v1",
+    "pr_number": 679,
+    "release_id": null,
+    "repository": "taipei49314/checkwash",
+    "schema_version": 1,
+    "source_tree": "40296edc9f5364cfb9188f69c6e3ea72fc6e8203",
+    "stage": "pr",
+    "tag": null,
+    "tag_object": null
+  },
+  "trust": "owner-admitted immutable receipt; not hardware attestation",
+  "verdict": {
+    "baseline": "v0.14.0",
+    "cases": 185
+  },
+  "verification_run": {
+    "attempt": 1,
+    "id": 47446677225
+  },
+  "workflow_sha": "50f137fa172e0fe2db2d69f97a73f74575017905"
+}
