@@ -22,6 +22,12 @@ _TOKEN = re.compile(NAME + r"|\d[\w.]*|===|!==|>>>|=>|\+\+|--|\*\*|&&|\|\||\?\?|
 _CLOSE = {"(": ")", "[": "]", "{": "}"}
 _TYPE = {"[", "]", "<", ">", ",", "|", "."}
 _START = {"import", "export", "const", "function", "async"}
+_BEFORE_PREFIX_UPDATE = {
+    "{", "}", "(", "[", ";", ",", ":", "?", "=>", "=", "+", "-", "*", "/", "%", "**", "~",
+    "&&", "||", "??", "&", "|", "^", "==", "===", "!=", "!==", "<", ">", "<=", ">=", "<<", ">>", ">>>",
+    "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=",
+    "case", "delete", "do", "else", "in", "instanceof", "new", "typeof", "void",
+}
 _CONFIG = re.compile(r"(?:^|[./])(?:jest|vitest|vite|webpack|babel|rollup|playwright|cypress|eslint)"
                      r"\.config(?:\.|$)|(?:^|/)(?:\.mocharc|ava\.config|tap\.config)\.")
 
@@ -45,6 +51,7 @@ class _Module:
         self.words: list[str] = []
         self.breaks: set[int] = set()
         self.pairs: dict[int, int] = {}
+        self.control_heads: set[int] = set()
         self.valid = True
         stack: list[tuple[int, str]] = []
         previous = 0
@@ -68,6 +75,9 @@ class _Module:
                     break
                 opening, _ = stack.pop()
                 self.pairs[opening] = i
+                if (word == ")" and opening > 0 and self.word(opening - 1) in {"if", "while", "for", "with"}
+                        and (opening == 1 or self.word(opening - 2) not in {".", "?."})):
+                    self.control_heads.add(i)
         self.valid = self.valid and not stack
         self.words.append("")
 
@@ -106,11 +116,21 @@ class _Module:
         for i in range(start, end):
             if i > start and i in self.breaks and (
                 self.word(i - 1) in {"return", "yield", "throw", "break", "continue", "async"}
-                or self.word(i) in {"++", "--"}
+                or (self.word(i) in {"++", "--"} and self.could_end_update_target(i - 1))
             ):
                 tokens.append("\n")
             tokens.append(self.word(i))
         return hashlib.sha256(json.dumps(tokens, ensure_ascii=True).encode()).hexdigest()
+
+    def could_end_update_target(self, i: int) -> bool:
+        # A line break before an update matters when the preceding operand
+        # could take the postfix operator. After a control head a statement begins.
+        word = self.word(i)
+        if word == ")":
+            return i not in self.control_heads
+        if i and self.word(i - 1) in {".", "?."}:
+            return True
+        return word not in _BEFORE_PREFIX_UPDATE
 
     def callable(self, first: int, end: int) -> bool:
         if self.word(first) == "async" and first + 1 in self.breaks:
