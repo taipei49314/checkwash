@@ -1,0 +1,6 @@
+exit_code=0
+analysis_exit_code=0
+receipt_path=C:\Users\nelson\AppData\Local\CodexScratch\5\ku\s\action\checkwash-action-cy293ayp\check-receipt.json
+base=6933b46af95179d9e25c7af1cc6f347a71655cec
+head=cbdff61922949b0fc3426e6bcd305ccc728c316f
+fail_on=high
