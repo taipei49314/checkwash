@@ -1,0 +1,450 @@
+[
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.0470000000204891,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:38.878258+00:00",
+    "started_at": "2026-12-06T05:21:38.833153+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 41,
+      "offset": 0,
+      "path": "stdout.bin",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "rev-parse",
+      "--verify",
+      "HEAD^{tree}"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.0470000000204891,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:38.927906+00:00",
+    "started_at": "2026-12-06T05:21:38.879310+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 41,
+      "offset": 41,
+      "path": "stdout.bin",
+      "sha256": "d943e170c577abf28d27d293c81e1a0014a63072a681dc2c86dfa6e1dcced491"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "rev-parse",
+      "--verify",
+      "refs/tags/v0.15.0"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.046999999962281436,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:38.975991+00:00",
+    "started_at": "2026-12-06T05:21:38.929445+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 41,
+      "offset": 82,
+      "path": "stdout.bin",
+      "sha256": "8cdbeac65ee3fa6c5562825f4a8a983c77c4b25f5249116c5ade2ed1840b14a9"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "rev-parse",
+      "--verify",
+      "refs/tags/v0.15.0^{commit}"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.0470000000204891,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.023296+00:00",
+    "started_at": "2026-12-06T05:21:38.977093+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 41,
+      "offset": 123,
+      "path": "stdout.bin",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "ls-remote",
+      "--exit-code",
+      "--",
+      "https://github.com/taipei49314/checkwash.git",
+      "refs/tags/v0.15.0",
+      "refs/tags/v0.15.0^{}"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.6720000000204891,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.686093+00:00",
+    "started_at": "2026-12-06T05:21:39.024279+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 121,
+      "offset": 164,
+      "path": "stdout.bin",
+      "sha256": "06d74b8dab1d4b356baa723ad7299c0e1dca634415f6b6792d85e6ba672e44a0"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "show",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d:pyproject.toml"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.046999999962281436,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.735529+00:00",
+    "started_at": "2026-12-06T05:21:39.686093+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 2726,
+      "offset": 285,
+      "path": "stdout.bin",
+      "sha256": "612a78ba03fbaf33da8f886999e1c7a5e2a3f13011d3ac38daf0038cb3cbd30d"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "show",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d:src/checkwash/__init__.py"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.0470000000204891,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.783831+00:00",
+    "started_at": "2026-12-06T05:21:39.736547+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 164,
+      "offset": 3011,
+      "path": "stdout.bin",
+      "sha256": "860d1405f9fc736a38186ee8a44e67a2feecb181434c8ea8497d0a3a4c2c9ee8"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "ls-tree",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+      "--",
+      "src"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.045999999972991645,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.834554+00:00",
+    "started_at": "2026-12-06T05:21:39.784356+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 57,
+      "offset": 3175,
+      "path": "stdout.bin",
+      "sha256": "7e32a4034e210f8ed443e2d58af568e353eef31ddcbbbf407a55464057dff52b"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "ls-tree",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+      "--",
+      "pyproject.toml"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.06300000002374873,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.885190+00:00",
+    "started_at": "2026-12-06T05:21:39.835618+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 68,
+      "offset": 3232,
+      "path": "stdout.bin",
+      "sha256": "e7248a72358fa34d10d58b9d01817574b4c47aa1ce11cb19b3503022b08c406c"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "ls-tree",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+      "--",
+      "action"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.031000000017229468,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.928830+00:00",
+    "started_at": "2026-12-06T05:21:39.886211+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 60,
+      "offset": 3300,
+      "path": "stdout.bin",
+      "sha256": "2058009e27e2b231c96cd6d04d1a2285ca773cda9be39d82102bb9f01e6a91ca"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "ls-tree",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+      "--",
+      ".pre-commit-hooks.yaml"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.046999999962281436,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:39.974511+00:00",
+    "started_at": "2026-12-06T05:21:39.930381+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 76,
+      "offset": 3360,
+      "path": "stdout.bin",
+      "sha256": "4df07f2aef342e1e3875e08d224b1a75d8fa6d640717b662e86b46a8766c3768"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "diff",
+      "--exit-code",
+      "--no-ext-diff",
+      "--no-textconv",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+      "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+      "--",
+      "src/",
+      "pyproject.toml",
+      "action/",
+      ".pre-commit-hooks.yaml"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.0470000000204891,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:40.019654+00:00",
+    "started_at": "2026-12-06T05:21:39.975567+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 3436,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "git",
+      "--no-replace-objects",
+      "--no-pager",
+      "-c",
+      "core.fsmonitor=false",
+      "-C",
+      "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\g",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all",
+      "--ignored=matching",
+      "--",
+      "src/",
+      "pyproject.toml",
+      "action/",
+      ".pre-commit-hooks.yaml"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\aa\\s",
+    "duration_seconds": 0.0779999999795109,
+    "error": null,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T05:21:40.101092+00:00",
+    "started_at": "2026-12-06T05:21:40.021175+00:00",
+    "stderr": {
+      "bytes": 0,
+      "offset": 0,
+      "path": "stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "offset": 3436,
+      "path": "stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timed_out": false
+  }
+]
