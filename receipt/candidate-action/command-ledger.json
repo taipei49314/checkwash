@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "--noprofile",
+      "--norc",
+      "-e",
+      "-o",
+      "pipefail",
+      "C:/Users/nelson/Documents/Codex/2026-12-05/goal-taipei49314-checkwash-671-b-v0/work/publication-0150/formal/receipts/release-event-042109e1153e-3/r/candidate-action/install.bash"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\candidate-action",
+    "duration_seconds": 16.125,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T11:28:12.829838+00:00",
+    "name": "install",
+    "started_at": "2026-12-06T11:27:56.699355+00:00",
+    "stderr": "logs/install.stderr",
+    "stdout": "logs/install.stdout",
+    "timed_out": false
+  },
+  {
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "--noprofile",
+      "--norc",
+      "-e",
+      "-o",
+      "pipefail",
+      "C:/Users/nelson/Documents/Codex/2026-12-05/goal-taipei49314-checkwash-671-b-v0/work/publication-0150/formal/receipts/release-event-042109e1153e-3/r/candidate-action/check.bash"
+    ],
+    "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\candidate-action",
+    "duration_seconds": 11.125,
+    "exit_code": 0,
+    "finished_at": "2026-12-06T11:28:23.972168+00:00",
+    "name": "check",
+    "started_at": "2026-12-06T11:28:12.840391+00:00",
+    "stderr": "logs/check.stderr",
+    "stdout": "logs/check.stdout",
+    "timed_out": false
+  }
+]

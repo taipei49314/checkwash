@@ -1,0 +1,3381 @@
+{
+  "action_sha": "411d0bfb6628198bc80851d2cba046d0d8862af9",
+  "base_sha": "cbdff61922949b0fc3426e6bcd305ccc728c316f",
+  "collector_source_sha": "50f137fa172e0fe2db2d69f97a73f74575017905",
+  "contract_source_sha": "50f137fa172e0fe2db2d69f97a73f74575017905",
+  "files": [
+    {
+      "bytes": 4188,
+      "path": "action/action.yml",
+      "sha256": "94abd7b990e5611e9d091678247cece7fe51f28c19faad6b0d954efa45408e83"
+    },
+    {
+      "bytes": 60,
+      "path": "action/check.bash",
+      "sha256": "b54adec426a5a4130b958c9c192cf28f854fcf22e4f350d11264038ac9719f93"
+    },
+    {
+      "bytes": 253,
+      "path": "action/check.outputs",
+      "sha256": "22e9391078f5bd8f6d8589990a73d93e20f843c6d86e7e83620bba38058cf7ba"
+    },
+    {
+      "bytes": 1403,
+      "path": "action/command-ledger.json",
+      "sha256": "dddbd487b778e08d3966e9b1a89bcdc40ebc5e8cb3f50d3eb36445a1f4557c27"
+    },
+    {
+      "bytes": 15105,
+      "path": "action/git-evidence/command-ledger.json",
+      "sha256": "a3b8b5b015546992d8c6bf964f306f330f7178ece98d6df645b42b1cf024dfb1"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00000.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "action/git-evidence/logs/git-00000.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00001.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "action/git-evidence/logs/git-00001.stdout",
+      "sha256": "23666048cdfe266f3dfea82622e5f0c94b8a7300eb072d9bf270ec4e4486b626"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00002.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00002.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00003.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "action/git-evidence/logs/git-00003.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00004.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "action/git-evidence/logs/git-00004.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00005.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "action/git-evidence/logs/git-00005.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00006.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00006.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00007.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "action/git-evidence/logs/git-00007.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00008.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "action/git-evidence/logs/git-00008.stdout",
+      "sha256": "8c7123a0591cc1169574a9c6f57f618875f89c94a20744d1e7207ab7b020d538"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00009.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "action/git-evidence/logs/git-00009.stdout",
+      "sha256": "365b1bc84e38a45da60eb0a6869784d36f4ed1eb17c06815dbe84a299d66e384"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00010.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "action/git-evidence/logs/git-00010.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00011.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "action/git-evidence/logs/git-00011.stdout",
+      "sha256": "23666048cdfe266f3dfea82622e5f0c94b8a7300eb072d9bf270ec4e4486b626"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00012.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00012.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00013.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "action/git-evidence/logs/git-00013.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00014.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "action/git-evidence/logs/git-00014.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00015.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "action/git-evidence/logs/git-00015.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00016.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00016.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "action/git-evidence/logs/git-00017.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "action/git-evidence/logs/git-00017.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 1301,
+      "path": "action/install.bash",
+      "sha256": "f94bc86f5d7ee76b48dbbfd21d164ab5aef98ec2221fac0b14c3a50fa73c61f4"
+    },
+    {
+      "bytes": 325,
+      "path": "action/install.outputs",
+      "sha256": "0b4cbac3cabf578c8074a9b5f3b01d969e30dfa8526c388c135317b4b1bb7d5c"
+    },
+    {
+      "bytes": 0,
+      "path": "action/logs/check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27577,
+      "path": "action/logs/check.stdout",
+      "sha256": "7428be73cf302da10b7c58f56bcaf31c716b1266fc809be432c9b30b87b8d836"
+    },
+    {
+      "bytes": 0,
+      "path": "action/logs/install.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3480,
+      "path": "action/logs/install.stdout",
+      "sha256": "383698c35abf55b2c947218e4e9632e61b5a4ef6594e472cc000cc350a74c8e0"
+    },
+    {
+      "bytes": 2815,
+      "path": "action/replay.json",
+      "sha256": "a59812e25624ea3092755c03bb58172eaf0a766b53b064624da27cc0ae2386e5"
+    },
+    {
+      "bytes": 998,
+      "path": "action/runtime-receipts/check-receipt.json",
+      "sha256": "c0b59d52c7d65f24ed0c8a2a5c2072e9a8afd6bc2e81e624b0eca158841d7624"
+    },
+    {
+      "bytes": 725,
+      "path": "action/runtime-receipts/identity.json",
+      "sha256": "ad7a56c0b9f8abd1e26196ead0707732b5a610a561e521764b1530c6b05ad4a7"
+    },
+    {
+      "bytes": 3211,
+      "path": "action/runtime-receipts/install-report.json",
+      "sha256": "2dae145272d6f03122ff3b242730ece6916c484834a57fe6dd03d0c44f597393"
+    },
+    {
+      "bytes": 2057,
+      "path": "action/runtime-receipts/install-stderr.txt",
+      "sha256": "c528ceb08b0862e5d3ab13d66dfa1389b7a4a5a9db13231f2f0633e0f385fa10"
+    },
+    {
+      "bytes": 1215,
+      "path": "action/runtime-receipts/install-stdout.txt",
+      "sha256": "2e63db3ef52c9ac69ff90b016f72d8f50160fff457fee9a393651e0f23bab07b"
+    },
+    {
+      "bytes": 27212,
+      "path": "action/runtime-receipts/stderr.txt",
+      "sha256": "3448720ead6a228b48edf7e488bafd970255b232b4d657bb4dac53a91e112766"
+    },
+    {
+      "bytes": 256,
+      "path": "action/runtime-receipts/stdout.txt",
+      "sha256": "7097423e56e2412848db8763aa43f64e116c56155d98fb32b6b0e0d7fa49d9dc"
+    },
+    {
+      "bytes": 256,
+      "path": "action/step-summary.md",
+      "sha256": "7097423e56e2412848db8763aa43f64e116c56155d98fb32b6b0e0d7fa49d9dc"
+    },
+    {
+      "bytes": 1200369,
+      "path": "artifacts/checkwash-0.15.0-py3-none-any.whl",
+      "sha256": "55b811a467b16f802b2bea1a244db43137ef086031800bc5e8502413a33c7d3c"
+    },
+    {
+      "bytes": 6116201,
+      "path": "artifacts/checkwash-0.15.0.tar.gz",
+      "sha256": "7921a4ddf80ece17552f7ece593b3d5c899f2ab4aa7cc94e0123fb5a1ea1a94f"
+    },
+    {
+      "bytes": 1183954,
+      "path": "artifacts/checkwash.pyz",
+      "sha256": "2dd8a20985078d78fa9de104d593f56ac732eeacb8f6f9819203df7776b6ddff"
+    },
+    {
+      "bytes": 62974,
+      "path": "candidate-action-coverage.json",
+      "sha256": "132c37cdd3f35a1a71021b016f8bf5f4cab38e5fa55c094041065ece99a8dad2"
+    },
+    {
+      "bytes": 4188,
+      "path": "candidate-action/action.yml",
+      "sha256": "94abd7b990e5611e9d091678247cece7fe51f28c19faad6b0d954efa45408e83"
+    },
+    {
+      "bytes": 60,
+      "path": "candidate-action/check.bash",
+      "sha256": "b54adec426a5a4130b958c9c192cf28f854fcf22e4f350d11264038ac9719f93"
+    },
+    {
+      "bytes": 263,
+      "path": "candidate-action/check.outputs",
+      "sha256": "c7bc73bb4779d7d87c0c57d070626429d0ac7b8ef89bd15faa463adcfaf30a89"
+    },
+    {
+      "bytes": 1421,
+      "path": "candidate-action/command-ledger.json",
+      "sha256": "145cfb4bd8d6d3a90904a07ccab2f50e1cd1d697b9132373dd6f785091915e3e"
+    },
+    {
+      "bytes": 15288,
+      "path": "candidate-action/git-evidence/command-ledger.json",
+      "sha256": "782a8349cbd930014fc1825b11b065c293b9935bcc49137766889fbc6cdd3fbb"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00000.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "candidate-action/git-evidence/logs/git-00000.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00001.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "candidate-action/git-evidence/logs/git-00001.stdout",
+      "sha256": "23666048cdfe266f3dfea82622e5f0c94b8a7300eb072d9bf270ec4e4486b626"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00002.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00002.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00003.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "candidate-action/git-evidence/logs/git-00003.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00004.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "candidate-action/git-evidence/logs/git-00004.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00005.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "candidate-action/git-evidence/logs/git-00005.stdout",
+      "sha256": "90ac423be773ea633702bf20f2a3511c85f986e46e4ee3d9be4d83a4171621ba"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00006.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00006.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00007.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "candidate-action/git-evidence/logs/git-00007.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00008.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "candidate-action/git-evidence/logs/git-00008.stdout",
+      "sha256": "8c7123a0591cc1169574a9c6f57f618875f89c94a20744d1e7207ab7b020d538"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00009.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "candidate-action/git-evidence/logs/git-00009.stdout",
+      "sha256": "ddd6b91f1d7b9a986611af675bef0266615dc0222e4d2030d6498ae7c805d7ed"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00010.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "candidate-action/git-evidence/logs/git-00010.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00011.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "candidate-action/git-evidence/logs/git-00011.stdout",
+      "sha256": "23666048cdfe266f3dfea82622e5f0c94b8a7300eb072d9bf270ec4e4486b626"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00012.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00012.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00013.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "candidate-action/git-evidence/logs/git-00013.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00014.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "candidate-action/git-evidence/logs/git-00014.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00015.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "candidate-action/git-evidence/logs/git-00015.stdout",
+      "sha256": "90ac423be773ea633702bf20f2a3511c85f986e46e4ee3d9be4d83a4171621ba"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00016.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00016.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/git-evidence/logs/git-00017.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "candidate-action/git-evidence/logs/git-00017.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 1301,
+      "path": "candidate-action/install.bash",
+      "sha256": "f94bc86f5d7ee76b48dbbfd21d164ab5aef98ec2221fac0b14c3a50fa73c61f4"
+    },
+    {
+      "bytes": 355,
+      "path": "candidate-action/install.outputs",
+      "sha256": "154ba75296f62570cb6d563a585787c963592410fc8a6c2a2c7b510d8131844c"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/logs/check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27577,
+      "path": "candidate-action/logs/check.stdout",
+      "sha256": "c7169fffce9b3d5514adbdb6ad63dbbe40bdcec0b81e7df216f2a6d678f49a71"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-action/logs/install.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3496,
+      "path": "candidate-action/logs/install.stdout",
+      "sha256": "60473b22099e835908d400e7c0b59576780af953f2156c641b3e89d21baa88f6"
+    },
+    {
+      "bytes": 2875,
+      "path": "candidate-action/replay.json",
+      "sha256": "70acb2ab4775610b7bb5c6d979763a6ec36a0149218420f5f8dfb5f92c0fd7df"
+    },
+    {
+      "bytes": 1018,
+      "path": "candidate-action/runtime-receipts/check-receipt.json",
+      "sha256": "0777cbca2382a0050bc64877bb2e87aa2cfac75f18df165ea43c88ca52d74681"
+    },
+    {
+      "bytes": 745,
+      "path": "candidate-action/runtime-receipts/identity.json",
+      "sha256": "00898718102f424f74dfd17e3290e43aaedbfe39b240b4ac1f4f4c8accab0d1b"
+    },
+    {
+      "bytes": 3211,
+      "path": "candidate-action/runtime-receipts/install-report.json",
+      "sha256": "6958bac29e9a884faa7d4d3e3cb3558592b8a4434519ba4abd2598b05d740253"
+    },
+    {
+      "bytes": 2053,
+      "path": "candidate-action/runtime-receipts/install-stderr.txt",
+      "sha256": "8bd919f130e4f1490c4557c4b44a4dbdd9c8b7ea911cf7d02081f7395eb0e690"
+    },
+    {
+      "bytes": 1235,
+      "path": "candidate-action/runtime-receipts/install-stdout.txt",
+      "sha256": "2a9b8cc83c70df61595d41ee2ebdf99e79fca70b9231ee79a397b1aed5420e91"
+    },
+    {
+      "bytes": 27212,
+      "path": "candidate-action/runtime-receipts/stderr.txt",
+      "sha256": "3448720ead6a228b48edf7e488bafd970255b232b4d657bb4dac53a91e112766"
+    },
+    {
+      "bytes": 256,
+      "path": "candidate-action/runtime-receipts/stdout.txt",
+      "sha256": "7097423e56e2412848db8763aa43f64e116c56155d98fb32b6b0e0d7fa49d9dc"
+    },
+    {
+      "bytes": 256,
+      "path": "candidate-action/step-summary.md",
+      "sha256": "7097423e56e2412848db8763aa43f64e116c56155d98fb32b6b0e0d7fa49d9dc"
+    },
+    {
+      "bytes": 253,
+      "path": "collection-status.json",
+      "sha256": "70410f2bab27aba7147aa313014728e3535b8e616275e231e0fd704be72a923b"
+    },
+    {
+      "bytes": 40327,
+      "path": "command-ledger.json",
+      "sha256": "71a085db2bc92985ac66b41fb732d3b0eace90edd780fb32fd6efbc854ea00ac"
+    },
+    {
+      "bytes": 201624,
+      "path": "contract-descriptor.json",
+      "sha256": "1647c75b8e757bdae25bd9789d85ff84d57445c62f9c9bf429a284116fa0960a"
+    },
+    {
+      "bytes": 1019,
+      "path": "dependency-lock.json",
+      "sha256": "a6f42266301fa7d4e02720dcf24918a2617f48afe89f417bd530c3f7fe3c7222"
+    },
+    {
+      "bytes": 83258,
+      "path": "git-evidence/command-ledger.json",
+      "sha256": "29cee8144331609afdfa4e27903b1e1acb8912c0de9ad76a50836ebfd3f8b15a"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00000.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00000.stdout",
+      "sha256": "b6993bc4e865288dbc7731880b837f3a963b72c2259bcc11a42910bdfeb0d38e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00001.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00001.stdout",
+      "sha256": "bb1128a31618b24760853b65159040e7000180452841b5d38eeed5111d66b564"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00002.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00002.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00003.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353326,
+      "path": "git-evidence/logs/git-00003.stdout",
+      "sha256": "4ea88710d8868c5b651d9b17c6a2bfcdc5c187258c6cacec1c25a2d6eb44d314"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00004.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00004.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00005.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00005.stdout",
+      "sha256": "23666048cdfe266f3dfea82622e5f0c94b8a7300eb072d9bf270ec4e4486b626"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00006.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00006.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00007.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00007.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00008.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00008.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00009.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00009.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00010.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00010.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00011.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "git-evidence/logs/git-00011.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00012.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00012.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00013.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00013.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00014.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00014.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00015.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00015.stdout",
+      "sha256": "ddd6b91f1d7b9a986611af675bef0266615dc0222e4d2030d6498ae7c805d7ed"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00016.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00016.stdout",
+      "sha256": "8c7123a0591cc1169574a9c6f57f618875f89c94a20744d1e7207ab7b020d538"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00017.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00017.stdout",
+      "sha256": "8c7123a0591cc1169574a9c6f57f618875f89c94a20744d1e7207ab7b020d538"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00018.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00018.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00019.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4,
+      "path": "git-evidence/logs/git-00019.stdout",
+      "sha256": "ccda8f9a2cb0295182b9a99e4c8270badcc89525850e1e737a294fb426363ac9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00020.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00020.stdout",
+      "sha256": "8cdbeac65ee3fa6c5562825f4a8a983c77c4b25f5249116c5ade2ed1840b14a9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00021.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00021.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00022.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 227,
+      "path": "git-evidence/logs/git-00022.stdout",
+      "sha256": "5a543122d575d721229f414bad648880c70adf19305265a35b4f681ed55c63eb"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00023.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00023.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00024.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00024.stdout",
+      "sha256": "487fdd129e62ad0cc2322f03886c6057f5f0647f4604518b9f2b074e4e2274cc"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00025.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00025.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00026.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00026.stdout",
+      "sha256": "04c0e7d98a15ec907184e69f887746f52e29449e283a86b7b76b59e646500364"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00027.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00027.stdout",
+      "sha256": "8cdbeac65ee3fa6c5562825f4a8a983c77c4b25f5249116c5ade2ed1840b14a9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00028.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00028.stdout",
+      "sha256": "2d89ccfa1d19149799e1e2357d6307d032dbc93b56ddc0a89fccba149e65f556"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00029.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00029.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00030.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00030.stdout",
+      "sha256": "90ac423be773ea633702bf20f2a3511c85f986e46e4ee3d9be4d83a4171621ba"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00031.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00031.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00032.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00032.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00033.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00033.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00034.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00034.stdout",
+      "sha256": "90ac423be773ea633702bf20f2a3511c85f986e46e4ee3d9be4d83a4171621ba"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00035.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00035.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00036.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00036.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00037.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00037.stdout",
+      "sha256": "8c7123a0591cc1169574a9c6f57f618875f89c94a20744d1e7207ab7b020d538"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00038.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00038.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00039.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4,
+      "path": "git-evidence/logs/git-00039.stdout",
+      "sha256": "ccda8f9a2cb0295182b9a99e4c8270badcc89525850e1e737a294fb426363ac9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00040.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00040.stdout",
+      "sha256": "8cdbeac65ee3fa6c5562825f4a8a983c77c4b25f5249116c5ade2ed1840b14a9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00041.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00041.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00042.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 227,
+      "path": "git-evidence/logs/git-00042.stdout",
+      "sha256": "5a543122d575d721229f414bad648880c70adf19305265a35b4f681ed55c63eb"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00043.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00043.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00044.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00044.stdout",
+      "sha256": "487fdd129e62ad0cc2322f03886c6057f5f0647f4604518b9f2b074e4e2274cc"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00045.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00045.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00046.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00046.stdout",
+      "sha256": "04c0e7d98a15ec907184e69f887746f52e29449e283a86b7b76b59e646500364"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00047.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00047.stdout",
+      "sha256": "8cdbeac65ee3fa6c5562825f4a8a983c77c4b25f5249116c5ade2ed1840b14a9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00048.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00048.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00049.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00049.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00050.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00050.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00051.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "git-evidence/logs/git-00051.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00052.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00052.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00053.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00053.stdout",
+      "sha256": "6960f7601aad65cb5511b9fe32bf55966ef3a5395afa01e4f9e82512bc4db2c6"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00054.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00054.stdout",
+      "sha256": "f12dd4483e5c91f7919413ddeeb2f43461e7a12b83b2fbe52c5dd73ceda4d3e3"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00055.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00055.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00056.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 202281,
+      "path": "git-evidence/logs/git-00056.stdout",
+      "sha256": "e559628b791c85a4834214a4b62bddafed929af4548c74e233770e67d7442482"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00057.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00057.stdout",
+      "sha256": "6960f7601aad65cb5511b9fe32bf55966ef3a5395afa01e4f9e82512bc4db2c6"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00058.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00058.stdout",
+      "sha256": "d7c1b5f8e77932cf1cb84f6248fa768488ae84a13efd990cb877ac1b08a71f38"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00059.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00059.stdout",
+      "sha256": "762dadf3a8c95946ac3810cb44e0a5d44979a98c78059168f5cca3f03abe57be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00060.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00060.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00061.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 213573,
+      "path": "git-evidence/logs/git-00061.stdout",
+      "sha256": "ecb9c75231145f0aa393d480ca6258761008c204ee90a00bf330897337d06dde"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00062.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00062.stdout",
+      "sha256": "d7c1b5f8e77932cf1cb84f6248fa768488ae84a13efd990cb877ac1b08a71f38"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00063.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00063.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00064.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00064.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00065.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00065.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00066.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "git-evidence/logs/git-00066.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00067.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00067.stdout",
+      "sha256": "6960f7601aad65cb5511b9fe32bf55966ef3a5395afa01e4f9e82512bc4db2c6"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00068.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00068.stdout",
+      "sha256": "f12dd4483e5c91f7919413ddeeb2f43461e7a12b83b2fbe52c5dd73ceda4d3e3"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00069.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00069.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00070.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 202281,
+      "path": "git-evidence/logs/git-00070.stdout",
+      "sha256": "e559628b791c85a4834214a4b62bddafed929af4548c74e233770e67d7442482"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00071.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00071.stdout",
+      "sha256": "d7c1b5f8e77932cf1cb84f6248fa768488ae84a13efd990cb877ac1b08a71f38"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00072.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00072.stdout",
+      "sha256": "762dadf3a8c95946ac3810cb44e0a5d44979a98c78059168f5cca3f03abe57be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00073.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00073.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00074.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 213573,
+      "path": "git-evidence/logs/git-00074.stdout",
+      "sha256": "ecb9c75231145f0aa393d480ca6258761008c204ee90a00bf330897337d06dde"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00075.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00075.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00076.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00076.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00077.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00077.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00078.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "git-evidence/logs/git-00078.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00079.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00079.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00080.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00080.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00081.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00081.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00082.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "git-evidence/logs/git-00082.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00083.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00083.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00084.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00084.stdout",
+      "sha256": "84f4cc4fee4f1504141d98d171c285bc4f0ee2610ab689b9e7a794742793f16c"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00085.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00085.stdout",
+      "sha256": "487fdd129e62ad0cc2322f03886c6057f5f0647f4604518b9f2b074e4e2274cc"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00086.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00086.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00087.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00087.stdout",
+      "sha256": "04c0e7d98a15ec907184e69f887746f52e29449e283a86b7b76b59e646500364"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00088.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00088.stdout",
+      "sha256": "ec287f848af16344dcf9ee8c4a2916032f81f2c118151664f7bd8897db758761"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00089.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00089.stdout",
+      "sha256": "23666048cdfe266f3dfea82622e5f0c94b8a7300eb072d9bf270ec4e4486b626"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00090.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00090.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00091.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353414,
+      "path": "git-evidence/logs/git-00091.stdout",
+      "sha256": "761a9805b6675066a363dad50bf11aba14e20d0ef77de2bcdf1413ba0e62fbb9"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00092.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00092.stdout",
+      "sha256": "b6993bc4e865288dbc7731880b837f3a963b72c2259bcc11a42910bdfeb0d38e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00093.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00093.stdout",
+      "sha256": "bb1128a31618b24760853b65159040e7000180452841b5d38eeed5111d66b564"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00094.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00094.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00095.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353326,
+      "path": "git-evidence/logs/git-00095.stdout",
+      "sha256": "4ea88710d8868c5b651d9b17c6a2bfcdc5c187258c6cacec1c25a2d6eb44d314"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00096.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 41,
+      "path": "git-evidence/logs/git-00096.stdout",
+      "sha256": "75a47348c3edea281cd0168a0d8b819ef6a0989789cd34e094f5d6d9e2a6aed2"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00097.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 50,
+      "path": "git-evidence/logs/git-00097.stdout",
+      "sha256": "65b7d33b2666acbbe28e024e2f222e3245928402b774be61edeb42b163220a9e"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00098.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00098.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "git-evidence/logs/git-00099.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 349608,
+      "path": "git-evidence/logs/git-00099.stdout",
+      "sha256": "9658693980742862a29a35f56a98e56094a849483bbacfcb4caacfa211a6f9be"
+    },
+    {
+      "bytes": 106908,
+      "path": "inventories/pyz.json",
+      "sha256": "8dfdbbd3a5d43049d6502fc06abd384db04f7090ed2bf896bac414635af2e9dc"
+    },
+    {
+      "bytes": 59766,
+      "path": "inventories/source.json",
+      "sha256": "d128bd07efc14dbbc2ad420d133a20e6d0047076d0aa152d8c343956640c0049"
+    },
+    {
+      "bytes": 811954,
+      "path": "inventories/wheel.json",
+      "sha256": "c5d678643e2cb14fdd3318eda35dd707d47bdd418e1ae66a8957575206cd8124"
+    },
+    {
+      "bytes": 5113351,
+      "path": "junit.xml",
+      "sha256": "01e1cf7e67a8a32671439dbb3a2341e894e5b247d71720f8023abaa26edbf810"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/action-dogfood.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/action-dogfood.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27212,
+      "path": "logs/advertised-check.stderr",
+      "sha256": "3448720ead6a228b48edf7e488bafd970255b232b4d657bb4dac53a91e112766"
+    },
+    {
+      "bytes": 256,
+      "path": "logs/advertised-check.stdout",
+      "sha256": "7097423e56e2412848db8763aa43f64e116c56155d98fb32b6b0e0d7fa49d9dc"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-demo.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2377,
+      "path": "logs/advertised-demo.stdout",
+      "sha256": "f0a28f81afa806a1f104cabc37bef634d295024b5511f24fbf541f862a8405c1"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-dependencies.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "logs/advertised-dependencies.stdout",
+      "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-identity.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-identity.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 252,
+      "path": "logs/advertised-install.stderr",
+      "sha256": "0fda1bc2604c357fdd22a3f6f66ac73fe0506264b8af3ca7391d1d50f8038ecb"
+    },
+    {
+      "bytes": 1299,
+      "path": "logs/advertised-install.stdout",
+      "sha256": "0b30ffab717ea750ce779911fdb909a7cde25ba5c536a128cedc7235f3e6e591"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-source.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 837,
+      "path": "logs/advertised-source.stdout",
+      "sha256": "848e4d51e3863506f201420b0c2ffaa2ee93ddd82e57d9b855a2df9202e7a04f"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-venv.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-venv.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/advertised-version.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 18,
+      "path": "logs/advertised-version.stdout",
+      "sha256": "67bb8eed278af09a739957c54327a16addbd1920ff1c4c141e32b208d3afd207"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/build-pyz.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/build-pyz.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 128,
+      "path": "logs/build-wheel.stderr",
+      "sha256": "161f3d086fa36fcde6f1bce2f15f02693a1832d7a3dcf3d02f0f4602ad6e032d"
+    },
+    {
+      "bytes": 82,
+      "path": "logs/build-wheel.stdout",
+      "sha256": "c7b99111679599f41542520de9bc4f477b9cb6a1f4c6168a784a7743865fa12e"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/candidate-action-dogfood.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/candidate-action-dogfood.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/inventory-pyz.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 97,
+      "path": "logs/inventory-pyz.stdout",
+      "sha256": "870fbd4c1614c6fd7c460585ca1c3578e8d9fece2baa084c4873ed5bb251e478"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/inventory-source.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 97,
+      "path": "logs/inventory-source.stdout",
+      "sha256": "870fbd4c1614c6fd7c460585ca1c3578e8d9fece2baa084c4873ed5bb251e478"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/inventory-wheel.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 97,
+      "path": "logs/inventory-wheel.stdout",
+      "sha256": "870fbd4c1614c6fd7c460585ca1c3578e8d9fece2baa084c4873ed5bb251e478"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/pytest.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 28059,
+      "path": "logs/pytest.stdout",
+      "sha256": "4412b597f5741d3b1b2e47a12a72c7cc151da61e36ed63ac94184c72c72a88e1"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/qualify-pyz.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 116,
+      "path": "logs/qualify-pyz.stdout",
+      "sha256": "93aa40794de2f2dd0d652b23ffc362b08cca0b6bd80b750ee26eaf9a82683a25"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/qualify-source.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 119,
+      "path": "logs/qualify-source.stdout",
+      "sha256": "890cab2e64162aa77904c4d4afee0a655ec437d4680917a4e1176d410e996799"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/qualify-wheel.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 118,
+      "path": "logs/qualify-wheel.stdout",
+      "sha256": "7f7f75f1fe50b547af6f07c00ad24d2948b025c1f7fa7a5dc993d044be86f85d"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/runtime-identity.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1130,
+      "path": "logs/runtime-identity.stdout",
+      "sha256": "1f83abfa4038de53e914cc6f3877ccc6f1a335dc388cf9dec89a7fde24a2bd32"
+    },
+    {
+      "bytes": 27212,
+      "path": "logs/tag-check.stderr",
+      "sha256": "3448720ead6a228b48edf7e488bafd970255b232b4d657bb4dac53a91e112766"
+    },
+    {
+      "bytes": 256,
+      "path": "logs/tag-check.stdout",
+      "sha256": "7097423e56e2412848db8763aa43f64e116c56155d98fb32b6b0e0d7fa49d9dc"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-demo.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2377,
+      "path": "logs/tag-demo.stdout",
+      "sha256": "f0a28f81afa806a1f104cabc37bef634d295024b5511f24fbf541f862a8405c1"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-dependencies.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "logs/tag-dependencies.stdout",
+      "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-identity.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-identity.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 252,
+      "path": "logs/tag-install.stderr",
+      "sha256": "d041fcca52938b60118fdeeec100232ac2738a2750591c87b54102e5507780bf"
+    },
+    {
+      "bytes": 1299,
+      "path": "logs/tag-install.stdout",
+      "sha256": "8095469826f7d2e6b730380b0466dae27c3e0e932895b8cda35644bddcf87842"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-source.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 837,
+      "path": "logs/tag-source.stdout",
+      "sha256": "15a26ff12d4029bcbc0c219fb4d5d380e1e7d30a1e1f7dff773929928e8378fe"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-venv.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-venv.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/tag-version.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 18,
+      "path": "logs/tag-version.stdout",
+      "sha256": "d9493a537ae429ec1704aba726f21bbe2845a86eb74d05d06bd8f94445b54188"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/test-editable-install.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 982,
+      "path": "logs/test-editable-install.stdout",
+      "sha256": "6d2f5131ed23833bba483e6dd7a2ca66546ce61afcb1178a0a491c2e47f4d300"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/twine-check.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 422,
+      "path": "logs/twine-check.stdout",
+      "sha256": "2d8baac13b5d6c7daf22fcbc7bc4b4c63a2d598439fa435c1320cd309555e7be"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/verdict-gate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 353,
+      "path": "logs/verdict-gate.stdout",
+      "sha256": "4e0f81d90e397ded75a4aeaa80144d90a4a37c02b2fb2ab2871f1776f09f1cc2"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/wheel-install.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 287,
+      "path": "logs/wheel-install.stdout",
+      "sha256": "9039b79af1738887f82e54c76cbdaf6944bd14b1e7acb38e459b112500cc788f"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/wheel-venv.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/wheel-venv.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/zipapp-qualification.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 149,
+      "path": "logs/zipapp-qualification.stdout",
+      "sha256": "d0bee3930f3d4480c6ecf6357f05c7538f00488ec78cc8e04c16d2a551c7079d"
+    },
+    {
+      "bytes": 710,
+      "path": "native-subject.json",
+      "sha256": "7f4cc032a631ca505ab2053e64d1fecfd74638699d19add651c5cd620fd2f0db"
+    },
+    {
+      "bytes": 12922,
+      "path": "nested-advertised-source/commands.json",
+      "sha256": "22a94d81fcb9755b5241726f7cc759983cba5ea05208091ea9dad414c4b4c45d"
+    },
+    {
+      "bytes": 0,
+      "path": "nested-advertised-source/stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3436,
+      "path": "nested-advertised-source/stdout.bin",
+      "sha256": "41ee41a0ea1cf5bd93dc9c1e9ab4b8c60f7a1881bdf52b6d5ffe79079030334b"
+    },
+    {
+      "bytes": 231438,
+      "path": "nested-inventory-pyz/commands.json",
+      "sha256": "35b83ce38d1ccdd2f862bed63a19bebb8e3b94baa1ca1aadae08c27dfe30fe7f"
+    },
+    {
+      "bytes": 0,
+      "path": "nested-inventory-pyz/stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4006147,
+      "path": "nested-inventory-pyz/stdout.bin",
+      "sha256": "6c566225b7ce4dec366586b7a5663be964ca6cb4c9d6b27b7b91daecfe0fc3c0"
+    },
+    {
+      "bytes": 231463,
+      "path": "nested-inventory-source/commands.json",
+      "sha256": "23d6e7b0be91533b047aef7117de8d0c0518c09a5a39d94d84d82f357d5dc8ff"
+    },
+    {
+      "bytes": 0,
+      "path": "nested-inventory-source/stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4006147,
+      "path": "nested-inventory-source/stdout.bin",
+      "sha256": "6c566225b7ce4dec366586b7a5663be964ca6cb4c9d6b27b7b91daecfe0fc3c0"
+    },
+    {
+      "bytes": 3175889,
+      "path": "nested-inventory-wheel/commands.json",
+      "sha256": "2cb588393b188f5ae0fe8b42cd20e704a50f8615bd7a17858947508156cdeae8"
+    },
+    {
+      "bytes": 0,
+      "path": "nested-inventory-wheel/stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23573509,
+      "path": "nested-inventory-wheel/stdout.bin",
+      "sha256": "99e0ca89beaa8f04977c07ce7ecb3716dbab6b1930ee631f1009d0795a021089"
+    },
+    {
+      "bytes": 1340860,
+      "path": "nested-qualify-pyz/commands.json",
+      "sha256": "84ced8f0cda6f5e9d7ec9f4abf45056f6723ae373ba2413607154bbbc8fddc0f"
+    },
+    {
+      "bytes": 1042,
+      "path": "nested-qualify-pyz/stderr.bin",
+      "sha256": "5db4fe6263f3b9f2bfe1ad35a02021acd9acd6325aae5a12e0f037aa39b4e644"
+    },
+    {
+      "bytes": 266066,
+      "path": "nested-qualify-pyz/stdout.bin",
+      "sha256": "e8b1764f9575aac388cd746c88fa250066aaddefddbe212cedbc9952f5c478fe"
+    },
+    {
+      "bytes": 1340892,
+      "path": "nested-qualify-source/commands.json",
+      "sha256": "cbb26ceb7f43cebdfac639a51444ceed667f9838ba0820f5005ed56298debf26"
+    },
+    {
+      "bytes": 1042,
+      "path": "nested-qualify-source/stderr.bin",
+      "sha256": "5db4fe6263f3b9f2bfe1ad35a02021acd9acd6325aae5a12e0f037aa39b4e644"
+    },
+    {
+      "bytes": 266066,
+      "path": "nested-qualify-source/stdout.bin",
+      "sha256": "fef618273fd7590066c9bd6caee8062157c074c8bc864ae6897f643f53a6149b"
+    },
+    {
+      "bytes": 1300990,
+      "path": "nested-qualify-wheel/commands.json",
+      "sha256": "2e5c1f3b4f5c09eef6875ffe1f4bab6c1f3e1b586da79f3aecb42c95f74789c4"
+    },
+    {
+      "bytes": 1042,
+      "path": "nested-qualify-wheel/stderr.bin",
+      "sha256": "5db4fe6263f3b9f2bfe1ad35a02021acd9acd6325aae5a12e0f037aa39b4e644"
+    },
+    {
+      "bytes": 266668,
+      "path": "nested-qualify-wheel/stdout.bin",
+      "sha256": "c30bb2a798e78e192bf53da7c07c824936f71b8f1c7995650017c084dc08326e"
+    },
+    {
+      "bytes": 12927,
+      "path": "nested-tag-source/commands.json",
+      "sha256": "3b8f6a8eddce52df28e6df95fb9dedea35c368b2d58781a1567cb95e16411a35"
+    },
+    {
+      "bytes": 0,
+      "path": "nested-tag-source/stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3436,
+      "path": "nested-tag-source/stdout.bin",
+      "sha256": "c4729813cdd49556962cec72487dd1ab092f30139c21eec0dbbeed6ec949c1fa"
+    },
+    {
+      "bytes": 4828012,
+      "path": "nested-verdict/commands.json",
+      "sha256": "97ebaf21b9ec9b92a0684b7d483d007eb1dac60f6730efcc2dd3e411339b5d17"
+    },
+    {
+      "bytes": 8691,
+      "path": "nested-verdict/stderr.bin",
+      "sha256": "8bc8a74d4282dec1fa3f5035850665b8544b0409902bc5ef8910e9368e8af6f8"
+    },
+    {
+      "bytes": 818626,
+      "path": "nested-verdict/stdout.bin",
+      "sha256": "6889dd96b2924683545d6d6b55ad4d43566f30720359b3190c9367b501e894fc"
+    },
+    {
+      "bytes": 18075,
+      "path": "nested-zipapp-qualification/commands.json",
+      "sha256": "2a5ce6675e39b02325fa32a0f657a6128a6f329709fcc8e2e33c0d62cebf5da5"
+    },
+    {
+      "bytes": 183,
+      "path": "nested-zipapp-qualification/stderr.bin",
+      "sha256": "b310c5486f6810133b16b2beafb049e38659e24e8f0caeae602de320d71ad125"
+    },
+    {
+      "bytes": 6998,
+      "path": "nested-zipapp-qualification/stdout.bin",
+      "sha256": "d6581a600e54148d0a18f44a173dcbc3a09bdc02efe08cd9d04d1b2ba7c7fceb"
+    },
+    {
+      "bytes": 2553003,
+      "path": "parents/tag.json",
+      "sha256": "805bd01f1ab9616b09f976a565fe9e0bfe4b0148166470e4c8b82a752221c971"
+    },
+    {
+      "bytes": 126266,
+      "path": "qualifications/pyz.json",
+      "sha256": "efea9d1c9bcc43978c644e9b2348203552eeec291e56a95d63c6fdb7ea9597b9"
+    },
+    {
+      "bytes": 126207,
+      "path": "qualifications/source.json",
+      "sha256": "f314003654637e0b48542fa68cbdcc284bf745f3d533c090e919f028221caa14"
+    },
+    {
+      "bytes": 126268,
+      "path": "qualifications/wheel.json",
+      "sha256": "08a52b5084a8ea5437a99863168dcddbbad7526f0870c5d30279fce7336f226b"
+    },
+    {
+      "bytes": 1135562,
+      "path": "release/advertised-checkwash.pyz",
+      "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c"
+    },
+    {
+      "bytes": 28251,
+      "path": "release/advertised-expected.json",
+      "sha256": "b458a55960523d5af9eeac59a5d107eb1ebfcb5cf9269f15669d754aa095a37f"
+    },
+    {
+      "bytes": 27879,
+      "path": "release/advertised-identity.json",
+      "sha256": "4b52e9ddc4216b74b191f917d93dc42cd3fb9e549106ff8c3ea607ee74a7dd7a"
+    },
+    {
+      "bytes": 3344,
+      "path": "release/advertised-pip.json",
+      "sha256": "80943901950d70124f326f818a67dab509215efec2684192722b92f00d24378b"
+    },
+    {
+      "bytes": 916,
+      "path": "release/advertised-source.json",
+      "sha256": "0cd4660d6c8593393babf350fce0abd0741024b8fc73ec3f21768923948b2d91"
+    },
+    {
+      "bytes": 857,
+      "path": "release/advertised-visitor.json",
+      "sha256": "db9781f7f3c9521eb31824127ceeee8a734720d2c5eaba9c6005f7f1763d9332"
+    },
+    {
+      "bytes": 333,
+      "path": "release/collection.json",
+      "sha256": "9cb3a8710836048cf7af91ed4c9dd64cd65fc9b8a802a356e46072088817066b"
+    },
+    {
+      "bytes": 1135562,
+      "path": "release/engines/baseline.pyz",
+      "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c"
+    },
+    {
+      "bytes": 588886,
+      "path": "release/engines/canary-new.pyz",
+      "sha256": "b305bc3f7d35f827190051f7a676ac40e3e86badf9eaed750f22f082fd10b05c"
+    },
+    {
+      "bytes": 546241,
+      "path": "release/engines/canary-old.pyz",
+      "sha256": "423ce220365d0e179cfd9caa7e45724d71b8bd7c67d3cbfc51eca19e8a626ee7"
+    },
+    {
+      "bytes": 13548,
+      "path": "release/event-payload.json",
+      "sha256": "e6001ab96dcd55e7b041b0f9ef81e98dd3d72c392390b3d97c248d4ed14d5804"
+    },
+    {
+      "bytes": 5651,
+      "path": "release/network.json",
+      "sha256": "901c6f872964489758e7664d71a54278c0e3dbf5d777765ed96884f5c99c6b14"
+    },
+    {
+      "bytes": 1135562,
+      "path": "release/network/advertised-pyz.bin",
+      "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c"
+    },
+    {
+      "bytes": 1135562,
+      "path": "release/network/verdict-baseline.bin",
+      "sha256": "a25f4bf0aae9907567628e60341f41870f16273eccd2b778a4e60a161e00603c"
+    },
+    {
+      "bytes": 588886,
+      "path": "release/network/verdict-canary-new.bin",
+      "sha256": "b305bc3f7d35f827190051f7a676ac40e3e86badf9eaed750f22f082fd10b05c"
+    },
+    {
+      "bytes": 546241,
+      "path": "release/network/verdict-canary-old.bin",
+      "sha256": "423ce220365d0e179cfd9caa7e45724d71b8bd7c67d3cbfc51eca19e8a626ee7"
+    },
+    {
+      "bytes": 168,
+      "path": "release/parents-admission.json",
+      "sha256": "8efd401566558fa7cc1459eb296c4c2b7fc319c4232ee08558a6572c5bcb2d03"
+    },
+    {
+      "bytes": 2039,
+      "path": "release/platform-acceptance.json",
+      "sha256": "90d3623caebf334b0dbfa37ae6139b1f29b47158e624b1cdae14e9b616672915"
+    },
+    {
+      "bytes": 1108,
+      "path": "release/release-authorization.json",
+      "sha256": "43cafe468373df95e7cce8e3af5c8ec00bff53bb8dffad9a3c641dd85f6b9bed"
+    },
+    {
+      "bytes": 29577,
+      "path": "release/tag-expected.json",
+      "sha256": "f11c2b8847e216644424e49b903647d35bb639ffde9204eef1b9e56101763c71"
+    },
+    {
+      "bytes": 29169,
+      "path": "release/tag-identity.json",
+      "sha256": "b302c7412e1254a6ddf0b08bd58161fa2d05dce3393997a09e09d76ec8fcc6b4"
+    },
+    {
+      "bytes": 3344,
+      "path": "release/tag-pip.json",
+      "sha256": "75f7fa2a490bc221ef9a694cbd4f125eb920b091a5148f76185dfb9e7da67dd9"
+    },
+    {
+      "bytes": 916,
+      "path": "release/tag-source.json",
+      "sha256": "0336288715ffd43caf8ecea22fa0ea48cf6e3e528a55b37126f4440c21e40999"
+    },
+    {
+      "bytes": 1128,
+      "path": "release/tag-visitor.json",
+      "sha256": "09b588a16ff3dcd471045e1b6a3a1d81f450eee20dba4083776c91ee144921e8"
+    },
+    {
+      "bytes": 3007009,
+      "path": "release/verdict-gate.json",
+      "sha256": "26451c1f5b8f5bc235df7cce4ff44d5b0af990d812d8a5aa82ce9b5953364d4e"
+    },
+    {
+      "bytes": 14251,
+      "path": "release/verdict-gate.md",
+      "sha256": "270713b001d65439bd7ce1fb1c2b701d7049277d0bb8a895a311420e5d03ff8b"
+    },
+    {
+      "bytes": 38584,
+      "path": "release/verdict-inputs.json",
+      "sha256": "d13f469115cd11e9f5ec169c437de9236d0e1411724338e95f2185372e5b5778"
+    },
+    {
+      "bytes": 3356,
+      "path": "test-install-report.json",
+      "sha256": "2d5c668b7875639f615a68beb537624a5e680c1436c29f8ab5c37d79a092e9e8"
+    },
+    {
+      "bytes": 3587,
+      "path": "wheel-install-report.json",
+      "sha256": "7ebad02a4c67854f1ba646cafc34c9dd1d374c6bbc6a57b345306090d759d278"
+    }
+  ],
+  "head_sha": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+  "host": "LAPTOP-01AGNPJU",
+  "kind": "checkwash.pju-release-receipt.v1",
+  "parents": {
+    "tag": {
+      "check_run_id": 145971056975,
+      "report": "parents/tag.json",
+      "sha256": "805bd01f1ab9616b09f976a565fe9e0bfe4b0148166470e4c8b82a752221c971"
+    }
+  },
+  "provenance": "HUMAN_AUTHORIZED_LOCAL_PJU_NOT_EC_POOL",
+  "raw_exits": [
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import importlib.metadata as m,json,platform,sys; print(json.dumps({'python_version':platform.python_version(),'prefix':sys.prefix,'base':sys.base_prefix,'dependencies':{d.metadata['Name']:d.version for d in m.distributions()}}))"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.125,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:26:34.954361+00:00",
+      "name": "runtime-identity",
+      "started_at": "2026-12-06T11:26:34.834275+00:00",
+      "stderr": "logs/runtime-identity.stderr",
+      "stdout": "logs/runtime-identity.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\replay_pju_action.py",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--base-sha",
+        "cbdff61922949b0fc3426e6bcd305ccc728c316f",
+        "--head-sha",
+        "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+        "--python",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "--git",
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "--bash",
+        "C:\\Program Files\\Git\\bin\\bash.exe",
+        "--action-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\p",
+        "--action-sha",
+        "411d0bfb6628198bc80851d2cba046d0d8862af9",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\action",
+        "--scratch",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\action"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 43.09400000004098,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:27:34.166954+00:00",
+      "name": "action-dogfood",
+      "started_at": "2026-12-06T11:26:51.077917+00:00",
+      "stderr": "logs/action-dogfood.stderr",
+      "stdout": "logs/action-dogfood.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\replay_pju_action.py",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--base-sha",
+        "cbdff61922949b0fc3426e6bcd305ccc728c316f",
+        "--head-sha",
+        "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+        "--python",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "--git",
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "--bash",
+        "C:\\Program Files\\Git\\bin\\bash.exe",
+        "--action-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\a",
+        "--action-sha",
+        "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\candidate-action",
+        "--scratch",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\candidate-action"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 40.29700000002049,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:28:30.542229+00:00",
+      "name": "candidate-action-dogfood",
+      "started_at": "2026-12-06T11:27:50.245321+00:00",
+      "stderr": "logs/candidate-action-dogfood.stderr",
+      "stdout": "logs/candidate-action-dogfood.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "build",
+        "--no-isolation",
+        "--wheel",
+        "--sdist",
+        "--outdir",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 2.452999999979511,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:28:36.130628+00:00",
+      "name": "build-wheel",
+      "started_at": "2026-12-06T11:28:33.677907+00:00",
+      "stderr": "logs/build-wheel.stderr",
+      "stdout": "logs/build-wheel.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "zipapp",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c\\src",
+        "-m",
+        "checkwash.zipapp_entry:run",
+        "-o",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash.pyz",
+        "-c"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.46899999998277053,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:28:36.613873+00:00",
+      "name": "build-pyz",
+      "started_at": "2026-12-06T11:28:36.136491+00:00",
+      "stderr": "logs/build-pyz.stderr",
+      "stdout": "logs/build-pyz.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "venv",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\wheel-environment"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 6.922000000020489,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:28:43.537059+00:00",
+      "name": "wheel-venv",
+      "started_at": "2026-12-06T11:28:36.615825+00:00",
+      "stderr": "logs/wheel-venv.stderr",
+      "stdout": "logs/wheel-venv.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\wheel-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "--report",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\wheel-install-report.json",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash-0.15.0-py3-none-any.whl"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.9839999999967404,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:28:44.514468+00:00",
+      "name": "wheel-install",
+      "started_at": "2026-12-06T11:28:43.539013+00:00",
+      "stderr": "logs/wheel-install.stderr",
+      "stdout": "logs/wheel-install.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-build-isolation",
+        "--no-compile",
+        "--report",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\test-install-report.json",
+        "-e",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 1.422000000020489,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T11:28:45.939021+00:00",
+      "name": "test-editable-install",
+      "started_at": "2026-12-06T11:28:44.520333+00:00",
+      "stderr": "logs/test-editable-install.stderr",
+      "stdout": "logs/test-editable-install.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pytest",
+        "-p",
+        "xdist.plugin",
+        "-n",
+        "8",
+        "--dist",
+        "worksteal",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\pytest",
+        "--junitxml",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\junit.xml",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+      "duration_seconds": 2341.1089999999967,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:07:47.044374+00:00",
+      "name": "pytest",
+      "started_at": "2026-12-06T11:28:45.945857+00:00",
+      "stderr": "logs/pytest.stderr",
+      "stdout": "logs/pytest.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "qualify_assertions.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-qualify-source",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--distribution",
+        "source",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\qualifications\\source.json",
+        "--",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 809.5,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:21:16.568712+00:00",
+      "name": "qualify-source",
+      "started_at": "2026-12-06T12:07:47.061951+00:00",
+      "stderr": "logs/qualify-source.stderr",
+      "stdout": "logs/qualify-source.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "qualify_assertions.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-qualify-wheel",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--distribution",
+        "wheel",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\qualifications\\wheel.json",
+        "--artifact",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash-0.15.0-py3-none-any.whl",
+        "--",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\wheel-environment\\Scripts\\python.exe"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 811.5,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:21:18.560601+00:00",
+      "name": "qualify-wheel",
+      "started_at": "2026-12-06T12:07:47.062927+00:00",
+      "stderr": "logs/qualify-wheel.stderr",
+      "stdout": "logs/qualify-wheel.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "release_inventory.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-inventory-source",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--distribution",
+        "source",
+        "--qualification",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\qualifications\\source.json",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\inventories\\source.json"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 34.96900000004098,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:21:51.556927+00:00",
+      "name": "inventory-source",
+      "started_at": "2026-12-06T12:21:16.578481+00:00",
+      "stderr": "logs/inventory-source.stderr",
+      "stdout": "logs/inventory-source.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "qualify_assertions.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-qualify-pyz",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--distribution",
+        "pyz",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\qualifications\\pyz.json",
+        "--artifact",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash.pyz",
+        "--",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 997.0939999999828,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:24:24.161883+00:00",
+      "name": "qualify-pyz",
+      "started_at": "2026-12-06T12:07:47.062927+00:00",
+      "stderr": "logs/qualify-pyz.stderr",
+      "stdout": "logs/qualify-pyz.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "release_inventory.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-inventory-pyz",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--distribution",
+        "pyz",
+        "--qualification",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\qualifications\\pyz.json",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\inventories\\pyz.json",
+        "--artifact",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash.pyz"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 34.53099999995902,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:24:58.697953+00:00",
+      "name": "inventory-pyz",
+      "started_at": "2026-12-06T12:24:24.171737+00:00",
+      "stderr": "logs/inventory-pyz.stderr",
+      "stdout": "logs/inventory-pyz.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "release_inventory.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-inventory-wheel",
+        "--source-root",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--distribution",
+        "wheel",
+        "--qualification",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\qualifications\\wheel.json",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\inventories\\wheel.json",
+        "--artifact",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash-0.15.0-py3-none-any.whl",
+        "--artifact",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash-0.15.0.tar.gz"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 388.9529999999795,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:27:47.513133+00:00",
+      "name": "inventory-wheel",
+      "started_at": "2026-12-06T12:21:18.568414+00:00",
+      "stderr": "logs/inventory-wheel.stderr",
+      "stdout": "logs/inventory-wheel.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "twine",
+        "check",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash-0.15.0-py3-none-any.whl",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash-0.15.0.tar.gz"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 1.0160000000032596,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:28:17.433745+00:00",
+      "name": "twine-check",
+      "started_at": "2026-12-06T12:28:16.426356+00:00",
+      "stderr": "logs/twine-check.stderr",
+      "stdout": "logs/twine-check.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "qualify_zipapp.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-zipapp-qualification",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash.pyz"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 18.95299999997951,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:28:36.396478+00:00",
+      "name": "zipapp-qualification",
+      "started_at": "2026-12-06T12:28:17.443664+00:00",
+      "stderr": "logs/zipapp-qualification.stderr",
+      "stdout": "logs/zipapp-qualification.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "verdict_gate.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-verdict",
+        "gate",
+        "--pins",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c\\tests\\verdict_gate\\baseline.toml",
+        "--cases",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c\\tests\\verdict_gate\\cases",
+        "--labels",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c\\tests\\verdict_gate\\labels.toml",
+        "--accepted",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c\\tests\\gates\\verdict_gate_accepted.toml",
+        "--python",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "--jobs",
+        "6",
+        "--work-dir",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\verdict-work",
+        "--receipt",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\verdict-gate.json",
+        "--summary",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\verdict-gate.md",
+        "--baseline-pyz",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\engines\\baseline.pyz",
+        "--baseline-source",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\p",
+        "--canary-old-pyz",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\engines\\canary-old.pyz",
+        "--canary-old-source",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\o",
+        "--canary-new-pyz",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\engines\\canary-new.pyz",
+        "--canary-new-source",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\n",
+        "--candidate-pyz",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\artifacts\\checkwash.pyz",
+        "--candidate-source",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--context",
+        "event=release",
+        "--context",
+        "stage=release-event",
+        "--context",
+        "sha=042109e1153ed6ad030573a3a3c2432d8be88fb0",
+        "--context",
+        "run_id=47614458868",
+        "--context",
+        "run_attempt=1",
+        "--tag-run",
+        "v0.15.0",
+        "--repo",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 897.9839999999967,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:44:28.456649+00:00",
+      "name": "verdict-gate",
+      "started_at": "2026-12-06T12:29:30.474442+00:00",
+      "stderr": "logs/verdict-gate.stderr",
+      "stdout": "logs/verdict-gate.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "verify_published_source.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-advertised-source",
+        "--repo",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\p",
+        "--tag",
+        "v0.14.0",
+        "--expected-commit",
+        "411d0bfb6628198bc80851d2cba046d0d8862af9",
+        "--source-sha",
+        "411d0bfb6628198bc80851d2cba046d0d8862af9",
+        "--expected-tag-object",
+        "1f37f84bfecc9cd7dfdd27173b5099afc27f10e4",
+        "--remote",
+        "https://github.com/taipei49314/checkwash.git",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\advertised-source.json"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 1.6089999999967404,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:01.552461+00:00",
+      "name": "advertised-source",
+      "started_at": "2026-12-06T12:44:59.932298+00:00",
+      "stderr": "logs/advertised-source.stderr",
+      "stdout": "logs/advertised-source.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "venv",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 9.59399999998277,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:11.162136+00:00",
+      "name": "advertised-venv",
+      "started_at": "2026-12-06T12:45:01.562226+00:00",
+      "stderr": "logs/advertised-venv.stderr",
+      "stdout": "logs/advertised-venv.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-deps",
+        "--no-cache-dir",
+        "--no-compile",
+        "--report",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\advertised-pip.json",
+        "git+https://github.com/taipei49314/checkwash.git@v0.14.0"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 18.54599999997299,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:29.712057+00:00",
+      "name": "advertised-install",
+      "started_at": "2026-12-06T12:45:11.164089+00:00",
+      "stderr": "logs/advertised-install.stderr",
+      "stdout": "logs/advertised-install.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import hashlib,importlib.metadata as m,json,pathlib,re,sys;d=m.distribution('checkwash'); expected=json.loads(pathlib.Path(sys.argv[1]).read_text());actual={p:hashlib.sha256(pathlib.Path(d.locate_file(p)).read_bytes()).hexdigest() for p in expected};assert actual==expected; assert d.version==sys.argv[3];deps={re.sub(r'[-_.]+','-',p.metadata['Name']).lower():p.version for p in m.distributions()};assert set(deps)<= {'pip','setuptools','checkwash'};r={'version':d.version,'direct_url':json.loads(d.read_text('direct_url.json')),'dependencies':deps,'members':actual,'requires':d.requires};pathlib.Path(sys.argv[2]).write_text(json.dumps(r,sort_keys=True)+'\\n',encoding='utf-8')",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\advertised-expected.json",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\advertised-identity.json",
+        "0.14.0"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 1.8130000000237487,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:31.531805+00:00",
+      "name": "advertised-identity",
+      "started_at": "2026-12-06T12:45:29.721933+00:00",
+      "stderr": "logs/advertised-identity.stderr",
+      "stdout": "logs/advertised-identity.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.5939999999827705,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:32.144938+00:00",
+      "name": "advertised-dependencies",
+      "started_at": "2026-12-06T12:45:31.541571+00:00",
+      "stderr": "logs/advertised-dependencies.stderr",
+      "stdout": "logs/advertised-dependencies.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "checkwash",
+        "--version"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.5779999999795109,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:32.730482+00:00",
+      "name": "advertised-version",
+      "started_at": "2026-12-06T12:45:32.151774+00:00",
+      "stderr": "logs/advertised-version.stderr",
+      "stdout": "logs/advertised-version.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "checkwash",
+        "demo"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.6560000000172295,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:33.386373+00:00",
+      "name": "advertised-demo",
+      "started_at": "2026-12-06T12:45:32.736490+00:00",
+      "stderr": "logs/advertised-demo.stderr",
+      "stdout": "logs/advertised-demo.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\advertised-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "checkwash",
+        "check",
+        "cbdff61922949b0fc3426e6bcd305ccc728c316f..042109e1153ed6ad030573a3a3c2432d8be88fb0",
+        "--repo",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--fail-on",
+        "high"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 11.09399999998277,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:44.490776+00:00",
+      "name": "advertised-check",
+      "started_at": "2026-12-06T12:45:33.394184+00:00",
+      "stderr": "logs/advertised-check.stderr",
+      "stdout": "logs/advertised-check.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\t\\tools\\collect_pju_receipts.py",
+        "--internal-helper",
+        "verify_published_source.py",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\nested-tag-source",
+        "--repo",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\g",
+        "--tag",
+        "v0.15.0",
+        "--expected-commit",
+        "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+        "--source-sha",
+        "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+        "--expected-tag-object",
+        "039a634e26e8fd83dfbdb1142e2f3faf7df97ea0",
+        "--remote",
+        "https://github.com/taipei49314/checkwash.git",
+        "--output",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\tag-source.json"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 3.077999999979511,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:51.891294+00:00",
+      "name": "tag-source",
+      "started_at": "2026-12-06T12:45:48.810203+00:00",
+      "stderr": "logs/tag-source.stderr",
+      "stdout": "logs/tag-source.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "venv",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 7.3439999999827705,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:45:59.239691+00:00",
+      "name": "tag-venv",
+      "started_at": "2026-12-06T12:45:51.899683+00:00",
+      "stderr": "logs/tag-venv.stderr",
+      "stdout": "logs/tag-venv.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-deps",
+        "--no-cache-dir",
+        "--no-compile",
+        "--report",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\tag-pip.json",
+        "git+https://github.com/taipei49314/checkwash.git@v0.15.0"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 13.85899999999674,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:46:13.096686+00:00",
+      "name": "tag-install",
+      "started_at": "2026-12-06T12:45:59.241644+00:00",
+      "stderr": "logs/tag-install.stderr",
+      "stdout": "logs/tag-install.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import hashlib,importlib.metadata as m,json,pathlib,re,sys;d=m.distribution('checkwash'); expected=json.loads(pathlib.Path(sys.argv[1]).read_text());actual={p:hashlib.sha256(pathlib.Path(d.locate_file(p)).read_bytes()).hexdigest() for p in expected};assert actual==expected; assert d.version==sys.argv[3];deps={re.sub(r'[-_.]+','-',p.metadata['Name']).lower():p.version for p in m.distributions()};assert set(deps)<= {'pip','setuptools','checkwash'};r={'version':d.version,'direct_url':json.loads(d.read_text('direct_url.json')),'dependencies':deps,'members':actual,'requires':d.requires};pathlib.Path(sys.argv[2]).write_text(json.dumps(r,sort_keys=True)+'\\n',encoding='utf-8')",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\tag-expected.json",
+        "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\release-event-042109e1153e-3\\r\\release\\tag-identity.json",
+        "0.15.0"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 1.3589999999967404,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:46:14.466493+00:00",
+      "name": "tag-identity",
+      "started_at": "2026-12-06T12:46:13.105477+00:00",
+      "stderr": "logs/tag-identity.stderr",
+      "stdout": "logs/tag-identity.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.5940000000409782,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:46:15.069617+00:00",
+      "name": "tag-dependencies",
+      "started_at": "2026-12-06T12:46:14.477238+00:00",
+      "stderr": "logs/tag-dependencies.stderr",
+      "stdout": "logs/tag-dependencies.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "checkwash",
+        "--version"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.5939999999827705,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:46:15.663395+00:00",
+      "name": "tag-version",
+      "started_at": "2026-12-06T12:46:15.071568+00:00",
+      "stderr": "logs/tag-version.stderr",
+      "stdout": "logs/tag-version.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "checkwash",
+        "demo"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 0.6410000000032596,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:46:16.312929+00:00",
+      "name": "tag-demo",
+      "started_at": "2026-12-06T12:46:15.670238+00:00",
+      "stderr": "logs/tag-demo.stderr",
+      "stdout": "logs/tag-demo.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s\\tag-environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "checkwash",
+        "check",
+        "cbdff61922949b0fc3426e6bcd305ccc728c316f..042109e1153ed6ad030573a3a3c2432d8be88fb0",
+        "--repo",
+        "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\c",
+        "--fail-on",
+        "high"
+      ],
+      "cwd": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\s",
+      "duration_seconds": 11.96899999998277,
+      "exit_code": 0,
+      "finished_at": "2026-12-06T12:46:28.279778+00:00",
+      "name": "tag-check",
+      "started_at": "2026-12-06T12:46:16.315864+00:00",
+      "stderr": "logs/tag-check.stderr",
+      "stdout": "logs/tag-check.stdout",
+      "timed_out": false
+    }
+  ],
+  "records": {
+    "action_replay": "action/replay.json",
+    "candidate_action_coverage": "candidate-action-coverage.json",
+    "contract_descriptor": "contract-descriptor.json",
+    "dogfood": "action/runtime-receipts/check-receipt.json",
+    "inventories": {
+      "pyz": "inventories/pyz.json",
+      "source": "inventories/source.json",
+      "wheel": "inventories/wheel.json"
+    },
+    "junit": "junit.xml",
+    "qualifications": {
+      "pyz": "qualifications/pyz.json",
+      "source": "qualifications/source.json",
+      "wheel": "qualifications/wheel.json"
+    },
+    "release": {
+      "advertised": "release/advertised-visitor.json",
+      "publication": null,
+      "subject": "native-subject.json",
+      "tag_source": "release/tag-source.json",
+      "tag_visitor": "release/tag-visitor.json",
+      "verdict": "release/verdict-gate.json",
+      "verdict_inventory": "release/verdict-inputs.json"
+    }
+  },
+  "repository": "taipei49314/checkwash",
+  "runtime": {
+    "bash_executable": "C:\\Program Files\\Git\\bin\\bash.exe",
+    "bash_sha256": "a80d0cc4ed45f99c6073e8504bcdd9935c553afd9460627cbbb4bec103e7ef60",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "Pygments": "2.21.0",
+      "backports.tarfile": "1.2.0",
+      "build": "1.6.1",
+      "certifi": "2026.10.23",
+      "charset-normalizer": "3.5.2",
+      "colorama": "0.4.6",
+      "docutils": "0.23",
+      "editables": "0.6",
+      "execnet": "2.1.2",
+      "hatchling": "1.32.4",
+      "id": "1.6.1",
+      "idna": "3.20",
+      "importlib_metadata": "10.1.0",
+      "iniconfig": "2.3.1",
+      "jaraco.classes": "3.4.0",
+      "jaraco.context": "6.1.2",
+      "jaraco.functools": "4.6.0",
+      "keyring": "25.7.0",
+      "markdown-it-py": "4.2.0",
+      "mdurl": "0.1.2",
+      "more-itertools": "11.2.1",
+      "nh3": "0.3.7",
+      "packaging": "26.3",
+      "pathspec": "1.1.1",
+      "pip": "26.2.2",
+      "pluggy": "1.7.0",
+      "pyproject_hooks": "1.3.3",
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "pywin32-ctypes": "0.2.3",
+      "readme_renderer": "46.0",
+      "requests": "2.34.2",
+      "requests-toolbelt": "1.0.0",
+      "rfc3986": "2.0.0",
+      "rich": "15.0.0",
+      "tomlkit": "0.15.2",
+      "trove-classifiers": "2026.9.21.13",
+      "twine": "7.0.0",
+      "urllib3": "2.8.0",
+      "zipp": "4.1.2"
+    },
+    "git_executable": "C:\\Program Files\\Git\\cmd\\git.exe",
+    "git_sha256": "7b7971dd13f0c3a284e538601f2f9770b3a87dfaccb5fb52d68141c67ed22364",
+    "os": "Windows",
+    "other_platforms": "NOT_RUN",
+    "python_executable": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\a9\\venv\\Scripts\\python.exe",
+    "python_sha256": "21bb438c0d4a6f1f164b9a646f6ee000340185e5871180aec06db8d3f07c0082",
+    "python_version": "3.11.9"
+  },
+  "schema_version": 1,
+  "source_tree": "f16984c92be78684db5054dbb41115da9eb015f7",
+  "status": "completed",
+  "subject": {
+    "base_sha": "cbdff61922949b0fc3426e6bcd305ccc728c316f",
+    "event": {
+      "created_at": "2026-12-06T05:43:47Z",
+      "name": "release",
+      "payload_sha256": "e6001ab96dcd55e7b041b0f9ef81e98dd3d72c392390b3d97c248d4ed14d5804",
+      "run_attempt": 1,
+      "run_id": 47614458868,
+      "workflow_sha": "9b924998f79a1b2510e3a19d8ee4bf695d54b19d"
+    },
+    "head_sha": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+    "kind": "checkwash.pju-release-subject.v1",
+    "release_id": 470935241,
+    "repository": "taipei49314/checkwash",
+    "schema_version": 1,
+    "source_tree": "f16984c92be78684db5054dbb41115da9eb015f7",
+    "stage": "release-event",
+    "tag": "v0.15.0",
+    "tag_object": "039a634e26e8fd83dfbdb1142e2f3faf7df97ea0"
+  }
+}

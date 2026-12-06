@@ -1,0 +1,49 @@
+{
+  "version": "0.15.0",
+  "source_sha": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+  "maintainer": "Nelson",
+  "kind": "checkwash.release-missing-platform-acceptance.v1",
+  "status": "accepted-for-this-release",
+  "missing_platforms": [
+    "Windows/Python 3.12",
+    "Windows/Python 3.13",
+    "Linux/Python 3.11",
+    "Linux/Python 3.12",
+    "Linux/Python 3.13",
+    "macOS/Python 3.11",
+    "macOS/Python 3.12",
+    "macOS/Python 3.13"
+  ],
+  "standing_contract_changed": false,
+  "cross_platform_byte_comparison": "NOT_RUN_ACCEPTED_FOR_THIS_RELEASE",
+  "human_quote": "**接受 v0.15.0 平台缺口**  \n",
+  "human_evidence_reference": "Codex chat 01a24240-8e88-7572-8b11-9dd973d4664b, turn 01a24412-04e6-7251-a919-218ed25a5208, user message 01a24412-078f-7953-afdd-6c8763469703",
+  "original_decision_merge": "6933b46af95179d9e25c7af1cc6f347a71655cec",
+  "original_decision_sha256": "7ab4d79d45ff1b2b4bd1b20c4c024ac162995cb1fa52f723e4461775a2203358",
+  "disposition": "existing_version_scope",
+  "current_revalidation": {
+    "M": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+    "R": "b50b6786be9772400da792f3e11adc54b9595fec",
+    "public_tag_commit": "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+    "supplemental_platforms": [
+      "win311",
+      "linux311",
+      "win312",
+      "linux312",
+      "win313",
+      "linux313"
+    ],
+    "hosted_run": 47561618673,
+    "supplemental_green": 6,
+    "hosted_green": 6,
+    "matching_twelve_corpus_sha256": "aeddf33127cda8642bc7e4a9a79292a013ce3ce5e306352552d0a9c1f3f21cb1",
+    "source_at_m_action_exit": 0,
+    "formal_limits": {
+      "other_platforms": "NOT_RUN",
+      "formal_nine_way": "NOT_RUN",
+      "maintainer_reference": "Codex chat 01a24240-8e88-7572-8b11-9dd973d4664b, turn 01a24412-04e6-7251-a919-218ed25a5208, user message 01a24412-078f-7953-afdd-6c8763469703"
+    },
+    "pretag_summary_sha256": "f70f83c702e180a276eadf622e2bd6b8c5f90ab06343e4ab43072099179cb26a",
+    "pretag_zip_sha256": "0d5217e780279f8158b8f523361004befef371dfdfff161d3b8a94236c6ecb4b"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "0.15.0",
+  "source_sha": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+  "maintainer": "Nelson",
+  "kind": "checkwash.release-one-time-authorization.v1",
+  "status": "authorized",
+  "tag": "v0.15.0",
+  "max_attempts": 1,
+  "human_quote": "授權在已驗收的 A `9b924998f79a1b2510e3a19d8ee4bf695d54b19d` 打 v0.15.0 tag 並公開發布。依 RELEASING.md 完成發版後驗證，交付發布連結與收據。",
+  "human_evidence_reference": "urn:sha256:5d91630cf772e095c26ab6081b453919b7ce3c89510c7abd4f0e4c4acc09987a",
+  "original_record": {
+    "repository": "taipei49314/checkwash",
+    "version": "v0.15.0",
+    "target": "9b924998f79a1b2510e3a19d8ee4bf695d54b19d",
+    "main": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+    "instruction": "授權在已驗收的 A `9b924998f79a1b2510e3a19d8ee4bf695d54b19d` 打 v0.15.0 tag 並公開發布。依 RELEASING.md 完成發版後驗證，交付發布連結與收據。",
+    "pretag_zip_sha256": "0d5217e780279f8158b8f523361004befef371dfdfff161d3b8a94236c6ecb4b",
+    "source_at_m_run": 47561618673,
+    "formal_main_run": 47568482440
+  }
+}

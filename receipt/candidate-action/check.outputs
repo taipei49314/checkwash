@@ -1,0 +1,6 @@
+exit_code=0
+analysis_exit_code=0
+receipt_path=C:\Users\nelson\AppData\Local\CodexScratch\5\a9\s\candidate-action\checkwash-action-24bt7b5_\check-receipt.json
+base=cbdff61922949b0fc3426e6bcd305ccc728c316f
+head=042109e1153ed6ad030573a3a3c2432d8be88fb0
+fail_on=high
