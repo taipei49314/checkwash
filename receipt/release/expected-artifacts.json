@@ -1,0 +1,14 @@
+{
+  "checkwash-0.15.0-py3-none-any.whl": {
+    "bytes": 1200369,
+    "sha256": "55b811a467b16f802b2bea1a244db43137ef086031800bc5e8502413a33c7d3c"
+  },
+  "checkwash-0.15.0.tar.gz": {
+    "bytes": 6116201,
+    "sha256": "7921a4ddf80ece17552f7ece593b3d5c899f2ab4aa7cc94e0123fb5a1ea1a94f"
+  },
+  "checkwash.pyz": {
+    "bytes": 1183954,
+    "sha256": "2dd8a20985078d78fa9de104d593f56ac732eeacb8f6f9819203df7776b6ddff"
+  }
+}

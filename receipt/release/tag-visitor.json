@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "subject": {
+    "base_sha": "cbdff61922949b0fc3426e6bcd305ccc728c316f",
+    "event": {
+      "created_at": "2026-12-06T13:22:30Z",
+      "name": "workflow_dispatch",
+      "payload_sha256": "cbfce62ecd189b7b64f4060ef6635c02287156853cfe15f2e2b881f7c87d04fe",
+      "run_attempt": 1,
+      "run_id": 47654605253,
+      "workflow_sha": "50f137fa172e0fe2db2d69f97a73f74575017905"
+    },
+    "head_sha": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+    "kind": "checkwash.pju-release-subject.v1",
+    "release_id": 470935241,
+    "repository": "taipei49314/checkwash",
+    "schema_version": 1,
+    "source_tree": "f16984c92be78684db5054dbb41115da9eb015f7",
+    "stage": "public-visitor",
+    "tag": "v0.15.0",
+    "tag_object": "039a634e26e8fd83dfbdb1142e2f3faf7df97ea0"
+  },
+  "visitor": {
+    "expected_members": "release/tag-expected.json",
+    "identity": "release/tag-identity.json",
+    "install_report": "release/tag-pip.json",
+    "name": "tag",
+    "status": "completed",
+    "target": "git+https://github.com/taipei49314/checkwash.git@v0.15.0"
+  }
+}

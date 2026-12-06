@@ -1,0 +1,125 @@
+{
+  "downloads": [
+    {
+      "asset_id": 840968503,
+      "bytes": 1200369,
+      "channel": "github",
+      "name": "checkwash-0.15.0-py3-none-any.whl",
+      "path": "artifacts/checkwash-0.15.0-py3-none-any.whl",
+      "sha256": "55b811a467b16f802b2bea1a244db43137ef086031800bc5e8502413a33c7d3c",
+      "url": "https://github.com/taipei49314/checkwash/releases/download/v0.15.0/checkwash-0.15.0-py3-none-any.whl"
+    },
+    {
+      "asset_id": 840968624,
+      "bytes": 6116201,
+      "channel": "github",
+      "name": "checkwash-0.15.0.tar.gz",
+      "path": "artifacts/checkwash-0.15.0.tar.gz",
+      "sha256": "7921a4ddf80ece17552f7ece593b3d5c899f2ab4aa7cc94e0123fb5a1ea1a94f",
+      "url": "https://github.com/taipei49314/checkwash/releases/download/v0.15.0/checkwash-0.15.0.tar.gz"
+    },
+    {
+      "asset_id": 840968731,
+      "bytes": 1183954,
+      "channel": "github",
+      "name": "checkwash.pyz",
+      "path": "artifacts/checkwash.pyz",
+      "sha256": "2dd8a20985078d78fa9de104d593f56ac732eeacb8f6f9819203df7776b6ddff",
+      "url": "https://github.com/taipei49314/checkwash/releases/download/v0.15.0/checkwash.pyz"
+    },
+    {
+      "bytes": 1200369,
+      "channel": "pypi",
+      "name": "checkwash-0.15.0-py3-none-any.whl",
+      "path": "release/network/pypi-wheel.bin",
+      "sha256": "55b811a467b16f802b2bea1a244db43137ef086031800bc5e8502413a33c7d3c",
+      "url": "https://files.pythonhosted.org/packages/84/1e/fc40d08190571a17d402d18034f0e3886bcac39d27d0b7a318f5e21b4549/checkwash-0.15.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 6116201,
+      "channel": "pypi",
+      "name": "checkwash-0.15.0.tar.gz",
+      "path": "release/network/pypi-sdist.bin",
+      "sha256": "7921a4ddf80ece17552f7ece593b3d5c899f2ab4aa7cc94e0123fb5a1ea1a94f",
+      "url": "https://files.pythonhosted.org/packages/dc/3f/8b0e891134b391dd6a267efe836925ff51e6431ecf8431ab1733ee7a2f86/checkwash-0.15.0.tar.gz"
+    }
+  ],
+  "expected_set": {
+    "checkwash-0.15.0-py3-none-any.whl": {
+      "bytes": 1200369,
+      "sha256": "55b811a467b16f802b2bea1a244db43137ef086031800bc5e8502413a33c7d3c"
+    },
+    "checkwash-0.15.0.tar.gz": {
+      "bytes": 6116201,
+      "sha256": "7921a4ddf80ece17552f7ece593b3d5c899f2ab4aa7cc94e0123fb5a1ea1a94f"
+    },
+    "checkwash.pyz": {
+      "bytes": 1183954,
+      "sha256": "2dd8a20985078d78fa9de104d593f56ac732eeacb8f6f9819203df7776b6ddff"
+    }
+  },
+  "expected_set_sha256": "3de418faca06a0f2781a572de5bc4d37bcef1c15affb3c3709fec74219c84f64",
+  "github_release": "release/network/github-release.bin",
+  "pypi_version": "release/network/pypi-version.bin",
+  "schema_version": 1,
+  "status": "completed",
+  "subject": {
+    "base_sha": "cbdff61922949b0fc3426e6bcd305ccc728c316f",
+    "event": {
+      "created_at": "2026-12-06T13:22:30Z",
+      "name": "workflow_dispatch",
+      "payload_sha256": "cbfce62ecd189b7b64f4060ef6635c02287156853cfe15f2e2b881f7c87d04fe",
+      "run_attempt": 1,
+      "run_id": 47654605253,
+      "workflow_sha": "50f137fa172e0fe2db2d69f97a73f74575017905"
+    },
+    "head_sha": "042109e1153ed6ad030573a3a3c2432d8be88fb0",
+    "kind": "checkwash.pju-release-subject.v1",
+    "release_id": 470935241,
+    "repository": "taipei49314/checkwash",
+    "schema_version": 1,
+    "source_tree": "f16984c92be78684db5054dbb41115da9eb015f7",
+    "stage": "public-visitor",
+    "tag": "v0.15.0",
+    "tag_object": "039a634e26e8fd83dfbdb1142e2f3faf7df97ea0"
+  },
+  "visitors": [
+    {
+      "expected_members": "release/github-wheel-expected.json",
+      "identity": "release/github-wheel-identity.json",
+      "install_report": "release/github-wheel-pip.json",
+      "name": "github-wheel",
+      "status": "completed",
+      "target": "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\public-visitor-042109e1153e-1\\r\\artifacts\\checkwash-0.15.0-py3-none-any.whl"
+    },
+    {
+      "expected_members": "release/github-sdist-expected.json",
+      "identity": "release/github-sdist-identity.json",
+      "install_report": "release/github-sdist-pip.json",
+      "name": "github-sdist",
+      "status": "completed",
+      "target": "C:\\Users\\nelson\\Documents\\Codex\\2026-12-05\\goal-taipei49314-checkwash-671-b-v0\\work\\publication-0150\\formal\\receipts\\public-visitor-042109e1153e-1\\r\\artifacts\\checkwash-0.15.0.tar.gz"
+    },
+    {
+      "expected_members": "release/pypi-wheel-expected.json",
+      "identity": "release/pypi-wheel-identity.json",
+      "install_report": "release/pypi-wheel-pip.json",
+      "name": "pypi-wheel",
+      "status": "completed",
+      "target": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\c7\\s\\public-pypi\\checkwash-0.15.0-py3-none-any.whl"
+    },
+    {
+      "expected_members": "release/pypi-sdist-expected.json",
+      "identity": "release/pypi-sdist-identity.json",
+      "install_report": "release/pypi-sdist-pip.json",
+      "name": "pypi-sdist",
+      "status": "completed",
+      "target": "C:\\Users\\nelson\\AppData\\Local\\CodexScratch\\5\\c7\\s\\public-pypi\\checkwash-0.15.0.tar.gz"
+    },
+    {
+      "name": "github-pyz",
+      "path": "artifacts/checkwash.pyz",
+      "status": "completed"
+    }
+  ]
+}
