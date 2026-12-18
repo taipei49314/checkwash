@@ -56,9 +56,9 @@ def terminal(payload):
         lines.append("  " + finding["message"])
         if finding["rule"] == "QW_RULE_DISABLED" and finding["dimension"].split("@", 1)[0] == "ruff.lint.rules":
             removed = finding["lost"]
-            lines.append(f"  removed {len(removed)}: {', '.join(removed)}")
+            lines.append(f"  removed {len(removed)}: {compress(removed)}")
             if added := finding["gained"]:
-                lines.append(f"  added {len(added)}: {', '.join(added)}")
+                lines.append(f"  added {len(added)}: {compress(added)}")
         elif finding["before"]["state"] == finding["after"]["state"] == "known":
             lines.append(f"  {finding['before']['data']} -> {finding['after']['data']}")
         for place in finding["locations"]:
@@ -75,6 +75,27 @@ def terminal(payload):
         lines.append(f"{diagnostic['kind'].upper()} {diagnostic['code']}: {diagnostic['message']}")
     lines.append("Evidence concerns declared configuration only. CI execution was not verified.")
     return "\n".join(visible(line) for line in lines) + "\n"
+
+
+def compress(codes):
+    """`B002-B035, B039, F401`: runs of three or more consecutive codes fold into a range."""
+    out, run = [], []
+    for code in codes:
+        head = code.rstrip("0123456789")
+        number = int(code[len(head):]) if len(head) < len(code) else None
+        if run and run[-1][0] == head and number is not None and run[-1][1] is not None and number == run[-1][1] + 1:
+            run.append((head, number, code))
+            continue
+        out.extend(_fold(run))
+        run = [(head, number, code)]
+    out.extend(_fold(run))
+    return ", ".join(out)
+
+
+def _fold(run):
+    if len(run) >= 3:
+        return [f"{run[0][2]}-{run[-1][2]}"]
+    return [entry[2] for entry in run]
 
 
 def sarif(payload):
