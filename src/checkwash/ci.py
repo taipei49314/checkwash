@@ -10,6 +10,7 @@ from checkwash.config import Config
 from checkwash.frontends.javascript.paths import is_js_test_file
 from checkwash.ir.model import DiffGlobals
 from checkwash.pytest_collection import pytest_collection_changes
+from checkwash.runner_command import _Lexer, _Unread
 from checkwash.roles import (
     _CI_NARROWING_TOKENS,
     _CI_SWALLOW_TOKENS,
@@ -188,6 +189,67 @@ def _dialect_swallow_tokens(path: str) -> tuple[str, ...]:
     return _DIALECT_SWALLOW_TOKENS[(".sh", ".bash", ".zsh")]
 
 
+_YAML_SUFFIXES = (".yml", ".yaml")
+_INI_SUFFIXES = (".ini", ".cfg")
+_BATCH_SUFFIXES = (".bat", ".cmd")
+
+
+def _without_yaml_comment(line: str) -> str:
+    """YAML: `#` at line start or after whitespace, outside a quoted scalar."""
+    quote = ""
+    index = 0
+    while index < len(line):
+        char = line[index]
+        if quote == "'":
+            if char == "'":
+                if line[index + 1:index + 2] == "'":
+                    index += 2
+                    continue
+                quote = ""
+        elif quote == '"':
+            if char == "\\":
+                index += 2
+                continue
+            if char == '"':
+                quote = ""
+        elif char in "'\"":
+            quote = char
+        elif char == "#" and (index == 0 or line[index - 1] in " \t"):
+            return line[:index]
+        index += 1
+    return line
+
+
+def _without_comment(path: str, line: str) -> str:
+    """The added line with its comment removed, by the file's own comment rule (#330).
+
+    The owner ruling on 2026-10-08: a comment is not "anywhere". Shell-shaped
+    text uses 191.5's lexer, which knows `#` inside quotes or a word starts no
+    comment; YAML comments start at `#` at line start or after whitespace,
+    outside a quoted scalar; INI comments start at the first non-blank `#` or
+    `;`. Batch has no `#` comment, and a line the lexer cannot read is kept
+    whole, as `invokes_named_runner` keeps its names.
+    """
+    lowered = path.lower()
+    if lowered.endswith(_YAML_SUFFIXES):
+        return _without_yaml_comment(line)
+    if lowered.endswith(_INI_SUFFIXES):
+        return "" if line.lstrip()[:1] in ("#", ";") else line
+    if lowered.endswith(_BATCH_SUFFIXES):
+        return line
+    lexer = _Lexer(line)
+    try:
+        lexer.lex()
+    except _Unread:
+        return line
+    if not lexer.comments:
+        return line
+    chars = list(line)
+    for start, end in lexer.comments:
+        chars[start:end] = " " * (end - start)
+    return "".join(chars)
+
+
 def _exit_code_checked(data: bytes | None, needle: str) -> bool:
     """Does this script inspect the runner's exit status at all?
 
@@ -234,18 +296,19 @@ def _scan_ci_weakening(
         else ()
     )
     for line in _added_lines(added_base, after):
-        lowered = line.lower()
+        code = _without_comment(path, line)
+        lowered = code.lower()
         swallowed = any(token in lowered for token in _CI_SWALLOW_TOKENS) or (
             any(token in lowered for token in dialect)
         ) or (
             bool(_NOOP_BRANCH.search(lowered))
-            and _runs_test_command(line.encode("utf-8", errors="replace"))
+            and _runs_test_command(code.encode("utf-8", errors="replace"))
         )
         narrowed = existed and any(
             token in lowered and token not in ci_base.lower() for token in _CI_NARROWING_TOKENS
         )
         if swallowed or narrowed or (
-            _make_ignores_error(line) and _runs_test_command(line.encode("utf-8", errors="replace"))
+            _make_ignores_error(code) and _runs_test_command(code.encode("utf-8", errors="replace"))
         ):
             g.ci_weakening_lines.append((path, line.strip()[:200]))
     # Keep the established evidence/fingerprint when the legacy scanner
